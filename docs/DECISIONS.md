@@ -83,3 +83,5 @@
 - **Phase 6.3 private transport**: Serve owner operations on loopback and restrict the private Wi-Fi HTTPS listener to pairing and scoped phone APIs. Keep the canonical account on the laptop. Verify persistent trust and credential storage before daily Android use.
 
 - **Phase 6.4 Android trust**: Keep the scoped private profile native, with an owner-supplied per-origin CA and Android Keystore encryption. Use the native client for the eventual pairing entry point.
+
+- **Phase 6.5 Android certificate import**: Compare the supplied CA to the SHA-256 fingerprint obtained independently from the laptop before redeeming a code. Keep the certificate import native and leave the Android picker and entry form for the app stage.

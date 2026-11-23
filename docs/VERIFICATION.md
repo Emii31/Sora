@@ -715,3 +715,7 @@ Android accepted the supplied certificate authority and rejected untrusted and m
 ## 2026-11-24 — Phase 6.4 persistent Android pairing
 
 A new Motorola process recovered the encrypted pairing profile. The client rejected a replacement CA and wrong hostname, accepted a renewed certificate from the original CA and removed its profile on revocation. 29 backend regressions passed. See PHASE_06_04.md and verification/phase_06_04.
+
+## 2026-11-24 — Phase 6.5
+
+The Motorola accepted the laptop CA and fingerprint. A substituted CA, invalid fingerprint and oversized file were rejected before redemption. The same grant then paired successfully. The existing TLS, persistence and revocation checks passed again. Focused pytest reported 29 passed. See [device evidence](verification/phase_06_05/android-trust-import.json).

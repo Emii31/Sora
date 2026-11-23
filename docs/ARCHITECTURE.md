@@ -47,7 +47,7 @@ The authenticated `POST /api/camera/describe` route takes one still frame and re
 
 ## Shared memory
 
-Connected devices can read and update one account's memory through the laptop's authenticated APIs. The account determines the storage directory for Markdown, slots, core memory, and chat history. Clients revalidate cached reads against the backend. The opt-in pairing backend issues an independently revocable phone credential for the existing laptop account. The backend has separate owner loopback and scoped phone HTTPS listeners. Both USB and direct private Wi-Fi transport were verified with a physical Motorola. A native Android client persists a scoped CA and phone credential in an encrypted no-backup profile. The native client passed a separate Motorola test. The ordinary Android app entry point remains deployment work.
+Connected devices can read and update one account's memory through the laptop's authenticated APIs. The account determines the storage directory for Markdown, slots, core memory, and chat history. Clients revalidate cached reads against the backend. The opt-in pairing backend issues an independently revocable phone credential for the existing laptop account. The backend has separate owner loopback and scoped phone HTTPS listeners. Both USB and direct private Wi-Fi transport were verified with a physical Motorola. A native Android client persists a scoped CA and phone credential in an encrypted no-backup profile. The native client checks the imported CA fingerprint against an independently obtained value before contacting the server. Both trust import and profile persistence passed separate Motorola tests. The ordinary Android app entry point remains deployment work.
 
 ## Personality in full and fast chat
 

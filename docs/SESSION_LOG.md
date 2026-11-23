@@ -826,3 +826,7 @@ Added a restricted private HTTPS listener and verified physical Motorola pairing
 ## 2026-11-24 — Phase 6.4 persistent Android pairing
 
 Added a native private-pairing client and encrypted Android Keystore profile. Tested on the Motorola over Wi-Fi in a separate package. See PHASE_06_04.md.
+
+## 2026-11-24 — Phase 6.5
+
+Verified Android certificate import against the laptop fingerprint on the Motorola. The rejected imports left the code usable and did not clear a saved pairing. Preserved the existing app and removed the separate test APK. See [Phase 6.5](phases/PHASE_06_05.md).

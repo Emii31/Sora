@@ -15,6 +15,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Locale;
@@ -25,6 +26,7 @@ import javax.net.ssl.TrustManagerFactory;
 
 /** Native client for the scoped pairing routes. The owner supplies the CA through a trusted channel. */
 final class PrivatePairingClient {
+    private static final int MAX_AUTHORITY_BYTES = 64 * 1024;
     private static final int MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
     private final PrivatePairingStore store;
 
@@ -44,7 +46,39 @@ final class PrivatePairingClient {
                 null, null, null).toASCIIString();
     }
 
-    void pair(String server, X509Certificate authority, String code) throws Exception {
+    void pair(String server, InputStream authorityFile, String expectedFingerprint, String code) throws Exception {
+        byte[] expected = parseFingerprint(expectedFingerprint);
+        byte[] buffer = new byte[4096];
+        ByteArrayOutputStream certificate = new ByteArrayOutputStream();
+        for (int count; (count = authorityFile.read(buffer)) != -1;) {
+            if (certificate.size() + count > MAX_AUTHORITY_BYTES) {
+                throw new IOException("Local CA certificate file is too large");
+            }
+            certificate.write(buffer, 0, count);
+        }
+        X509Certificate authority = readAuthority(new ByteArrayInputStream(certificate.toByteArray()));
+        byte[] actual = MessageDigest.getInstance("SHA-256").digest(authority.getEncoded());
+        if (!MessageDigest.isEqual(expected, actual)) {
+            throw new IOException("Local CA fingerprint does not match the laptop");
+        }
+        pair(server, authority, code);
+    }
+
+    private static byte[] parseFingerprint(String input) throws IOException {
+        String fingerprint = input == null ? "" : input.trim();
+        if (!fingerprint.matches("[0-9a-fA-F]{64}|(?:[0-9a-fA-F]{2}:){31}[0-9a-fA-F]{2}")) {
+            throw new IOException("Enter the SHA-256 certificate fingerprint shown on the laptop");
+        }
+        String hex = fingerprint.replace(":", "");
+        byte[] parsed = new byte[32];
+        for (int i = 0; i < parsed.length; i++) {
+            parsed[i] = (byte) ((Character.digit(hex.charAt(i * 2), 16) << 4)
+                    | Character.digit(hex.charAt(i * 2 + 1), 16));
+        }
+        return parsed;
+    }
+
+    private void pair(String server, X509Certificate authority, String code) throws Exception {
         synchronized (PrivatePairingStore.class) {
             String origin = requireOrigin(server);
             JSONObject response = request(origin, authority, "", "/api/pairing/redeem",
