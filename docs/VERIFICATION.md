@@ -711,3 +711,7 @@ Verified single-use pairing on the Motorola, same-account note persistence, exac
 ## 2026-11-24 — Phase 6.3 shared memory over private Wi-Fi
 
 Android accepted the supplied certificate authority and rejected untrusted and mismatched certificates. The same note and the Juniper recall survived process restart over direct Wi-Fi. Revocation blocked the phone. 112 focused tests passed. See PHASE_06_03.md and verification/phase_06_03.
+
+## 2026-11-24 — Phase 6.4 persistent Android pairing
+
+A new Motorola process recovered the encrypted pairing profile. The client rejected a replacement CA and wrong hostname, accepted a renewed certificate from the original CA and removed its profile on revocation. 29 backend regressions passed. See PHASE_06_04.md and verification/phase_06_04.

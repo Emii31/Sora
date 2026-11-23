@@ -81,3 +81,5 @@
 - **Phase 6.2 pairing**: Use a single-use five-minute code to issue a separately revocable scoped phone credential for the existing laptop account. Keep the canonical data on the laptop. Verify the private Wi-Fi transport before personal use.
 
 - **Phase 6.3 private transport**: Serve owner operations on loopback and restrict the private Wi-Fi HTTPS listener to pairing and scoped phone APIs. Keep the canonical account on the laptop. Verify persistent trust and credential storage before daily Android use.
+
+- **Phase 6.4 Android trust**: Keep the scoped private profile native, with an owner-supplied per-origin CA and Android Keystore encryption. Use the native client for the eventual pairing entry point.

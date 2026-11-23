@@ -822,3 +822,7 @@ Resumed Phase 6 with independent phone pairing. The physical Motorola saved a no
 ## 2026-11-24 — Phase 6.3 shared memory over private Wi-Fi
 
 Added a restricted private HTTPS listener and verified physical Motorola pairing, shared note storage and laptop recall over Wi-Fi. The first test port was blocked by the firewall. The successful run used a free already-permitted port with a test peer restriction and no firewall changes. See PHASE_06_03.md.
+
+## 2026-11-24 — Phase 6.4 persistent Android pairing
+
+Added a native private-pairing client and encrypted Android Keystore profile. Tested on the Motorola over Wi-Fi in a separate package. See PHASE_06_04.md.

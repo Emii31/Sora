@@ -1,0 +1,15 @@
+{
+  "transport": "Direct private Wi-Fi HTTPS, no USB forwarding",
+  "separate_android_debug_package": true,
+  "paired_with_trusted_local_ca": true,
+  "non_exportable_android_keystore_key": true,
+  "profile_ciphertext_in_no_backup_files": true,
+  "fresh_app_process_read_profile": true,
+  "rejected_replacement_ca_without_losing_profile": true,
+  "accepted_renewed_certificate_from_original_ca": true,
+  "rejected_wrong_hostname_even_with_trusted_ca": true,
+  "laptop_read_shared_note": true,
+  "revocation_cleared_android_profile": true,
+  "laptop_owner_credential_still_works": true,
+  "test_app_uninstalled": true
+}
