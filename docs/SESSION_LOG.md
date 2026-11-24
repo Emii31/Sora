@@ -878,3 +878,7 @@ Added explicit invocation of approved checklist proposals. Verified execution af
 ## 2026-11-25 — Phase 8.5
 
 Added owner disablement and exact-version restoration. Verified persistence after restarting the loopback backend. See [Phase 8.5](phases/PHASE_08_05.md).
+
+## 2026-11-25 — Phase 8.6
+
+Added the laptop skill management CLI and verified the full workflow against a disposable loopback backend. See [Phase 8.6](phases/PHASE_08_06.md).

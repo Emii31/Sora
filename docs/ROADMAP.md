@@ -8,7 +8,7 @@
 - **Phase 5**: 3D avatar/island interface (Deferred to the app stage at the owner's request.)
 - **Phase 6**: Android/shared memory (6.1 audited the backend. 6.2 verified independent pairing and recall over USB. 6.3 verified the same flow over private Wi-Fi HTTPS. 6.4 verified native Android trust and credential storage. 6.5 verified owner fingerprint checks for Android certificate import. 6.6 verified the laptop command for issuing codes, listing phones and revoking access. Ordinary app integration remains.)
 - **Phase 7**: Device tools/tasks (7.1 verified creating and reading personal notes on the laptop and paired Motorola. 7.2 verified revision-checked edits and deletes. 7.3 verified explicit note commands through chat. 7.4 verified phone-specific call and SMS review drafts. 7.5 verified native Android retrieval and dismissal. 7.6 verified laptop chat commands for preparing drafts. App integration remains.)
-- **Phase 8**: Controlled skill learning and self-improvement (8.1 audited current tools and designed owner review. 8.2 verified the local proposal schema and store. 8.3 verified exact-version owner approval. 8.4 verified explicit checklist invocation. 8.5 verified disablement and restoration of an approved version. Owner CLI remains.)
+- **Phase 8**: Controlled skill learning and self-improvement (8.1 audited current tools and designed owner review. 8.2 verified the local proposal schema and store. 8.3 verified exact-version owner approval. 8.4 verified explicit checklist invocation. 8.5 verified disablement and restoration of an approved version. 8.6 verified the owner CLI. Synthetic review previews remain.)
 
 ## Unresolved Design Issues (Phase 1+)
 - Wayland desktop overlay/capture support (Major blocker for Linux desktop pet).

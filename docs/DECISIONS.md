@@ -107,3 +107,5 @@
 - **Phase 8.4 explicit invocation**: Resolve the exact approved version and digest on each laptop-owner request. Format only the supplied text and return the output without storing the run.
 
 - **Phase 8.5 skill controls**: Keep a revisioned control history independent of proposals and approvals. Disablement applies to the whole skill and restoration selects one previously approved version.
+
+- **Phase 8.6 owner CLI**: Use the local launcher credential for the existing skills API over loopback. Keep explicit version, digest and revision arguments and require confirmation for approval or control changes.

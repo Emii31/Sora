@@ -767,3 +767,7 @@ Verified the four built-in registrations, proactive schema and handler membershi
 ## 2026-11-25 — Phase 8.5
 
 67 focused tests passed. A disposable loopback workflow confirmed restart persistence, stale write rejection and successful invocation of only the restored version. See [Phase 8.5](phases/PHASE_08_05.md).
+
+## 2026-11-25 — Phase 8.6
+
+73 focused tests passed. Verified CLI submission, review, approval, execution, disablement across restart and restoration of the exact version. See [Phase 8.6](phases/PHASE_08_06.md).
