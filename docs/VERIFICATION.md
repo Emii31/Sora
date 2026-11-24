@@ -775,3 +775,7 @@ Verified the four built-in registrations, proactive schema and handler membershi
 ## 2026-11-25 — Phase 8.7
 
 75 focused tests passed. Verified the preview through CLI subprocesses and a disposable loopback backend. Android standalone behavior remains unverified in this phase. See [Phase 8.7](phases/PHASE_08_07.md).
+
+## 2026-11-25 — Phone-first phase 1
+
+64 focused tests passed. The Motorola recovered the same local note and revision in a new app process without a laptop backend. The test used Python 3.11 and omitted SSH provisioning. See [phone evidence](verification/phase_phone_01/local-notes.json).

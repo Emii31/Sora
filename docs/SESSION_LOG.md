@@ -886,3 +886,7 @@ Added the laptop skill management CLI and verified the full workflow against a d
 ## 2026-11-25 — Phase 8.7
 
 Verified the synthetic skill preview and adopted Motorola-first delivery. The next milestone moves verification to the Android embedded backend. See [Phase 8.7](phases/PHASE_08_07.md).
+
+## 2026-11-25 — Phone-first phase 1
+
+Verified local note creation and restart persistence on the Motorola using a disposable embedded APK. See [Phone-first phase 1](phases/PHASE_PHONE_01.md).

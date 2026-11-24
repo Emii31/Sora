@@ -111,3 +111,5 @@
 - **Phase 8.6 owner CLI**: Use the local launcher credential for the existing skills API over loopback. Keep explicit version, digest and revision arguments and require confirmation for approval or control changes.
 
 - **Phase 8.7 phone-first**: Prioritize standalone daily use on the Motorola. Keep the current laptop-hosted data path available while verifying on-device storage and voice separately. Skill previews use fixed synthetic text and never change approval.
+
+- **Phone-first phase 1 notes**: Use the embedded Android backend and app-private account directory as the standalone storage baseline. Verify production packaging before treating the test APK as a deployable app.

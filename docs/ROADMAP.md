@@ -12,7 +12,7 @@
 
 ## Phone-first delivery
 
-The Motorola is the primary device. The next milestone is to verify the embedded Android backend and app-private persistence with the laptop backend disconnected. Then test daily functions on the phone, including voice quality and latency, before moving existing account data. The laptop remains an optional companion.
+The Motorola is the primary device. Phone-first phase 1 verified embedded Android notes and app-private persistence in a disposable build with the laptop backend disconnected. Next is the production Python 3.12 build, followed by testing daily functions on the phone, including voice quality and latency, before moving existing account data. The laptop remains an optional companion.
 
 ## Unresolved Design Issues (Phase 1+)
 - Wayland desktop overlay/capture support (Major blocker for Linux desktop pet).

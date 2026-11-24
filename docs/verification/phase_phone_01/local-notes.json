@@ -1,0 +1,12 @@
+{
+  "physical_motorola": true,
+  "separate_debug_apk": true,
+  "android_embedded_python": "3.11",
+  "android_loopback_only": true,
+  "no_adb_forwarding": true,
+  "android_account_bootstrapped_locally": true,
+  "unauthenticated_notes_denied": true,
+  "app_private_sqlite_mode_0600": true,
+  "note_and_revision_survived_new_process": true,
+  "temporary_apk_removed": true
+}

@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phase 8.7 — Skill preview and phone-first direction
-- **Current status**: Verified the exact-version skill preview through the loopback API and laptop CLI. The Motorola is the primary device target.
-- **Next action**: Verify note creation and persistence on the Motorola's embedded backend with no laptop backend connection. See [Phase 8.7](phases/PHASE_08_07.md).
+- **Phase**: Phone-first phase 1 — Standalone Android note persistence
+- **Current status**: Verified on the Motorola in a disposable APK. The embedded backend saved and reloaded a note without connecting to a laptop backend. The build used Python 3.11 and omitted SSH provisioning.
+- **Next action**: Make the production Python 3.12 Android build reproducible and rerun the phone-local notes smoke test. See [Phone-first phase 1](phases/PHASE_PHONE_01.md).

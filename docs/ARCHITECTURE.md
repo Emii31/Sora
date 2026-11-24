@@ -95,4 +95,4 @@ The laptop owner can store and inspect immutable skill proposal versions in the 
 
 ## Phone-first target
 
-The existing pairing path is laptop-hosted. Standalone Android is the delivery target, starting with the repository's embedded backend and app-private data directory. Verify phone-local persistence before designing migration or optional synchronization.
+The existing pairing path is laptop-hosted. Standalone Android is the delivery target, starting with the repository's embedded backend and app-private data directory. The Motorola verified phone-local notes and restart persistence in a disposable embedded build. Production packaging and migration are open. See [Phone-first phase 1](phases/PHASE_PHONE_01.md).
