@@ -12,6 +12,7 @@ import storage
 
 skill_proposals_bp = Blueprint("skill_proposals", __name__, url_prefix="/api/skill-proposals")
 MAX_BODY_BYTES = 8192
+CHECKLIST_EXAMPLE = "Pack a charger\nBring a notebook"
 
 
 @skill_proposals_bp.before_request
@@ -106,6 +107,26 @@ def run(skill_id, version):
     except ValueError as error:
         abort(400, description=str(error))
     return jsonify({"skill_id": skill_id, "version": version, "digest": proposal["digest"], "markdown": markdown})
+
+
+@skill_proposals_bp.get("/<skill_id>/<version>/preview")
+def preview(skill_id, version):
+    version = _version_number(version)
+    try:
+        proposal = skill_proposals.read_proposal_for_preview(storage.get_data_dir(), skill_id, version)
+    except skill_proposals.ApprovalConflict as error:
+        abort(409, description=str(error))
+    if proposal is None:
+        abort(404)
+    if proposal["capability"] != "text.checklist":
+        abort(409, description="The proposed capability is unavailable.")
+    return jsonify({
+        "skill_id": skill_id, "version": version, "digest": proposal["digest"],
+        "status": proposal["status"], "capability": proposal["capability"], "synthetic": True,
+        "sample_text": CHECKLIST_EXAMPLE,
+        "markdown": format_checklist(CHECKLIST_EXAMPLE, proposal["settings"]["heading"]),
+        "side_effects": [],
+    })
 
 
 @skill_proposals_bp.get("/<skill_id>/control")

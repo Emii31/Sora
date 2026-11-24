@@ -3,6 +3,7 @@
 Sora is an affectionate female companion AI project derived from Miru.
 
 ## Requirements
+- **Primary device**: Motorola Android phone. Daily companion use should work with the laptop disconnected. The laptop is optional for development, backup, and heavier work.
 - **Language**: English throughout first-party source, comments, prompts, UI, errors, documentation, and generated default content.
 - **Branding**: Sora name, original logo/avatar, and eventually an animated 3D character.
 - **AI Integration**: One AI connection setup shared by chat, memory, and vision. Avoid manual model selection. Investigate routing/discovery.

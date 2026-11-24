@@ -882,3 +882,7 @@ Added owner disablement and exact-version restoration. Verified persistence afte
 ## 2026-11-25 — Phase 8.6
 
 Added the laptop skill management CLI and verified the full workflow against a disposable loopback backend. See [Phase 8.6](phases/PHASE_08_06.md).
+
+## 2026-11-25 — Phase 8.7
+
+Verified the synthetic skill preview and adopted Motorola-first delivery. The next milestone moves verification to the Android embedded backend. See [Phase 8.7](phases/PHASE_08_07.md).

@@ -109,3 +109,5 @@
 - **Phase 8.5 skill controls**: Keep a revisioned control history independent of proposals and approvals. Disablement applies to the whole skill and restoration selects one previously approved version.
 
 - **Phase 8.6 owner CLI**: Use the local launcher credential for the existing skills API over loopback. Keep explicit version, digest and revision arguments and require confirmation for approval or control changes.
+
+- **Phase 8.7 phone-first**: Prioritize standalone daily use on the Motorola. Keep the current laptop-hosted data path available while verifying on-device storage and voice separately. Skill previews use fixed synthetic text and never change approval.

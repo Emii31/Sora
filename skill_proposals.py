@@ -145,9 +145,23 @@ def _checked_version(conn, skill_id, version, digest):
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("Supply the proposal's SHA-256 digest.")
     row = _find_version(conn, skill_id, version)
-    if row is not None and (row["digest"] != digest or sha256(row["payload"].encode("utf-8")).hexdigest() != digest):
+    if row is not None and (row["digest"] != digest or not _payload_matches_digest(row)):
         raise ApprovalConflict("The digest does not match this proposal version. Reload the proposal.")
     return row
+
+
+def _payload_matches_digest(row):
+    return sha256(row["payload"].encode("utf-8")).hexdigest() == row["digest"]
+
+
+def read_proposal_for_preview(account_dir, skill_id, version):
+    with _database(account_dir) as conn:
+        row = _find_version(conn, skill_id, version)
+    if row is None:
+        return None
+    if not _payload_matches_digest(row):
+        raise ApprovalConflict("The saved proposal does not match its digest.")
+    return _proposal(row)
 
 
 def approve_proposal(account_dir, skill_id, version, digest):

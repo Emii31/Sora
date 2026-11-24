@@ -94,6 +94,35 @@ def test_only_the_local_owner_with_a_bearer_can_access_proposals(shared_backend,
     assert laptop.put(control, json=disabled, headers=guest).status_code == 403
     assert laptop.put(control, json=disabled, headers=owner, **wifi).status_code == 403
     assert wifi_client.put(control, json=disabled, headers=phone, **wifi).status_code == 404
+    preview = PATH + "/packing/1/preview"
+    assert laptop.get(preview, headers=guest).status_code == 403
+    assert wifi_client.get(preview, headers=phone, **wifi).status_code == 404
+
+
+def test_preview_shows_the_exact_pending_version_without_approval_or_user_input(shared_backend, tmp_path):
+    client = shared_backend.test_client()
+    account = auth.get_or_create_local_single_device_user()
+    owner = bearer(account)
+    first = client.post(PATH, headers=owner, json={**CHECKLIST, "settings": {"heading": "First"}}).json
+    second = client.post(PATH, headers=owner, json={**CHECKLIST, "settings": {"heading": "Second"}}).json
+    response = client.get(PATH + "/packing/1/preview", headers=owner, query_string={"text": "Private input"})
+    assert response.status_code == 200 and response.cache_control.no_store
+    assert response.json == {
+        "skill_id": "packing", "version": 1, "digest": first["digest"], "status": "pending",
+        "capability": "text.checklist", "synthetic": True, "side_effects": [],
+        "sample_text": "Pack a charger\nBring a notebook",
+        "markdown": "## First\n\n- [ ] Pack a charger\n- [ ] Bring a notebook\n",
+    }
+    assert client.get(PATH + "/packing/2/preview", headers=owner).json["digest"] == second["digest"]
+    assert client.get(PATH + "/packing/3/preview", headers=owner).status_code == 404
+    assert client.get(PATH + "/packing/1", headers=owner).json == first
+    assert client.post(PATH + "/packing/1/run", headers=owner,
+                       json={"digest": first["digest"], "text": "Tea"}).status_code == 409
+    db = tmp_path / "users" / account["user_id"] / "skill_proposals.sqlite3"
+    with closing(sqlite3.connect(db)) as conn, conn:
+        assert conn.execute("SELECT COUNT(*) FROM approvals").fetchone()[0] == 0
+        conn.execute("UPDATE proposals SET payload = ? WHERE skill_id = ? AND version = 1", ("{}", "packing"))
+    assert client.get(PATH + "/packing/1/preview", headers=owner).status_code == 409
 
 
 @pytest.mark.parametrize("changes", [

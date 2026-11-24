@@ -66,3 +66,13 @@ def test_redirect_is_rejected_without_repeating_the_request(local_config, monkey
     assert factory.return_value.request.call_count == 1
     stdout, stderr = capsys.readouterr()
     assert not stdout and "HTTP 302" in stderr and token not in stderr
+
+
+def test_preview_reads_exact_version_without_request_input(local_config, monkeypatch, capsys):
+    args, token = local_config
+    preview = {"digest": DIGEST, "status": "pending", "synthetic": True}
+    request = Mock(return_value=preview)
+    monkeypatch.setattr(manage_skills, "_request", request)
+    assert manage_skills.main(args + ["preview", "packing", "2"]) == 0
+    request.assert_called_once_with(5001, token, "GET", "/packing/2/preview", None)
+    assert json.loads(capsys.readouterr().out) == preview

@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phase 8.6 — Laptop skill management CLI
-- **Current status**: Verified the CLI from proposal through approval, run, disablement and restoration on a disposable loopback backend.
-- **Next action**: Add a synthetic preview of a pending skill proposal before owner approval. See [Phase 8.6](phases/PHASE_08_06.md).
+- **Phase**: Phase 8.7 — Skill preview and phone-first direction
+- **Current status**: Verified the exact-version skill preview through the loopback API and laptop CLI. The Motorola is the primary device target.
+- **Next action**: Verify note creation and persistence on the Motorola's embedded backend with no laptop backend connection. See [Phase 8.7](phases/PHASE_08_07.md).

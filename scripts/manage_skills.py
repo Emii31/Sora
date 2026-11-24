@@ -43,6 +43,7 @@ def _parser():
     listing.add_argument("--offset", type=int, default=0)
     for name, help_text in (
         ("review", "Inspect one proposal version and digest"),
+        ("preview", "Preview the exact proposal using sample text"),
         ("approve", "Approve the exact reviewed version"),
         ("run", "Format text read from standard input"),
         ("status", "Read the current skill control revision"),
@@ -51,7 +52,7 @@ def _parser():
     ):
         command = subcommands.add_parser(name, help=help_text)
         command.add_argument("skill_id", type=_skill_id)
-        if name in {"review", "approve", "run", "restore"}:
+        if name in {"review", "preview", "approve", "run", "restore"}:
             command.add_argument("version", type=int)
         if name in {"approve", "run", "restore"}:
             command.add_argument("digest", type=_digest)
@@ -108,6 +109,8 @@ def _command_request(args):
     path += f"/{args.version}"
     if command == "review":
         return "GET", path, None
+    if command == "preview":
+        return "GET", path + "/preview", None
     if command == "approve":
         return "POST", path + "/approve", {"digest": args.digest, "confirm": args.confirm}
     text = sys.stdin.read(MAX_INPUT_CHARACTERS + 1)
