@@ -727,3 +727,7 @@ The real laptop command issued a code and listed the Motorola after pairing. Rev
 ## 2026-11-24 — Phase 7.1
 
 46 focused tests passed. In a direct HTTPS test with the Motorola, notes crossed devices, survived the backend restart and remained readable from the laptop after phone revocation. See [device evidence](verification/phase_07_01/notes-wifi.json).
+
+## 2026-11-24 — Phase 7.2
+
+48 focused tests passed. The Motorola rejected stale edits and deletes, applied current revisions, and lost mutation access after revocation. See [device evidence](verification/phase_07_02/notes-revisions-wifi.json).

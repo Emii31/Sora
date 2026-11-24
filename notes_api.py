@@ -42,15 +42,19 @@ def _notes_db():
         os.close(fd)
     with closing(sqlite3.connect(path)) as conn, conn:
         conn.row_factory = sqlite3.Row
-        conn.execute("""CREATE TABLE IF NOT EXISTS notes (
-            id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL,
-            content TEXT NOT NULL, created_at TEXT NOT NULL
-        )""")
+        if conn.execute("PRAGMA user_version").fetchone()[0] == 0:
+            conn.execute("BEGIN IMMEDIATE")
+            if conn.execute("PRAGMA user_version").fetchone()[0] == 0:
+                conn.execute("""CREATE TABLE IF NOT EXISTS notes (
+                    id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL,
+                    content TEXT NOT NULL, created_at TEXT NOT NULL
+                )""")
+                conn.execute("ALTER TABLE notes ADD COLUMN revision INTEGER NOT NULL DEFAULT 1")
+                conn.execute("PRAGMA user_version = 1")
         yield conn
 
 
-@notes_bp.post("")
-def create_note():
+def _note_body():
     if not request.is_json:
         abort(415)
     raw = request.stream.read(MAX_BODY_BYTES + 1)
@@ -73,11 +77,18 @@ def create_note():
         content.encode("utf-8")
     except UnicodeEncodeError:
         abort(400, description="Enter valid Unicode note content")
+    return body, title, content
+
+
+@notes_bp.post("")
+def create_note():
+    _, title, content = _note_body()
     note = {
         "id": str(uuid4()),
         "title": title,
         "content": content,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "revision": 1,
     }
     with _notes_db() as conn:
         conn.execute("INSERT INTO notes (id, title, content, created_at) VALUES (:id, :title, :content, :created_at)", note)
@@ -102,7 +113,53 @@ def list_notes():
 @notes_bp.get("/<uuid:note_id>")
 def read_note(note_id):
     with _notes_db() as conn:
-        row = conn.execute("SELECT id, title, content, created_at FROM notes WHERE id = ?", (str(note_id),)).fetchone()
+        row = _find_note(conn, str(note_id))
+    return jsonify(dict(row))
+
+
+def _find_note(conn, note_id):
+    row = conn.execute(
+        "SELECT id, title, content, created_at, revision FROM notes WHERE id = ?", (note_id,),
+    ).fetchone()
     if row is None:
         abort(404)
-    return jsonify(dict(row))
+    return row
+
+
+def _require_revision(revision):
+    if type(revision) is not int or not 1 <= revision < 2**63:
+        abort(400, description="Provide the positive integer revision returned by the note")
+    return revision
+
+
+def _require_mutation(cursor, note_id):
+    if cursor.rowcount == 0:
+        _find_note(cursor.connection, note_id)
+        abort(409, description="This note changed. Reload it before trying again.")
+
+
+@notes_bp.put("/<uuid:note_id>")
+def update_note(note_id):
+    body, title, content = _note_body()
+    revision = _require_revision(body.get("revision"))
+    note_id = str(note_id)
+    with _notes_db() as conn:
+        cursor = conn.execute(
+            "UPDATE notes SET title = ?, content = ?, revision = revision + 1 WHERE id = ? AND revision = ?",
+            (title, content, note_id, revision),
+        )
+        _require_mutation(cursor, note_id)
+        note = dict(_find_note(conn, note_id))
+    return jsonify(note)
+
+
+@notes_bp.delete("/<uuid:note_id>")
+def delete_note(note_id):
+    value = request.args.get("revision", "")
+    revision = int(value) if value.isascii() and value.isdecimal() and len(value) <= 19 else None
+    revision = _require_revision(revision)
+    note_id = str(note_id)
+    with _notes_db() as conn:
+        cursor = conn.execute("DELETE FROM notes WHERE id = ? AND revision = ?", (note_id, revision))
+        _require_mutation(cursor, note_id)
+    return "", 204

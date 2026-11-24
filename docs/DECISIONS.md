@@ -87,3 +87,5 @@
 - **Phase 6.5 Android certificate import**: Compare the supplied CA to the SHA-256 fingerprint obtained independently from the laptop before redeeming a code. Keep the certificate import native and leave the Android picker and entry form for the app stage.
 
 - **Phase 7.1 personal notes**: Store explicit notes separately from conversation memory in the laptop account directory. The paired phone can create, list and read notes under its existing scoped credential.
+
+- **Phase 7.2 notes revisions**: Require the last-read note revision for edits and deletions. A stale mutation returns a conflict and the client reloads it before retrying.

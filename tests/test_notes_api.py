@@ -1,3 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+import sqlite3
+from threading import Barrier
+from uuid import uuid4
+
 import pytest
 from werkzeug.test import Client
 from werkzeug.wrappers import Response
@@ -33,9 +39,14 @@ def test_notes_share_only_the_paired_account_and_access_ends_after_revocation(sh
     assert phone.get("/api/notes", headers=paired, **wifi).json == {
         "notes": [{key: note[key] for key in ("id", "title", "created_at")}], "next_offset": None,
     }
-    assert phone.delete(url, headers=paired, **wifi).status_code == 404
+    assert phone.delete(url, headers=paired, **wifi).status_code == 400
+    edited = {"title": "Updated", "content": "Tea and rice", "revision": note["revision"]}
+    assert laptop.put(url, headers=guest, json=edited).status_code == 404
+    assert laptop.delete(url, headers=guest, query_string={"revision": note["revision"]}).status_code == 404
     assert laptop.delete("/api/pairing/devices/" + credential["device_id"], headers=owner).status_code == 204
     assert phone.get(url, headers=paired, **wifi).status_code == 401
+    assert phone.put(url, headers=paired, json=edited, **wifi).status_code == 401
+    assert phone.delete(url, headers=paired, query_string={"revision": note["revision"]}, **wifi).status_code == 401
     assert laptop.get(url, headers=owner).json == note
 
 
@@ -69,3 +80,53 @@ def test_note_list_paginates_newest_first(shared_backend, monkeypatch):
     assert [note["id"] for note in second["notes"]] == created[:1]
     assert second["next_offset"] is None
     assert client.get("/api/notes?offset=-1", headers=headers).status_code == 400
+
+
+def test_legacy_note_can_be_edited_and_only_current_revision_can_delete(shared_backend, tmp_path):
+    client = shared_backend.test_client()
+    account = auth.get_or_create_local_single_device_user()
+    headers = bearer(account)
+    database = tmp_path / "users" / account["user_id"] / "personal_notes.sqlite3"
+    note_id = str(uuid4())
+    with closing(sqlite3.connect(database)) as conn, conn:
+        conn.execute("""CREATE TABLE notes (
+            id TEXT PRIMARY KEY NOT NULL, title TEXT NOT NULL,
+            content TEXT NOT NULL, created_at TEXT NOT NULL
+        )""")
+        conn.execute("INSERT INTO notes VALUES (?, ?, ?, ?)",
+                     (note_id, "Old", "Original\nচা\n", "2026-11-24T00:00:00+00:00"))
+
+    url = "/api/notes/" + note_id
+    original = client.get(url, headers=headers).json
+    assert original["revision"] == 1 and original["content"] == "Original\nচা\n"
+    edited = {"title": "New", "content": "Updated\n", "revision": 1}
+    assert client.put(url, headers=headers, json={**edited, "revision": True}).status_code == 400
+    response = client.put(url, headers=headers, json=edited)
+    assert response.status_code == 200
+    assert response.json == {**original, **edited, "revision": 2}
+    assert client.put(url, headers=headers, json=edited).status_code == 409
+    assert client.delete(url, headers=headers, query_string={"revision": 1}).status_code == 409
+    assert client.get(url, headers=headers).json == response.json
+    assert client.delete(url, headers=headers, query_string={"revision": 2}).status_code == 204
+    assert client.get(url, headers=headers).status_code == 404
+    assert client.delete(url, headers=headers, query_string={"revision": 2}).status_code == 404
+    assert client.get("/api/notes", headers=headers).json["notes"] == []
+
+
+def test_simultaneous_edits_have_one_winner(shared_backend):
+    client = shared_backend.test_client()
+    headers = bearer(auth.get_or_create_local_single_device_user())
+    original = client.post("/api/notes", headers=headers, json={"title": "Note", "content": "Original"}).json
+    url = "/api/notes/" + original["id"]
+    start = Barrier(2, timeout=5)
+
+    def edit(content):
+        worker = shared_backend.test_client()
+        start.wait()
+        response = worker.put(url, headers=headers, json={"title": "Note", "content": content, "revision": 1})
+        return response.status_code, response.json
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = sorted(executor.map(edit, ("First edit", "Second edit")))
+    assert [code for code, _ in results] == [200, 409]
+    assert client.get(url, headers=headers).json == results[0][1]

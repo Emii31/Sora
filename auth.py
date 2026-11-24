@@ -1236,6 +1236,8 @@ _PHONE_ENDPOINTS = {
     ("GET", "notes.list_notes"),
     ("GET", "notes.read_note"),
     ("POST", "notes.create_note"),
+    ("PUT", "notes.update_note"),
+    ("DELETE", "notes.delete_note"),
 }
 
 PRIVATE_PAIRING_LAN = "sora.private_pairing_lan"

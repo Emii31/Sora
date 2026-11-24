@@ -1,0 +1,11 @@
+{
+  "transport": "Private Wi-Fi, direct HTTPS",
+  "stale_phone_edit_rejected": true,
+  "stale_phone_delete_rejected": true,
+  "current_phone_edit_visible_on_laptop": true,
+  "revised_note_persisted_across_restart": true,
+  "current_phone_delete_visible_on_laptop": true,
+  "revoked_phone_cannot_edit_or_delete": true,
+  "untouched_laptop_note_preserved": true,
+  "temporary_phone_files_removed": true
+}

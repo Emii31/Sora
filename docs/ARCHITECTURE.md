@@ -83,4 +83,4 @@ The phone runner accepts a validated per-session CPU mask and thread count. The 
 
 ## Personal notes
 
-The authenticated notes API stores explicit notes in a per-account SQLite database on the laptop. Its create, list and read operations are available over the existing paired-phone listener. The content remains separate from chat and automated memory prompts.
+The authenticated notes API stores explicit notes in a per-account SQLite database on the laptop. Its create, list, read, edit and delete operations are available over the existing paired-phone listener. A revision check in the SQLite mutation protects against stale edits or deletes. The content remains separate from chat and automated memory prompts.
