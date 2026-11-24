@@ -850,3 +850,7 @@ Added explicit note commands to the chat backend and verified shared notes and r
 ## 2026-11-24 — Phase 7.4
 
 Verified review drafts for calls and SMS over direct Wi-Fi with the Motorola. See [Phase 7.4](phases/PHASE_07_04.md).
+
+## 2026-11-24 — Phase 7.5
+
+Verified native Android draft retrieval and dismissal on the Motorola with the saved pairing profile. See [Phase 7.5](phases/PHASE_07_05.md).

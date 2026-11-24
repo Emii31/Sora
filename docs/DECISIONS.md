@@ -93,3 +93,5 @@
 - **Phase 7.3 note commands**: Route only the explicit `/note` prefix to local note operations. Return results directly and keep them out of chat history and model context.
 
 - **Phase 7.4 phone drafts**: The laptop owner prepares a review draft for a specific paired device. Keep drafts in the private server process for up to five minutes of retrieval and require a separate user action on the phone for telephony.
+
+- **Phase 7.5 native drafts**: Use the saved Android pairing profile for retrieval and dismissal. Expired draft responses preserve pairing and an authenticated revocation response clears it.

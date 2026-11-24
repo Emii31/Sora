@@ -3,6 +3,7 @@ package com.miru.companion;
 import android.content.Context;
 import android.util.Base64;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -18,6 +19,8 @@ import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -28,6 +31,7 @@ import javax.net.ssl.TrustManagerFactory;
 final class PrivatePairingClient {
     private static final int MAX_AUTHORITY_BYTES = 64 * 1024;
     private static final int MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+    private static final String PHONE_DRAFTS_PATH = "/api/phone-drafts";
     private final PrivatePairingStore store;
 
     PrivatePairingClient(Context context) {
@@ -81,7 +85,7 @@ final class PrivatePairingClient {
     private void pair(String server, X509Certificate authority, String code) throws Exception {
         synchronized (PrivatePairingStore.class) {
             String origin = requireOrigin(server);
-            JSONObject response = request(origin, authority, "", "/api/pairing/redeem",
+            JSONObject response = request(origin, authority, "", "POST", "/api/pairing/redeem",
                     new JSONObject().put("code", code).put("name", "Android"), 201);
             String token = response.getString("token");
             if (!token.matches("sora-phone-[A-Za-z0-9_-]{43}") || response.getString("user_id").isEmpty()) {
@@ -95,22 +99,65 @@ final class PrivatePairingClient {
     }
 
     JSONObject account() throws Exception {
-        return withProfile("/api/auth/me", null);
+        return withProfile("GET", "/api/auth/me", null, 200);
     }
 
     JSONObject readMemory(String path) throws Exception {
-        return withProfile("/api/memory/read?path=" + URLEncoder.encode(path, "UTF-8"), null);
+        return withProfile("GET", "/api/memory/read?path=" + URLEncoder.encode(path, "UTF-8"), null, 200);
     }
 
     void writeMemory(String path, String content) throws Exception {
-        withProfile("/api/memory/write", new JSONObject().put("path", path).put("content", content));
+        withProfile("POST", "/api/memory/write", new JSONObject().put("path", path).put("content", content), 200);
+    }
+
+    List<PhoneDraft> listPhoneDrafts() throws Exception {
+        JSONArray rows = withProfile("GET", PHONE_DRAFTS_PATH, null, 200).getJSONArray("drafts");
+        List<PhoneDraft> drafts = new ArrayList<>();
+        for (int i = 0; i < rows.length(); i++) {
+            drafts.add(new PhoneDraft(rows.getJSONObject(i)));
+        }
+        return drafts;
+    }
+
+    void dismissPhoneDraft(String draftId) throws Exception {
+        if (!isDraftId(draftId)) throw new IOException("Use the ID of a retrieved phone draft");
+        withProfile("DELETE", PHONE_DRAFTS_PATH + "/" + draftId, null, 204);
+    }
+
+    private static boolean isDraftId(String value) {
+        return value != null && value.matches("[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+    }
+
+    static final class PhoneDraft {
+        final String id;
+        final String kind;
+        final String number;
+        final String message;
+        final long expiresAt;
+
+        private PhoneDraft(JSONObject row) throws Exception {
+            id = row.getString("id");
+            kind = row.getString("kind");
+            number = row.getString("number");
+            Object expiry = row.get("expires_at");
+            if (!isDraftId(id) || !("call".equals(kind) || "sms".equals(kind))
+                    || !number.matches("\\+?[0-9]{3,15}") || !(expiry instanceof Integer || expiry instanceof Long)) {
+                throw new IOException("Invalid phone draft from server");
+            }
+            expiresAt = ((Number) expiry).longValue();
+            Object text = "sms".equals(kind) ? row.get("message") : null;
+            if (expiresAt <= 0 || ("sms".equals(kind) && !(text instanceof String))) {
+                throw new IOException("Invalid phone draft from server");
+            }
+            message = (String) text;
+        }
     }
 
     void clear() {
         store.clear();
     }
 
-    private JSONObject withProfile(String path, JSONObject data) throws Exception {
+    private JSONObject withProfile(String method, String path, JSONObject data, int expected) throws Exception {
         synchronized (PrivatePairingStore.class) {
             JSONObject profile = store.load();
             if (profile == null) throw new IOException("Pair this phone first");
@@ -118,7 +165,7 @@ final class PrivatePairingClient {
                     Base64.decode(profile.getString("authority"), Base64.DEFAULT)));
             try {
                 return request(requireOrigin(profile.getString("origin")), authority, profile.getString("token"),
-                        path, data, 200);
+                        method, path, data, expected);
             } catch (HttpFailure error) {
                 if (error.status == 401) store.clear();
                 throw error;
@@ -135,7 +182,7 @@ final class PrivatePairingClient {
     }
 
     private static JSONObject request(String origin, X509Certificate authority, String token,
-                                      String path, JSONObject data, int expected) throws Exception {
+                                      String method, String path, JSONObject data, int expected) throws Exception {
         authority.checkValidity();
         if (authority.getBasicConstraints() < 0) throw new IOException("Supply the trusted local CA certificate");
         KeyStore trusted = KeyStore.getInstance(KeyStore.getDefaultType());
@@ -151,9 +198,9 @@ final class PrivatePairingClient {
             conn.setInstanceFollowRedirects(false);
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(8000);
+            conn.setRequestMethod(method);
             if (!token.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + token);
             if (data != null) {
-                conn.setRequestMethod("POST");
                 conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type", "application/json");
                 byte[] body = data.toString().getBytes(StandardCharsets.UTF_8);
@@ -164,6 +211,7 @@ final class PrivatePairingClient {
             }
             int status = conn.getResponseCode();
             if (status != expected) throw new HttpFailure(status);
+            if (status == 204) return null;
             try (InputStream in = conn.getInputStream(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[4096];
                 for (int n; (n = in.read(buffer)) != -1;) {
