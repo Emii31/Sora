@@ -105,3 +105,5 @@
 - **Phase 8.3 exact-version approval**: Store one immutable approval record for the exact reviewed version and digest. Approving a proposal records consent and leaves execution deferred.
 
 - **Phase 8.4 explicit invocation**: Resolve the exact approved version and digest on each laptop-owner request. Format only the supplied text and return the output without storing the run.
+
+- **Phase 8.5 skill controls**: Keep a revisioned control history independent of proposals and approvals. Disablement applies to the whole skill and restoration selects one previously approved version.

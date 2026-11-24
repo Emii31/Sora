@@ -15,7 +15,7 @@ _PROPOSALS_WITH_APPROVAL = """SELECT proposals.*, approvals.approved_at FROM pro
 
 
 class ApprovalConflict(ValueError):
-    """The requested digest does not match the stored proposal."""
+    """The request conflicts with the current proposal or skill state."""
 
 
 def _text(value, label, limit, allow_empty=False):
@@ -74,6 +74,14 @@ def _database(account_dir):
             PRIMARY KEY (skill_id, version),
             FOREIGN KEY (skill_id, version) REFERENCES proposals (skill_id, version)
         )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS skill_control_events (
+            revision INTEGER PRIMARY KEY, skill_id TEXT NOT NULL,
+            version INTEGER, digest TEXT, changed_at TEXT NOT NULL,
+            CHECK ((version IS NULL) = (digest IS NULL)),
+            FOREIGN KEY (skill_id, version) REFERENCES approvals (skill_id, version)
+        )""")
+        conn.execute("""CREATE INDEX IF NOT EXISTS skill_control_by_skill
+                        ON skill_control_events (skill_id, revision DESC)""")
         yield conn
 
 
@@ -156,11 +164,72 @@ def approve_proposal(account_dir, skill_id, version, digest):
         return _proposal(row)
 
 
+def _checked_approval(conn, skill_id, version, digest):
+    row = _checked_version(conn, skill_id, version, digest)
+    if row is not None and row["approved_at"] is None:
+        raise ApprovalConflict("Approve this proposal version before using it.")
+    return row
+
+
+def _read_control(conn, skill_id):
+    row = conn.execute(
+        """SELECT revision, version, digest, changed_at FROM skill_control_events
+           WHERE skill_id = ? ORDER BY revision DESC LIMIT 1""",
+        (skill_id,),
+    ).fetchone()
+    if row is None:
+        return {"skill_id": skill_id, "mode": "approved_versions", "revision": 0}
+    result = {"skill_id": skill_id, "revision": row["revision"], "changed_at": row["changed_at"]}
+    if row["version"] is None:
+        return {**result, "mode": "disabled"}
+    return {**result, "mode": "selected", "version": row["version"], "digest": row["digest"]}
+
+
+def _skill_exists(conn, skill_id):
+    return conn.execute("SELECT 1 FROM proposals WHERE skill_id = ? LIMIT 1", (skill_id,)).fetchone() is not None
+
+
+def read_skill_control(account_dir, skill_id):
+    with _database(account_dir) as conn:
+        return _read_control(conn, skill_id) if _skill_exists(conn, skill_id) else None
+
+
+def set_skill_control(account_dir, skill_id, expected_revision, selection):
+    """Append a disablement (None) or selection of an exact approved version."""
+    with _database(account_dir) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not _skill_exists(conn, skill_id):
+            return None
+        current = _read_control(conn, skill_id)
+        if selection is not None:
+            version, digest = selection
+            if _checked_approval(conn, skill_id, version, digest) is None:
+                return None
+            unchanged = current.get("version") == version and current.get("digest") == digest
+        else:
+            version, digest = None, None
+            unchanged = current["mode"] == "disabled"
+        if unchanged:
+            return current
+        if current["revision"] != expected_revision:
+            raise ApprovalConflict("The skill setting changed. Reload its control state before trying again.")
+        changed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        conn.execute(
+            "INSERT INTO skill_control_events (skill_id, version, digest, changed_at) VALUES (?, ?, ?, ?)",
+            (skill_id, version, digest, changed_at),
+        )
+        return _read_control(conn, skill_id)
+
+
 def read_approved_proposal(account_dir, skill_id, version, digest):
     with _database(account_dir) as conn:
-        row = _checked_version(conn, skill_id, version, digest)
-    if row is None:
-        return None
-    if row["approved_at"] is None:
-        raise ApprovalConflict("Approve this proposal version before running it.")
-    return _proposal(row)
+        conn.execute("BEGIN")
+        row = _checked_approval(conn, skill_id, version, digest)
+        if row is None:
+            return None
+        control = _read_control(conn, skill_id)
+        if control["mode"] == "disabled":
+            raise ApprovalConflict("This skill is disabled.")
+        if control["mode"] == "selected" and (control["version"], control["digest"]) != (version, digest):
+            raise ApprovalConflict("This version is not selected for the skill.")
+        return _proposal(row)

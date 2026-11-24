@@ -106,3 +106,40 @@ def run(skill_id, version):
     except ValueError as error:
         abort(400, description=str(error))
     return jsonify({"skill_id": skill_id, "version": version, "digest": proposal["digest"], "markdown": markdown})
+
+
+@skill_proposals_bp.get("/<skill_id>/control")
+def read_control(skill_id):
+    control = skill_proposals.read_skill_control(storage.get_data_dir(), skill_id)
+    if control is None:
+        abort(404)
+    return jsonify(control)
+
+
+@skill_proposals_bp.put("/<skill_id>/control")
+def update_control(skill_id):
+    body = _read_body()
+    common_fields = {"mode", "confirm", "revision"}
+    if not isinstance(body, dict) or body.get("confirm") is not True:
+        abort(400, description="Confirm the skill control change explicitly.")
+    revision = body.get("revision")
+    if type(revision) is not int or not 0 <= revision < 2**63:
+        abort(400, description="Supply the current control revision.")
+    if body.get("mode") == "disabled" and body.keys() == common_fields:
+        selection = None
+    elif body.get("mode") == "selected" and body.keys() == common_fields | {"version", "digest"}:
+        version = body["version"]
+        if type(version) is not int or not 1 <= version < 2**63:
+            abort(400, description="Supply the approved version number.")
+        selection = (version, body["digest"])
+    else:
+        abort(400, description="Choose disabled mode or supply the selected version and digest.")
+    try:
+        control = skill_proposals.set_skill_control(storage.get_data_dir(), skill_id, revision, selection)
+    except skill_proposals.ApprovalConflict as error:
+        abort(409, description=str(error))
+    except ValueError as error:
+        abort(400, description=str(error))
+    if control is None:
+        abort(404)
+    return jsonify(control)

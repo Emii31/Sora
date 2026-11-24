@@ -874,3 +874,7 @@ Added explicit owner approval of a proposal version and digest. Verified restart
 ## 2026-11-25 — Phase 8.4
 
 Added explicit invocation of approved checklist proposals. Verified execution after restart and rejection of pending versions. See [Phase 8.4](phases/PHASE_08_04.md).
+
+## 2026-11-25 — Phase 8.5
+
+Added owner disablement and exact-version restoration. Verified persistence after restarting the loopback backend. See [Phase 8.5](phases/PHASE_08_05.md).

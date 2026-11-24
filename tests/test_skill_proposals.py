@@ -89,6 +89,11 @@ def test_only_the_local_owner_with_a_bearer_can_access_proposals(shared_backend,
     assert laptop.post(run, json=run_body, headers=guest).status_code == 403
     assert laptop.post(run, json=run_body, headers=owner, **wifi).status_code == 403
     assert wifi_client.post(run, json=run_body, headers=phone, **wifi).status_code == 404
+    control = PATH + "/packing/control"
+    disabled = {"mode": "disabled", "confirm": True, "revision": 0}
+    assert laptop.put(control, json=disabled, headers=guest).status_code == 403
+    assert laptop.put(control, json=disabled, headers=owner, **wifi).status_code == 403
+    assert wifi_client.put(control, json=disabled, headers=phone, **wifi).status_code == 404
 
 
 @pytest.mark.parametrize("changes", [
@@ -199,3 +204,52 @@ def test_run_formats_only_the_exact_approved_payload_without_storing_input(share
     with closing(sqlite3.connect(db)) as conn, conn:
         conn.execute("UPDATE proposals SET payload = ? WHERE skill_id = ? AND version = 1", ("{}", "packing"))
     assert client.post(first_run, json=run_body, headers=owner).status_code == 409
+
+
+def test_disabling_and_restoring_only_an_approved_version(shared_backend, tmp_path):
+    client = shared_backend.test_client()
+    account = auth.get_or_create_local_single_device_user()
+    owner = bearer(account)
+    for heading in ("First", "Second", "Third"):
+        proposal = client.post(PATH, headers=owner, json={**CHECKLIST, "settings": {"heading": heading}}).json
+        if heading == "Third":
+            third = proposal
+            continue
+        approved = client.post(f"{PATH}/packing/{proposal['version']}/approve", headers=owner,
+                               json={"digest": proposal["digest"], "confirm": True}).json
+        if heading == "First":
+            first = approved
+        else:
+            second = approved
+    control = PATH + "/packing/control"
+
+    def run(proposal):
+        return client.post(f"{PATH}/packing/{proposal['version']}/run", headers=owner,
+                           json={"digest": proposal["digest"], "text": "Tea"})
+
+    assert client.get(control, headers=owner).json == {"skill_id": "packing", "mode": "approved_versions", "revision": 0}
+    assert run(first).status_code == run(second).status_code == 200
+    assert client.put(control, headers=owner, json={"confirm": True, "revision": 0}).status_code == 400
+    disabled_request = {"mode": "disabled", "confirm": True, "revision": 0}
+    disabled = client.put(control, headers=owner, json=disabled_request).json
+    assert disabled["mode"] == "disabled"
+    assert client.put(control, headers=owner, json=disabled_request).json == disabled
+    assert run(first).status_code == run(second).status_code == 409
+
+    restore = {"mode": "selected", "confirm": True, "revision": disabled["revision"],
+               "version": 1, "digest": first["digest"]}
+    assert client.put(control, headers=owner, json={**restore, "digest": second["digest"]}).status_code == 409
+    assert client.put(control, headers=owner,
+                      json={**restore, "version": 3, "digest": third["digest"]}).status_code == 409
+    restored_response = client.put(control, headers=owner, json=restore)
+    assert restored_response.status_code == 200
+    restored = restored_response.json
+    assert restored["mode"] == "selected" and restored["revision"] > disabled["revision"]
+    assert client.put(control, headers=owner, json=restore).json == restored
+    assert client.put(control, headers=owner, json=disabled_request).status_code == 409
+    assert run(first).json["markdown"].startswith("## First")
+    assert run(second).status_code == 409
+    assert client.get(PATH + "/packing/2", headers=owner).json == second
+    db = tmp_path / "users" / account["user_id"] / "skill_proposals.sqlite3"
+    with closing(sqlite3.connect(db)) as conn:
+        assert conn.execute("SELECT version FROM skill_control_events ORDER BY revision").fetchall() == [(None,), (1,)]
