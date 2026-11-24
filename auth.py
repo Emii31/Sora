@@ -1220,7 +1220,7 @@ _EXEMPT_PREFIXES = (
     "/privacy",
 )
 
-# Paired phone credentials grant access to conversation and memory only.
+# Paired phone credentials grant access to conversation, memory and personal notes.
 _PHONE_ENDPOINTS = {
     ("GET", "api_auth_me"),
     ("POST", "api_chat"),
@@ -1233,6 +1233,9 @@ _PHONE_ENDPOINTS = {
     ("POST", "api_memory_write"),
     ("GET", "api_memory_slots"),
     ("GET", "api_memory_slot_get"),
+    ("GET", "notes.list_notes"),
+    ("GET", "notes.read_note"),
+    ("POST", "notes.create_note"),
 }
 
 PRIVATE_PAIRING_LAN = "sora.private_pairing_lan"

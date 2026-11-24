@@ -723,3 +723,7 @@ The Motorola accepted the laptop CA and fingerprint. A substituted CA, invalid f
 ## 2026-11-24 — Phase 6.6
 
 The real laptop command issued a code and listed the Motorola after pairing. Revocation cleared the phone profile and left the laptop account working. 57 focused tests passed. See [device evidence](verification/phase_06_06/pairing-management.json).
+
+## 2026-11-24 — Phase 7.1
+
+46 focused tests passed. In a direct HTTPS test with the Motorola, notes crossed devices, survived the backend restart and remained readable from the laptop after phone revocation. See [device evidence](verification/phase_07_01/notes-wifi.json).

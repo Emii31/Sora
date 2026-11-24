@@ -834,3 +834,7 @@ Verified Android certificate import against the laptop fingerprint on the Motoro
 ## 2026-11-24 — Phase 6.6
 
 Added laptop pairing management commands and verified the full issue, list and revoke flow with the Motorola on private Wi-Fi. See [Phase 6.6](phases/PHASE_06_06.md).
+
+## 2026-11-24 — Phase 7.1
+
+Added the local notes API. Verified that notes created on either device were visible to the other and survived a backend restart. Revoking the phone left laptop note access working. See [Phase 7.1](phases/PHASE_07_01.md).

@@ -1,0 +1,11 @@
+{
+  "transport": "Private Wi-Fi, direct HTTPS",
+  "phone_created_note_read_on_laptop": true,
+  "laptop_created_note_read_on_phone": true,
+  "notes_list_newest_first": true,
+  "exact_unicode_and_newlines_preserved": true,
+  "note_persisted_after_server_restart": true,
+  "revocation_denied_phone_note_access": true,
+  "laptop_note_access_preserved": true,
+  "temporary_phone_files_removed": true
+}

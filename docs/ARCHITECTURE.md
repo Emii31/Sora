@@ -80,3 +80,7 @@ An optional profiler creates and owns a dedicated virtual sink and recorder, sen
 ## Phase 4.32 phone CPU benchmarking
 
 The phone runner accepts a validated per-session CPU mask and thread count. The benchmark applies each profile to both prefill and generation, captures playback through the virtual monitor, records affinity snapshots and checks exact PCM hashes. The terminal's ordinary runner uses its existing four-thread configuration.
+
+## Personal notes
+
+The authenticated notes API stores explicit notes in a per-account SQLite database on the laptop. Its create, list and read operations are available over the existing paired-phone listener. The content remains separate from chat and automated memory prompts.
