@@ -1,0 +1,96 @@
+{
+  "physical_motorola": true,
+  "no_adb_forwarding": true,
+  "phone_loopback_inference": true,
+  "model": "Qwen2.5 1.5B Instruct",
+  "model_sha256": "183715c435899236895da3869489cc30ac241476b4971a20285b1a462818a5b4",
+  "llama_cpp": "b11960",
+  "threads": 4,
+  "context": 2048,
+  "cold_start_s": 3.517,
+  "direct_warm_s": [
+    {
+      "seconds": 1.156,
+      "output_tokens": 9,
+      "timings": {
+        "cache_n": 0,
+        "prompt_n": 35,
+        "prompt_ms": 494.671,
+        "prompt_per_token_ms": 14.133457142857143,
+        "prompt_per_second": 70.75409716761241,
+        "predicted_n": 9,
+        "predicted_ms": 532.266,
+        "predicted_per_token_ms": 66.53325,
+        "predicted_per_second": 15.030078945489663
+      }
+    },
+    {
+      "seconds": 0.735,
+      "output_tokens": 9,
+      "timings": {
+        "cache_n": 34,
+        "prompt_n": 1,
+        "prompt_ms": 77.346,
+        "prompt_per_token_ms": 77.346,
+        "prompt_per_second": 12.92891681534921,
+        "predicted_n": 9,
+        "predicted_ms": 534.322,
+        "predicted_per_token_ms": 66.79025,
+        "predicted_per_second": 14.972245200459648
+      }
+    },
+    {
+      "seconds": 0.73,
+      "output_tokens": 9,
+      "timings": {
+        "cache_n": 34,
+        "prompt_n": 1,
+        "prompt_ms": 75.035,
+        "prompt_per_token_ms": 75.035,
+        "prompt_per_second": 13.327114013460386,
+        "predicted_n": 9,
+        "predicted_ms": 532.928,
+        "predicted_per_token_ms": 66.616,
+        "predicted_per_second": 15.011408670589649
+      }
+    }
+  ],
+  "app_turns": [
+    {
+      "fixture": "greeting",
+      "reply": "Hello! How can I help you today?",
+      "send_to_saved_reply_s": 7.469,
+      "model_prompt_and_decode_s": 3.703
+    },
+    {
+      "fixture": "remember",
+      "reply": "That's a lovely color, cobalt blue! I'm sure it shines bright in your world.",
+      "send_to_saved_reply_s": 3.842,
+      "model_prompt_and_decode_s": 1.845
+    },
+    {
+      "fixture": "tea",
+      "reply": "A comforting cup of hot chocolate would be perfect.",
+      "send_to_saved_reply_s": 2.843,
+      "model_prompt_and_decode_s": 1.036
+    },
+    {
+      "fixture": "recall",
+      "reply": "Cobalt blue.",
+      "send_to_saved_reply_s": 3.793,
+      "model_prompt_and_decode_s": 1.86
+    },
+    {
+      "fixture": "recall_after_restart",
+      "reply": "Cobalt blue.",
+      "send_to_saved_reply_s": 5.343,
+      "model_prompt_and_decode_s": 1.803
+    }
+  ],
+  "app_median_s": 3.842,
+  "exact_saved_history_recall": true,
+  "app_restarted": true,
+  "reactive_fast_log_verified": true,
+  "scratch_package_and_model_removed": true,
+  "model_app_median_s": 1.845
+}

@@ -12,7 +12,7 @@
 
 ## Phone-first delivery
 
-The Motorola is the primary device. Phone-first phase 1 verified embedded Android notes and app-private persistence in a disposable build with the laptop backend disconnected. Phone-first phase 2 built the full Android app with Python 3.12 and reverified note persistence on the Motorola. Next is on-device chat inference, followed by voice quality and latency tests before moving existing account data. The laptop remains an optional companion.
+The Motorola is the primary device. Phone-first phase 1 verified embedded Android notes and app-private persistence in a disposable build with the laptop backend disconnected. Phone-first phase 2 built the full Android app with Python 3.12 and reverified note persistence on the Motorola. Phone-first phase 3 measured real Android-local chat with a 3.84-second median to a saved reply. Next is reducing the completed-turn queueing delay before voice integration and account migration. The laptop remains an optional companion.
 
 ## Unresolved Design Issues (Phase 1+)
 - Wayland desktop overlay/capture support (Major blocker for Linux desktop pet).

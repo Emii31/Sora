@@ -898,3 +898,7 @@ Built the full Android debug APK with Python 3.12 and verified a cached offline 
 ## 2026-11-25 — Phone-first phase 2 Motorola verification
 
 The Motorola reconnected and passed the full Python 3.12 debug APK notes test. Removed the temporary app and its disposable data. See [Phone-first phase 2](phases/PHASE_PHONE_02.md).
+
+## 2026-11-25 — Phone-first phase 3
+
+Measured real app chat on the Motorola with an Android-local Qwen server. Verified saved replies and recall after restart. See [Phone-first phase 3](phases/PHASE_PHONE_03.md).

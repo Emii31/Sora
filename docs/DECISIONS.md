@@ -115,3 +115,5 @@
 - **Phone-first phase 1 notes**: Use the embedded Android backend and app-private account directory as the standalone storage baseline. Verify production packaging before treating the test APK as a deployable app.
 
 - **Phone-first phase 2 build**: Use a matching host Python 3.12 for the embedded Android build. Make Cubism wallpaper conditional on its SDK and keep SSH server provisioning on the laptop.
+
+- **Phone-first phase 3 chat**: Use the verified Qwen phone-local app route as the timing baseline. Evaluate completed-turn scheduling before adding recognition or speech to the app.
