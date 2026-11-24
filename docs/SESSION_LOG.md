@@ -858,3 +858,7 @@ Verified native Android draft retrieval and dismissal on the Motorola with the s
 ## 2026-11-24 — Phase 7.6
 
 Verified laptop chat commands for preparing phone drafts on private Wi-Fi. See [Phase 7.6](phases/PHASE_07_06.md).
+
+## 2026-11-24 — Phase 8.1
+
+Audited built-in tools and MCP wiring, and defined the proposal-to-approval sequence for runnable skills. See [Phase 8.1](phases/PHASE_08_01.md).

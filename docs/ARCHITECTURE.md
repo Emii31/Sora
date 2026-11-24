@@ -88,3 +88,7 @@ The authenticated notes API stores explicit notes in a per-account SQLite databa
 ## Phone review drafts
 
 The authenticated laptop loopback route and explicit `/phone` chat commands create short-lived call or SMS drafts in the private pairing server process. The scoped credential identifies the target phone as well as the account. That phone can fetch or dismiss its drafts over private HTTPS through the native pairing client. Revocation removes its pending items and an authenticated HTTP 401 clears the saved pairing profile.
+
+## Owner-reviewed skill proposals
+
+The proposed skill workflow stores versions as account data and maps approved settings to fixed built-in capabilities. Keep the workflow separate from the Python tool registry and normal chat. The first proposed capability is a checklist formatter for owner-supplied text. See [Phase 8.1](phases/PHASE_08_01.md).

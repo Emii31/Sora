@@ -747,3 +747,7 @@ The real laptop command issued a code and listed the Motorola after pairing. Rev
 ## 2026-11-24 — Phase 7.6
 
 41 focused tests passed. The Motorola retrieved both types of laptop chat draft, dismissed one, and lost access after revocation. See [device evidence](verification/phase_07_06/draft-commands-wifi.json).
+
+## 2026-11-24 — Phase 8.1
+
+Verified the four built-in registrations, proactive schema and handler membership, and empty MCP configuration in a disposable data directory. 45 focused tests passed. See [Phase 8.1](phases/PHASE_08_01.md).

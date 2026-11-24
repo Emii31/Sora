@@ -97,3 +97,5 @@
 - **Phase 7.5 native drafts**: Use the saved Android pairing profile for retrieval and dismissal. Expired draft responses preserve pairing and an authenticated revocation response clears it.
 
 - **Phase 7.6 draft commands**: Use explicit loopback-only owner commands to prepare drafts for a selected device. Keep the commands and draft contents outside ordinary chat history and model requests.
+
+- **Phase 8.1 skill proposals**: Propose validated capability settings as local account data. Require explicit laptop owner approval of an immutable version before invocation. Start with a bounded checklist formatter and keep skill data outside the built-in Python registry.
