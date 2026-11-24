@@ -101,3 +101,5 @@
 - **Phase 8.1 skill proposals**: Propose validated capability settings as local account data. Require explicit laptop owner approval of an immutable version before invocation. Start with a bounded checklist formatter and keep skill data outside the built-in Python registry.
 
 - **Phase 8.2 proposal versions**: Store a canonical digest and immutable version of each proposal in the local account. Restrict submission and retrieval to the laptop owner and return the existing version on an identical retry.
+
+- **Phase 8.3 exact-version approval**: Store one immutable approval record for the exact reviewed version and digest. Approving a proposal records consent and leaves execution deferred.

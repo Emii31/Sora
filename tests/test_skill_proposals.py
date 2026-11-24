@@ -1,6 +1,8 @@
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from hashlib import sha256
 import json
+import sqlite3
 import stat
 
 import pytest
@@ -74,6 +76,13 @@ def test_only_the_local_owner_with_a_bearer_can_access_proposals(shared_backend,
     assert wifi_client.get(PATH, headers=phone, **wifi).status_code == 404
     assert wifi_client.post(PATH, json=CHECKLIST, headers=phone, **wifi).status_code == 404
     assert laptop.get(PATH, headers=owner).json == {"proposals": [], "next_offset": None}
+    proposal = laptop.post(PATH, json=CHECKLIST, headers=owner).json
+    approve = PATH + "/packing/1/approve"
+    confirmation = {"digest": proposal["digest"], "confirm": True}
+    assert laptop.post(approve, json=confirmation, headers=guest).status_code == 403
+    assert laptop.post(approve, json=confirmation, headers=owner, **wifi).status_code == 403
+    assert wifi_client.post(approve, json=confirmation, headers=phone, **wifi).status_code == 404
+    assert laptop.get(PATH + "/packing/1", headers=owner).json["status"] == "pending"
 
 
 @pytest.mark.parametrize("changes", [
@@ -101,3 +110,51 @@ def test_retry_is_atomic_and_store_isolation_follows_the_account_directory(tmp_p
     assert skill_proposals.read_proposal(owner_dir, "packing", 1) == first
     assert skill_proposals.read_proposal(other_dir, "packing", 1) is None
     assert skill_proposals.list_proposals(other_dir, 0)["proposals"] == []
+
+
+def test_explicit_approval_matches_the_reviewed_version_and_digest(shared_backend):
+    client = shared_backend.test_client()
+    owner = bearer(auth.get_or_create_local_single_device_user())
+    first = client.post(PATH, json=CHECKLIST, headers=owner).json
+    second = client.post(PATH, json={**CHECKLIST, "name": "Updated checklist"}, headers=owner).json
+    confirmation = {"digest": first["digest"], "confirm": True}
+    approve_first = PATH + "/packing/1/approve"
+    approve_second = PATH + "/packing/2/approve"
+    for bad in ({"digest": first["digest"]}, {**confirmation, "confirm": 1},
+                {**confirmation, "digest": "wrong"}, {**confirmation, "activate": True}):
+        assert client.post(approve_first, json=bad, headers=owner).status_code == 400
+    assert client.post(approve_second, json=confirmation, headers=owner).status_code == 409
+    assert client.post(PATH + "/packing/3/approve", json=confirmation, headers=owner).status_code == 404
+    response = client.post(approve_first, json=confirmation, headers=owner)
+    assert response.status_code == 200
+    approved = response.json
+    assert approved == {**first, "status": "approved", "approved_at": approved["approved_at"]}
+    assert approved["approved_at"]
+    assert client.post(approve_first, json=confirmation, headers=owner).json == approved
+    assert client.post(PATH, json=CHECKLIST, headers=owner).json == approved
+    assert client.get(PATH + "/packing/2", headers=owner).json == second
+    assert client.get(PATH, headers=owner).json["proposals"] == [second, approved]
+
+
+def test_old_database_adds_approval_table_and_concurrent_confirmation_records_one_decision(tmp_path):
+    path = tmp_path / "skill_proposals.sqlite3"
+    proposal = skill_proposals.validate_proposal(CHECKLIST)
+    payload = json.dumps(proposal, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = sha256(payload.encode()).hexdigest()
+    original = ("packing", 1, digest, payload, "2026-11-24T12:00:00+00:00")
+    with closing(sqlite3.connect(path)) as conn, conn:
+        conn.execute("""CREATE TABLE proposals (
+            skill_id TEXT NOT NULL, version INTEGER NOT NULL, digest TEXT NOT NULL,
+            payload TEXT NOT NULL, created_at TEXT NOT NULL,
+            PRIMARY KEY (skill_id, version), UNIQUE (skill_id, digest)
+        )""")
+        conn.execute("INSERT INTO proposals VALUES (?, ?, ?, ?, ?)", original)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        approvals = list(pool.map(lambda _: skill_proposals.approve_proposal(tmp_path, "packing", 1, digest), range(4)))
+    assert all(item == approvals[0] for item in approvals)
+    assert approvals[0]["status"] == "approved"
+    with closing(sqlite3.connect(path)) as conn:
+        assert conn.execute("SELECT * FROM proposals").fetchall() == [original]
+        assert conn.execute("SELECT * FROM approvals").fetchall() == [
+            ("packing", 1, digest, approvals[0]["approved_at"]),
+        ]

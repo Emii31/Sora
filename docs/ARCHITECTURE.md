@@ -91,4 +91,4 @@ The authenticated laptop loopback route and explicit `/phone` chat commands crea
 
 ## Owner-reviewed skill proposals
 
-The laptop owner can store and inspect immutable skill proposal versions in the account's SQLite database through authenticated loopback. The workflow is separate from the Python tool registry and normal chat. The current schema accepts settings for a checklist formatter. Approval and execution are pending. See [Phase 8.2](phases/PHASE_08_02.md).
+The laptop owner can store and inspect immutable skill proposal versions in the account's SQLite database through authenticated loopback. The workflow is separate from the Python tool registry and normal chat. The current schema accepts settings for a checklist formatter. The owner's explicit approval binds a separate decision to the exact version and digest. Execution remains pending. See [Phase 8.3](phases/PHASE_08_03.md).

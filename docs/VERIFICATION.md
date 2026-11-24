@@ -755,3 +755,7 @@ Verified the four built-in registrations, proactive schema and handler membershi
 ## 2026-11-24 — Phase 8.2
 
 63 focused tests passed. A disposable loopback backend verified proposal persistence across a process restart. The built-in registry remained unchanged. See [Phase 8.2](phases/PHASE_08_02.md).
+
+## 2026-11-25 — Phase 8.3
+
+65 focused tests passed. The disposable loopback run confirmed digest matching, stable retries and restart persistence. See [Phase 8.3](phases/PHASE_08_03.md).

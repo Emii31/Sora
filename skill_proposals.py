@@ -10,6 +10,12 @@ import re
 import sqlite3
 
 PAGE_SIZE = 50
+_PROPOSALS_WITH_APPROVAL = """SELECT proposals.*, approvals.approved_at FROM proposals
+    LEFT JOIN approvals USING (skill_id, version, digest)"""
+
+
+class ApprovalConflict(ValueError):
+    """The requested digest does not match the stored proposal."""
 
 
 def _text(value, label, limit, allow_empty=False):
@@ -56,22 +62,32 @@ def _database(account_dir):
         os.close(fd)
     with closing(sqlite3.connect(path)) as conn, conn:
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
         conn.execute("""CREATE TABLE IF NOT EXISTS proposals (
             skill_id TEXT NOT NULL, version INTEGER NOT NULL, digest TEXT NOT NULL,
             payload TEXT NOT NULL, created_at TEXT NOT NULL,
             PRIMARY KEY (skill_id, version), UNIQUE (skill_id, digest)
         )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS approvals (
+            skill_id TEXT NOT NULL, version INTEGER NOT NULL, digest TEXT NOT NULL,
+            approved_at TEXT NOT NULL,
+            PRIMARY KEY (skill_id, version),
+            FOREIGN KEY (skill_id, version) REFERENCES proposals (skill_id, version)
+        )""")
         yield conn
 
 
 def _proposal(row):
-    return {
+    result = {
         **json.loads(row["payload"]),
         "version": row["version"],
         "digest": row["digest"],
         "created_at": row["created_at"],
         "status": "pending",
     }
+    if row["approved_at"] is not None:
+        result.update(status="approved", approved_at=row["approved_at"])
+    return result
 
 
 def submit_proposal(account_dir, body):
@@ -81,7 +97,10 @@ def submit_proposal(account_dir, body):
     skill_id = proposal["skill_id"]
     with _database(account_dir) as conn:
         conn.execute("BEGIN IMMEDIATE")
-        previous = conn.execute("SELECT * FROM proposals WHERE skill_id = ? AND digest = ?", (skill_id, digest)).fetchone()
+        previous = conn.execute(
+            _PROPOSALS_WITH_APPROVAL + " WHERE proposals.skill_id = ? AND proposals.digest = ?",
+            (skill_id, digest),
+        ).fetchone()
         if previous:
             return _proposal(previous), False
         latest = conn.execute("SELECT MAX(version) FROM proposals WHERE skill_id = ?", (skill_id,)).fetchone()[0]
@@ -93,7 +112,7 @@ def submit_proposal(account_dir, body):
 
 def list_proposals(account_dir, offset):
     with _database(account_dir) as conn:
-        rows = conn.execute("SELECT * FROM proposals ORDER BY rowid DESC LIMIT ? OFFSET ?",
+        rows = conn.execute(_PROPOSALS_WITH_APPROVAL + " ORDER BY proposals.rowid DESC LIMIT ? OFFSET ?",
                             (PAGE_SIZE + 1, offset)).fetchall()
     return {
         "proposals": [_proposal(row) for row in rows[:PAGE_SIZE]],
@@ -103,5 +122,30 @@ def list_proposals(account_dir, offset):
 
 def read_proposal(account_dir, skill_id, version):
     with _database(account_dir) as conn:
-        row = conn.execute("SELECT * FROM proposals WHERE skill_id = ? AND version = ?", (skill_id, version)).fetchone()
+        row = _find_version(conn, skill_id, version)
     return _proposal(row) if row else None
+
+
+def _find_version(conn, skill_id, version):
+    return conn.execute(
+        _PROPOSALS_WITH_APPROVAL + " WHERE proposals.skill_id = ? AND proposals.version = ?",
+        (skill_id, version),
+    ).fetchone()
+
+
+def approve_proposal(account_dir, skill_id, version, digest):
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("Supply the proposal's SHA-256 digest.")
+    with _database(account_dir) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        row = _find_version(conn, skill_id, version)
+        if row is None:
+            return None
+        if row["digest"] != digest or sha256(row["payload"].encode("utf-8")).hexdigest() != digest:
+            raise ApprovalConflict("The digest does not match this proposal version. Reload it before approving.")
+        if row["approved_at"] is None:
+            approved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+            conn.execute("INSERT INTO approvals (skill_id, version, digest, approved_at) VALUES (?, ?, ?, ?)",
+                         (skill_id, version, digest, approved_at))
+            row = _find_version(conn, skill_id, version)
+        return _proposal(row)

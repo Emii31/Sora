@@ -23,17 +23,21 @@ def require_laptop_owner():
         abort(403, description="Manage skill proposals with the existing local laptop account.")
 
 
-@skill_proposals_bp.post("")
-def submit():
+def _read_body():
     if not request.is_json:
         abort(415)
     raw = request.stream.read(MAX_BODY_BYTES + 1)
     if len(raw) > MAX_BODY_BYTES:
         abort(413)
     try:
-        body = json.loads(raw)
+        return json.loads(raw)
     except (ValueError, RecursionError):
         abort(400, description="Expected a JSON skill proposal.")
+
+
+@skill_proposals_bp.post("")
+def submit():
+    body = _read_body()
     try:
         proposal, created = skill_proposals.submit_proposal(storage.get_data_dir(), body)
     except ValueError as error:
@@ -49,14 +53,35 @@ def list_all():
     return jsonify(skill_proposals.list_proposals(storage.get_data_dir(), int(offset)))
 
 
-@skill_proposals_bp.get("/<skill_id>/<version>")
-def read(skill_id, version):
+def _version_number(version):
     if not version.isascii() or not version.isdecimal() or len(version) > 19:
         abort(404)
     version = int(version)
     if not 1 <= version < 2**63:
         abort(404)
-    proposal = skill_proposals.read_proposal(storage.get_data_dir(), skill_id, version)
+    return version
+
+
+@skill_proposals_bp.get("/<skill_id>/<version>")
+def read(skill_id, version):
+    proposal = skill_proposals.read_proposal(storage.get_data_dir(), skill_id, _version_number(version))
+    if proposal is None:
+        abort(404)
+    return jsonify(proposal)
+
+
+@skill_proposals_bp.post("/<skill_id>/<version>/approve")
+def approve(skill_id, version):
+    version = _version_number(version)
+    body = _read_body()
+    if not isinstance(body, dict) or body.keys() != {"digest", "confirm"} or body["confirm"] is not True:
+        abort(400, description="Confirm approval explicitly and include the reviewed proposal digest.")
+    try:
+        proposal = skill_proposals.approve_proposal(storage.get_data_dir(), skill_id, version, body["digest"])
+    except skill_proposals.ApprovalConflict as error:
+        abort(409, description=str(error))
+    except ValueError as error:
+        abort(400, description=str(error))
     if proposal is None:
         abort(404)
     return jsonify(proposal)

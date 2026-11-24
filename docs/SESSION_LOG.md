@@ -866,3 +866,7 @@ Audited built-in tools and MCP wiring, and defined the proposal-to-approval sequ
 ## 2026-11-24 — Phase 8.2
 
 Added the authenticated local proposal store. Verified immutable versions, duplicate retries and restart persistence. See [Phase 8.2](phases/PHASE_08_02.md).
+
+## 2026-11-25 — Phase 8.3
+
+Added explicit owner approval of a proposal version and digest. Verified restart persistence and that later revisions remain pending. See [Phase 8.3](phases/PHASE_08_03.md).
