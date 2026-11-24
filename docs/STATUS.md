@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phase 6.5 — Android pairing certificate verification
-- **Current status**: Verified on the Motorola. Native pairing checks the imported CA against the laptop fingerprint before using a one-time code. Incorrect imports preserved the code and saved pairing.
-- **Next action**: At the app stage, wire the native client to the Android certificate picker, fingerprint entry and pairing controls. See [Phase 6.5](phases/PHASE_06_05.md).
+- **Phase**: Phase 6.6 — Laptop pairing management
+- **Current status**: Verified. The laptop command issued a code, listed the paired Motorola, and revoked it during a direct Wi-Fi test. All 57 focused tests passed.
+- **Next action**: The Phase 6 backend pairing workflow is ready for app integration. While the app stage is deferred, the next backend track is Phase 7 device tasks. See [Phase 6.6](phases/PHASE_06_06.md).

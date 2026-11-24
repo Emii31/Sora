@@ -1,0 +1,93 @@
+"""Manage the paired phones of the existing local Sora laptop account."""
+
+import argparse
+from contextlib import closing
+from datetime import datetime, timezone
+from http.client import HTTPConnection, HTTPException
+import json
+import os
+from pathlib import Path
+import re
+
+from desktop_paths import launcher_config_path
+
+
+def owner_token(config_path):
+    with config_path.open(encoding="utf-8") as file:
+        config = json.load(file)
+    if not isinstance(config, dict) or not (config.get("mode") == "local" or config.get("local_only") is True):
+        raise ValueError("Select the launcher config for the local Sora account.")
+    token = config.get("auth_token")
+    if not isinstance(token, str) or not re.fullmatch(r"[A-Za-z0-9_-]{43}", token):
+        raise ValueError("The launcher config has no valid local account credential.")
+    return token
+
+
+def owner_request(port, token, method, route, expected_status):
+    with closing(HTTPConnection("127.0.0.1", port, timeout=5)) as connection:
+        connection.request(method, "/api/pairing/" + route, headers={"Authorization": "Bearer " + token})
+        with connection.getresponse() as response:
+            if response.status != expected_status:
+                hints = {
+                    401: "Check that the server uses the same local Sora account.",
+                    403: "Check that this port belongs to the laptop owner listener.",
+                    404: "Check that private pairing is enabled or that this phone is still listed.",
+                }
+                hint = hints.get(response.status, "Check the laptop listener.")
+                raise ValueError(f"Pairing request failed (HTTP {response.status}). {hint}")
+            if response.status == 204:
+                return None
+            payload = response.read(1024 * 1024 + 1)
+            if len(payload) > 1024 * 1024:
+                raise ValueError("The pairing response is too large.")
+            return json.loads(payload)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, help="Existing local launcher config.json")
+    parser.add_argument("--port", type=int, default=5000, help="Laptop owner listener port")
+    subcommands = parser.add_subparsers(dest="command", required=True)
+    subcommands.add_parser("issue", help="Display a one-time pairing code")
+    subcommands.add_parser("list", help="List paired phones and their IDs")
+    revoke = subcommands.add_parser("revoke", help="Revoke one paired phone by ID")
+    revoke.add_argument("device_id")
+    args = parser.parse_args(argv)
+    if not 1 <= args.port <= 65535:
+        parser.error("The owner port must be between 1 and 65535.")
+    if args.command == "revoke" and not re.fullmatch(r"[a-f0-9]{32}", args.device_id):
+        parser.error("Use the phone ID shown by the list command.")
+    override = os.environ.get("MIRU_CLIENT_CONFIG_PATH", "").strip()
+    config_path = args.config or (Path(override) if override else launcher_config_path())
+    try:
+        try:
+            token = owner_token(config_path.expanduser())
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            raise ValueError("Unable to read the local launcher config. Check --config.") from None
+        if args.command == "issue":
+            grant = owner_request(args.port, token, "POST", "code", 201)
+            code = grant["code"]
+            if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9_-]{32}", code):
+                raise ValueError("The laptop returned an invalid pairing code.")
+            expires = datetime.fromtimestamp(grant["expires_at"], timezone.utc)
+            print(f"Pairing code: {code}\nExpires: {expires:%Y-%m-%d %H:%M:%S UTC}")
+        elif args.command == "list":
+            result = owner_request(args.port, token, "GET", "devices", 200)
+            if not result["devices"]:
+                print("No paired phones.")
+            for phone in result["devices"]:
+                print(f"{phone['id']}  {phone['name']}")
+        else:
+            owner_request(args.port, token, "DELETE", "devices/" + args.device_id, 204)
+            print("Phone access revoked.")
+    except (OSError, HTTPException):
+        parser.exit(1, "Unable to reach the laptop owner listener. Check that it is running and verify --port.\n")
+    except (KeyError, TypeError, OverflowError, UnicodeError, json.JSONDecodeError):
+        parser.exit(1, "The laptop owner listener returned an invalid pairing response.\n")
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -830,3 +830,7 @@ Added a native private-pairing client and encrypted Android Keystore profile. Te
 ## 2026-11-24 — Phase 6.5
 
 Verified Android certificate import against the laptop fingerprint on the Motorola. The rejected imports left the code usable and did not clear a saved pairing. Preserved the existing app and removed the separate test APK. See [Phase 6.5](phases/PHASE_06_05.md).
+
+## 2026-11-24 — Phase 6.6
+
+Added laptop pairing management commands and verified the full issue, list and revoke flow with the Motorola on private Wi-Fi. See [Phase 6.6](phases/PHASE_06_06.md).

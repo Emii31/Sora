@@ -719,3 +719,7 @@ A new Motorola process recovered the encrypted pairing profile. The client rejec
 ## 2026-11-24 — Phase 6.5
 
 The Motorola accepted the laptop CA and fingerprint. A substituted CA, invalid fingerprint and oversized file were rejected before redemption. The same grant then paired successfully. The existing TLS, persistence and revocation checks passed again. Focused pytest reported 29 passed. See [device evidence](verification/phase_06_05/android-trust-import.json).
+
+## 2026-11-24 — Phase 6.6
+
+The real laptop command issued a code and listed the Motorola after pairing. Revocation cleared the phone profile and left the laptop account working. 57 focused tests passed. See [device evidence](verification/phase_06_06/pairing-management.json).
