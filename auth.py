@@ -1220,7 +1220,7 @@ _EXEMPT_PREFIXES = (
     "/privacy",
 )
 
-# Paired phone credentials grant access to conversation, memory and personal notes.
+# Paired phone credentials also grant access to drafts addressed to that phone.
 _PHONE_ENDPOINTS = {
     ("GET", "api_auth_me"),
     ("POST", "api_chat"),
@@ -1238,6 +1238,8 @@ _PHONE_ENDPOINTS = {
     ("POST", "notes.create_note"),
     ("PUT", "notes.update_note"),
     ("DELETE", "notes.delete_note"),
+    ("GET", "phone_drafts.list_drafts"),
+    ("DELETE", "phone_drafts.dismiss_draft"),
 }
 
 PRIVATE_PAIRING_LAN = "sora.private_pairing_lan"
@@ -1329,13 +1331,14 @@ def check_request(req=None):
             abort(401, description="Invalid phone credential")
         if not device_pairing.protected_connection(req):
             abort(403, description="Phone access requires HTTPS or a direct loopback connection")
-        user_id = device_pairing.user_for_token(_ADMIN_DIR, provided_token)
-        user = get_user(user_id) if user_id else None
+        phone = device_pairing.phone_for_token(_ADMIN_DIR, provided_token)
+        user = get_user(phone[0]) if phone else None
         if (not user or user.get("status") != "active"
                 or user.get("account_type") != LOCAL_SINGLE_DEVICE_ACCOUNT_TYPE):
             abort(401, description="Invalid phone credential")
         if not _phone_route_allowed(req, method):
             abort(403, description="This route is outside paired phone access")
+        user_id, g.paired_phone_id = phone
         _set_user_context(user_id)
         return None
 

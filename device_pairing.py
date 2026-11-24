@@ -92,12 +92,16 @@ def redeem_code(admin_dir, code, name, active_account):
     return {"user_id": user_id, "device_id": device_id, "token": token}
 
 
-def user_for_token(admin_dir, token):
+def phone_for_token(admin_dir, token):
     if not _TOKEN.fullmatch(token):
         return None
     with _store(admin_dir) as conn:
-        row = conn.execute("SELECT user_id FROM phones WHERE digest = ?", (_digest(token),)).fetchone()
-    return row[0] if row else None
+        return conn.execute("SELECT user_id, id FROM phones WHERE digest = ?", (_digest(token),)).fetchone()
+
+
+def user_for_token(admin_dir, token):
+    phone = phone_for_token(admin_dir, token)
+    return phone[0] if phone else None
 
 
 def list_phones(admin_dir, user_id):

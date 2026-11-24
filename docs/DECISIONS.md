@@ -91,3 +91,5 @@
 - **Phase 7.2 notes revisions**: Require the last-read note revision for edits and deletions. A stale mutation returns a conflict and the client reloads it before retrying.
 
 - **Phase 7.3 note commands**: Route only the explicit `/note` prefix to local note operations. Return results directly and keep them out of chat history and model context.
+
+- **Phase 7.4 phone drafts**: The laptop owner prepares a review draft for a specific paired device. Keep drafts in the private server process for up to five minutes of retrieval and require a separate user action on the phone for telephony.

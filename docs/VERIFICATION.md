@@ -735,3 +735,7 @@ The real laptop command issued a code and listed the Motorola after pairing. Rev
 ## 2026-11-24 — Phase 7.3
 
 39 focused tests passed. Verified cross-device note commands, revision conflicts, the absence of note contents from chat history, and revoked phone rejection. See [device evidence](verification/phase_07_03/note-commands-wifi.json).
+
+## 2026-11-24 — Phase 7.4
+
+27 focused tests passed. The Motorola retrieved both draft types, dismissed one, and lost access on revocation. Restart cleared the pending queue. See [device evidence](verification/phase_07_04/phone-drafts-wifi.json).

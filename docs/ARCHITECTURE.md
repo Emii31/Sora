@@ -84,3 +84,7 @@ The phone runner accepts a validated per-session CPU mask and thread count. The 
 ## Personal notes
 
 The authenticated notes API stores explicit notes in a per-account SQLite database on the laptop. Its create, list, read, edit and delete operations are available over the existing paired-phone listener. A revision check in the SQLite mutation protects against stale edits or deletes. The explicit `/note` chat commands call the same notes store and return a direct response outside conversation history and automated memory prompts.
+
+## Phone review drafts
+
+The authenticated laptop loopback route creates short-lived call or SMS drafts in the private pairing server process. The scoped credential identifies the target phone as well as the account. That phone can fetch or dismiss its drafts over private HTTPS, and revocation removes its pending items.

@@ -846,3 +846,7 @@ Added note editing and deletion with revision checks and in-place migration. Ver
 ## 2026-11-24 — Phase 7.3
 
 Added explicit note commands to the chat backend and verified shared notes and revision checks on the Motorola. See [Phase 7.3](phases/PHASE_07_03.md).
+
+## 2026-11-24 — Phase 7.4
+
+Verified review drafts for calls and SMS over direct Wi-Fi with the Motorola. See [Phase 7.4](phases/PHASE_07_04.md).

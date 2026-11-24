@@ -4,6 +4,7 @@ from flask import Blueprint, abort, g, jsonify, request
 
 import auth
 import device_pairing
+from phone_drafts import discard_phone_drafts
 
 pairing_bp = Blueprint("pairing", __name__, url_prefix="/api/pairing")
 
@@ -27,7 +28,7 @@ def _require_pairing():
         abort(403, description="Pairing requires HTTPS or a direct loopback connection")
 
 
-def _owner():
+def require_pairing_owner():
     _require_pairing()
     header = request.headers.get("Authorization", "")
     user_id = getattr(g, "user_id", None)
@@ -41,7 +42,7 @@ def _owner():
 
 @pairing_bp.post("/code")
 def issue():
-    code, expires = device_pairing.issue_code(auth._ADMIN_DIR, _owner())
+    code, expires = device_pairing.issue_code(auth._ADMIN_DIR, require_pairing_owner())
     return jsonify({"code": code, "expires_at": expires}), 201
 
 
@@ -62,11 +63,13 @@ def redeem():
 
 @pairing_bp.get("/devices")
 def devices():
-    return jsonify({"devices": device_pairing.list_phones(auth._ADMIN_DIR, _owner())})
+    return jsonify({"devices": device_pairing.list_phones(auth._ADMIN_DIR, require_pairing_owner())})
 
 
 @pairing_bp.delete("/devices/<device_id>")
 def revoke(device_id):
-    if not device_pairing.revoke_phone(auth._ADMIN_DIR, _owner(), device_id):
+    user_id = require_pairing_owner()
+    if not device_pairing.revoke_phone(auth._ADMIN_DIR, user_id, device_id):
         abort(404)
+    discard_phone_drafts(user_id, device_id)
     return "", 204
