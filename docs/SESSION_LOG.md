@@ -842,3 +842,7 @@ Added the local notes API. Verified that notes created on either device were vis
 ## 2026-11-24 — Phase 7.2
 
 Added note editing and deletion with revision checks and in-place migration. Verified the cross-device flow on the Motorola. See [Phase 7.2](phases/PHASE_07_02.md).
+
+## 2026-11-24 — Phase 7.3
+
+Added explicit note commands to the chat backend and verified shared notes and revision checks on the Motorola. See [Phase 7.3](phases/PHASE_07_03.md).

@@ -1,0 +1,10 @@
+{
+  "transport": "Private Wi-Fi, direct HTTPS",
+  "phone_added_note_via_chat_laptop_read_via_api": true,
+  "laptop_edited_via_chat_phone_read_latest": true,
+  "stale_phone_delete_rejected": true,
+  "current_phone_delete_visible_on_laptop": true,
+  "note_commands_absent_from_chat_history": true,
+  "revoked_phone_command_rejected": true,
+  "temporary_phone_files_removed": true
+}

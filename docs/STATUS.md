@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phase 7.2 — Note editing and deletion
-- **Current status**: Verified. The laptop and paired Motorola can edit and delete notes. Stale mutations were rejected, concurrent edits had a single winner, and existing notes migrate in place.
-- **Next action**: Add deliberate conversational note commands through the backend. App controls remain deferred. See [Phase 7.2](phases/PHASE_07_02.md).
+- **Phase**: Phase 7.3 — Explicit note commands through chat
+- **Current status**: Verified on the laptop and Motorola. Explicit commands share the Notes API store and keep note bodies out of ordinary chat history and model prompts.
+- **Next action**: Define the backend flow for preparing call and text drafts for confirmation on the paired phone. Note commands need direct response rendering at the app stage. See [Phase 7.3](phases/PHASE_07_03.md).

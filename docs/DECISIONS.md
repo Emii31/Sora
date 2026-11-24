@@ -89,3 +89,5 @@
 - **Phase 7.1 personal notes**: Store explicit notes separately from conversation memory in the laptop account directory. The paired phone can create, list and read notes under its existing scoped credential.
 
 - **Phase 7.2 notes revisions**: Require the last-read note revision for edits and deletions. A stale mutation returns a conflict and the client reloads it before retrying.
+
+- **Phase 7.3 note commands**: Route only the explicit `/note` prefix to local note operations. Return results directly and keep them out of chat history and model context.

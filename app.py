@@ -51,6 +51,7 @@ Compress(app)
 # All /api/admin/* routes live in admin_api.py and never import from app.py.
 from admin_api import admin_bp as _admin_bp
 from notes_api import notes_bp as _notes_bp
+from notes_chat import is_note_command, note_chat_response
 from pairing_api import pairing_bp as _pairing_bp
 app.register_blueprint(_admin_bp)
 app.register_blueprint(_notes_bp)
@@ -1704,17 +1705,24 @@ def api_chat():
     """
     # Detect content type
     if request.content_type and "multipart/form-data" in request.content_type:
-        text = (request.form.get("text") or "").strip()
+        raw_text = request.form.get("text") or ""
         sync = request.form.get("sync", "").lower() in ("true", "1")
         image_file = request.files.get("image")
     else:
         body = request.get_json(silent=True) or {}
-        text = body.get("text", "").strip()
+        raw_text = body.get("text", "")
         sync = bool(body.get("sync"))
         image_file = None
 
+    if not isinstance(raw_text, str):
+        return jsonify({"error": "Please enter a message"}), 400
+    text = raw_text.strip()
     if not text and not image_file:
         return jsonify({"error": "Please enter a message"}), 400
+
+    if is_note_command(text):
+        return note_chat_response(raw_text, has_attachment=image_file is not None,
+                                  remote_launcher=_is_client_mode and not _is_local_single_device_mode())
 
     # In remote client mode (DMG logged into a private server), forward chat to
     # the private server. In local single-device mode, the local Flask process

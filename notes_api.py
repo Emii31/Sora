@@ -66,8 +66,10 @@ def _note_body():
         abort(400, description="Expected a JSON object with a title and content")
     if not isinstance(body, dict):
         abort(400, description="Expected a JSON object with a title and content")
-    title = body.get("title")
-    content = body.get("content")
+    return body
+
+
+def _validate_note(title, content):
     title = title.strip() if isinstance(title, str) else ""
     if not 1 <= len(title) <= 120 or not title.isprintable():
         abort(400, description="Enter a title with 1 to 120 printable characters")
@@ -77,12 +79,17 @@ def _note_body():
         content.encode("utf-8")
     except UnicodeEncodeError:
         abort(400, description="Enter valid Unicode note content")
-    return body, title, content
+    return title, content
 
 
 @notes_bp.post("")
 def create_note():
-    _, title, content = _note_body()
+    body = _note_body()
+    return jsonify(create_personal_note(body.get("title"), body.get("content"))), 201
+
+
+def create_personal_note(title, content):
+    title, content = _validate_note(title, content)
     note = {
         "id": str(uuid4()),
         "title": title,
@@ -92,12 +99,15 @@ def create_note():
     }
     with _notes_db() as conn:
         conn.execute("INSERT INTO notes (id, title, content, created_at) VALUES (:id, :title, :content, :created_at)", note)
-    return jsonify(note), 201
+    return note
 
 
 @notes_bp.get("")
 def list_notes():
-    offset = request.args.get("offset", "0")
+    return jsonify(get_personal_notes(request.args.get("offset", "0")))
+
+
+def get_personal_notes(offset):
     if not offset.isascii() or not offset.isdecimal() or len(offset) > 9:
         abort(400, description="Use a nonnegative numeric offset")
     offset = int(offset)
@@ -107,14 +117,18 @@ def list_notes():
             (PAGE_SIZE + 1, offset),
         ).fetchall()
     next_offset = offset + PAGE_SIZE if len(rows) > PAGE_SIZE else None
-    return jsonify({"notes": [dict(row) for row in rows[:PAGE_SIZE]], "next_offset": next_offset})
+    return {"notes": [dict(row) for row in rows[:PAGE_SIZE]], "next_offset": next_offset}
 
 
 @notes_bp.get("/<uuid:note_id>")
 def read_note(note_id):
+    return jsonify(get_personal_note(str(note_id)))
+
+
+def get_personal_note(note_id):
     with _notes_db() as conn:
-        row = _find_note(conn, str(note_id))
-    return jsonify(dict(row))
+        row = _find_note(conn, note_id)
+    return dict(row)
 
 
 def _find_note(conn, note_id):
@@ -140,9 +154,13 @@ def _require_mutation(cursor, note_id):
 
 @notes_bp.put("/<uuid:note_id>")
 def update_note(note_id):
-    body, title, content = _note_body()
-    revision = _require_revision(body.get("revision"))
-    note_id = str(note_id)
+    body = _note_body()
+    return jsonify(edit_personal_note(str(note_id), body.get("revision"), body.get("title"), body.get("content")))
+
+
+def edit_personal_note(note_id, revision, title, content):
+    title, content = _validate_note(title, content)
+    revision = _require_revision(revision)
     with _notes_db() as conn:
         cursor = conn.execute(
             "UPDATE notes SET title = ?, content = ?, revision = revision + 1 WHERE id = ? AND revision = ?",
@@ -150,16 +168,21 @@ def update_note(note_id):
         )
         _require_mutation(cursor, note_id)
         note = dict(_find_note(conn, note_id))
-    return jsonify(note)
+    return note
 
 
 @notes_bp.delete("/<uuid:note_id>")
 def delete_note(note_id):
-    value = request.args.get("revision", "")
-    revision = int(value) if value.isascii() and value.isdecimal() and len(value) <= 19 else None
+    remove_personal_note(str(note_id), parse_revision(request.args.get("revision", "")))
+    return "", 204
+
+
+def parse_revision(value):
+    return int(value) if value.isascii() and value.isdecimal() and len(value) <= 19 else None
+
+
+def remove_personal_note(note_id, revision):
     revision = _require_revision(revision)
-    note_id = str(note_id)
     with _notes_db() as conn:
         cursor = conn.execute("DELETE FROM notes WHERE id = ? AND revision = ?", (note_id, revision))
         _require_mutation(cursor, note_id)
-    return "", 204
