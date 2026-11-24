@@ -870,3 +870,7 @@ Added the authenticated local proposal store. Verified immutable versions, dupli
 ## 2026-11-25 — Phase 8.3
 
 Added explicit owner approval of a proposal version and digest. Verified restart persistence and that later revisions remain pending. See [Phase 8.3](phases/PHASE_08_03.md).
+
+## 2026-11-25 — Phase 8.4
+
+Added explicit invocation of approved checklist proposals. Verified execution after restart and rejection of pending versions. See [Phase 8.4](phases/PHASE_08_04.md).

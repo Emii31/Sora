@@ -133,19 +133,34 @@ def _find_version(conn, skill_id, version):
     ).fetchone()
 
 
-def approve_proposal(account_dir, skill_id, version, digest):
+def _checked_version(conn, skill_id, version, digest):
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("Supply the proposal's SHA-256 digest.")
+    row = _find_version(conn, skill_id, version)
+    if row is not None and (row["digest"] != digest or sha256(row["payload"].encode("utf-8")).hexdigest() != digest):
+        raise ApprovalConflict("The digest does not match this proposal version. Reload the proposal.")
+    return row
+
+
+def approve_proposal(account_dir, skill_id, version, digest):
     with _database(account_dir) as conn:
         conn.execute("BEGIN IMMEDIATE")
-        row = _find_version(conn, skill_id, version)
+        row = _checked_version(conn, skill_id, version, digest)
         if row is None:
             return None
-        if row["digest"] != digest or sha256(row["payload"].encode("utf-8")).hexdigest() != digest:
-            raise ApprovalConflict("The digest does not match this proposal version. Reload it before approving.")
         if row["approved_at"] is None:
             approved_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
             conn.execute("INSERT INTO approvals (skill_id, version, digest, approved_at) VALUES (?, ?, ?, ?)",
                          (skill_id, version, digest, approved_at))
             row = _find_version(conn, skill_id, version)
         return _proposal(row)
+
+
+def read_approved_proposal(account_dir, skill_id, version, digest):
+    with _database(account_dir) as conn:
+        row = _checked_version(conn, skill_id, version, digest)
+    if row is None:
+        return None
+    if row["approved_at"] is None:
+        raise ApprovalConflict("Approve this proposal version before running it.")
+    return _proposal(row)

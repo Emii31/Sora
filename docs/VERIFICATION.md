@@ -759,3 +759,7 @@ Verified the four built-in registrations, proactive schema and handler membershi
 ## 2026-11-25 — Phase 8.3
 
 65 focused tests passed. The disposable loopback run confirmed digest matching, stable retries and restart persistence. See [Phase 8.3](phases/PHASE_08_03.md).
+
+## 2026-11-25 — Phase 8.4
+
+66 focused tests passed. The disposable loopback verification returned the expected Unicode checklist for the approved version and left chat history empty. See [Phase 8.4](phases/PHASE_08_04.md).

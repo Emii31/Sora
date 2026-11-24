@@ -83,6 +83,12 @@ def test_only_the_local_owner_with_a_bearer_can_access_proposals(shared_backend,
     assert laptop.post(approve, json=confirmation, headers=owner, **wifi).status_code == 403
     assert wifi_client.post(approve, json=confirmation, headers=phone, **wifi).status_code == 404
     assert laptop.get(PATH + "/packing/1", headers=owner).json["status"] == "pending"
+    assert laptop.post(approve, json=confirmation, headers=owner).status_code == 200
+    run = PATH + "/packing/1/run"
+    run_body = {"digest": proposal["digest"], "text": "Example"}
+    assert laptop.post(run, json=run_body, headers=guest).status_code == 403
+    assert laptop.post(run, json=run_body, headers=owner, **wifi).status_code == 403
+    assert wifi_client.post(run, json=run_body, headers=phone, **wifi).status_code == 404
 
 
 @pytest.mark.parametrize("changes", [
@@ -158,3 +164,38 @@ def test_old_database_adds_approval_table_and_concurrent_confirmation_records_on
         assert conn.execute("SELECT * FROM approvals").fetchall() == [
             ("packing", 1, digest, approvals[0]["approved_at"]),
         ]
+
+
+def test_run_formats_only_the_exact_approved_payload_without_storing_input(shared_backend, tmp_path):
+    client = shared_backend.test_client()
+    account = auth.get_or_create_local_single_device_user()
+    owner = bearer(account)
+    proposal = {**CHECKLIST, "settings": {"heading": "Trip <list>"}}
+    first = client.post(PATH, json=proposal, headers=owner).json
+    second = client.post(PATH, json={**proposal, "name": "Updated checklist"}, headers=owner).json
+    first_run = PATH + "/packing/1/run"
+    second_run = PATH + "/packing/2/run"
+    private_text = "Do not retain this line"
+    run_body = {"digest": first["digest"], "text": f" Rice \r\n\r\nচা\n{private_text}\n<script>"}
+    assert client.post(first_run, json=run_body, headers=owner).status_code == 409
+    assert client.post(PATH + "/packing/1/approve",
+                       json={"digest": first["digest"], "confirm": True}, headers=owner).status_code == 200
+    assert client.post(second_run, json=run_body, headers=owner).status_code == 409
+    assert client.post(second_run, json={**run_body, "digest": second["digest"]}, headers=owner).status_code == 409
+    result = client.post(first_run, json=run_body, headers=owner)
+    assert result.status_code == 200 and result.cache_control.no_store
+    assert result.json == {
+        "skill_id": "packing", "version": 1, "digest": first["digest"],
+        "markdown": f"## Trip \\<list\\>\n\n- [ ] Rice\n- [ ] চা\n- [ ] {private_text}\n- [ ] \\<script\\>\n",
+    }
+    for text in (" ", "x" * 4097, "x\n" * 41, "x\0", "\ud800"):
+        assert client.post(first_run, json={**run_body, "text": text}, headers=owner).status_code == 400
+    unicode_limit = "🙂" * 4096
+    assert client.post(first_run, json={**run_body, "text": unicode_limit}, headers=owner).status_code == 200
+    assert client.get("/api/chat/history", headers=owner).json == []
+    db = tmp_path / "users" / account["user_id"] / "skill_proposals.sqlite3"
+    assert private_text.encode() not in db.read_bytes()
+
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute("UPDATE proposals SET payload = ? WHERE skill_id = ? AND version = 1", ("{}", "packing"))
+    assert client.post(first_run, json=run_body, headers=owner).status_code == 409

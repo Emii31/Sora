@@ -5,6 +5,7 @@ import json
 from flask import Blueprint, abort, g, jsonify, request
 
 import auth
+from checklist_skill import format_checklist
 from device_pairing import direct_loopback
 import skill_proposals
 import storage
@@ -23,11 +24,11 @@ def require_laptop_owner():
         abort(403, description="Manage skill proposals with the existing local laptop account.")
 
 
-def _read_body():
+def _read_body(max_bytes=MAX_BODY_BYTES):
     if not request.is_json:
         abort(415)
-    raw = request.stream.read(MAX_BODY_BYTES + 1)
-    if len(raw) > MAX_BODY_BYTES:
+    raw = request.stream.read(max_bytes + 1)
+    if len(raw) > max_bytes:
         abort(413)
     try:
         return json.loads(raw)
@@ -85,3 +86,23 @@ def approve(skill_id, version):
     if proposal is None:
         abort(404)
     return jsonify(proposal)
+
+
+@skill_proposals_bp.post("/<skill_id>/<version>/run")
+def run(skill_id, version):
+    version = _version_number(version)
+    body = _read_body(64 * 1024)
+    if not isinstance(body, dict) or body.keys() != {"digest", "text"}:
+        abort(400, description="Supply the approved proposal digest and the text to format.")
+    try:
+        proposal = skill_proposals.read_approved_proposal(storage.get_data_dir(), skill_id, version, body["digest"])
+        if proposal is None:
+            abort(404)
+        if proposal["capability"] != "text.checklist":
+            abort(409, description="The approved capability is unavailable.")
+        markdown = format_checklist(body["text"], proposal["settings"]["heading"])
+    except skill_proposals.ApprovalConflict as error:
+        abort(409, description=str(error))
+    except ValueError as error:
+        abort(400, description=str(error))
+    return jsonify({"skill_id": skill_id, "version": version, "digest": proposal["digest"], "markdown": markdown})

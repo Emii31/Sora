@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phase 8.3 — Exact-version owner approval
-- **Current status**: Verified. The laptop owner can explicitly approve a proposal version and digest. Decisions survive restart and later revisions stay pending.
-- **Next action**: Implement explicit owner invocation of the bounded checklist skill using an approved version and digest. See [Phase 8.3](phases/PHASE_08_03.md).
+- **Phase**: Phase 8.4 — Approved checklist invocation
+- **Current status**: Verified. An explicit laptop-owner request can run one approved version and digest. The formatter returns Markdown without retaining input or output.
+- **Next action**: Add owner disablement and restoration of an earlier approved version. See [Phase 8.4](phases/PHASE_08_04.md).
