@@ -751,3 +751,7 @@ The real laptop command issued a code and listed the Motorola after pairing. Rev
 ## 2026-11-24 — Phase 8.1
 
 Verified the four built-in registrations, proactive schema and handler membership, and empty MCP configuration in a disposable data directory. 45 focused tests passed. See [Phase 8.1](phases/PHASE_08_01.md).
+
+## 2026-11-24 — Phase 8.2
+
+63 focused tests passed. A disposable loopback backend verified proposal persistence across a process restart. The built-in registry remained unchanged. See [Phase 8.2](phases/PHASE_08_02.md).

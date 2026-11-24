@@ -55,10 +55,12 @@ from notes_chat import is_note_command, note_chat_response
 from pairing_api import pairing_bp as _pairing_bp
 from phone_drafts_api import phone_drafts_bp as _phone_drafts_bp
 from phone_drafts_api import is_phone_command, phone_draft_chat_response
+from skill_proposals_api import skill_proposals_bp as _skill_proposals_bp
 app.register_blueprint(_admin_bp)
 app.register_blueprint(_notes_bp)
 app.register_blueprint(_pairing_bp)
 app.register_blueprint(_phone_drafts_bp)
+app.register_blueprint(_skill_proposals_bp)
 
 
 def _http_origin_base(value: str) -> str:

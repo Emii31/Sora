@@ -862,3 +862,7 @@ Verified laptop chat commands for preparing phone drafts on private Wi-Fi. See [
 ## 2026-11-24 — Phase 8.1
 
 Audited built-in tools and MCP wiring, and defined the proposal-to-approval sequence for runnable skills. See [Phase 8.1](phases/PHASE_08_01.md).
+
+## 2026-11-24 — Phase 8.2
+
+Added the authenticated local proposal store. Verified immutable versions, duplicate retries and restart persistence. See [Phase 8.2](phases/PHASE_08_02.md).

@@ -91,4 +91,4 @@ The authenticated laptop loopback route and explicit `/phone` chat commands crea
 
 ## Owner-reviewed skill proposals
 
-The proposed skill workflow stores versions as account data and maps approved settings to fixed built-in capabilities. Keep the workflow separate from the Python tool registry and normal chat. The first proposed capability is a checklist formatter for owner-supplied text. See [Phase 8.1](phases/PHASE_08_01.md).
+The laptop owner can store and inspect immutable skill proposal versions in the account's SQLite database through authenticated loopback. The workflow is separate from the Python tool registry and normal chat. The current schema accepts settings for a checklist formatter. Approval and execution are pending. See [Phase 8.2](phases/PHASE_08_02.md).
