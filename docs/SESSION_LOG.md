@@ -894,3 +894,7 @@ Verified local note creation and restart persistence on the Motorola using a dis
 ## 2026-11-25 — Phone-first phase 2
 
 Built the full Android debug APK with Python 3.12 and verified a cached offline rebuild. The Motorola disconnected before installation. See [Phone-first phase 2](phases/PHASE_PHONE_02.md).
+
+## 2026-11-25 — Phone-first phase 2 Motorola verification
+
+The Motorola reconnected and passed the full Python 3.12 debug APK notes test. Removed the temporary app and its disposable data. See [Phone-first phase 2](phases/PHASE_PHONE_02.md).

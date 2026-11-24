@@ -783,3 +783,7 @@ Verified the four built-in registrations, proactive schema and handler membershi
 ## 2026-11-25 — Phone-first phase 2
 
 106 focused tests passed. Both debug APK signatures verified. The standard APK contains arm64 Python 3.12. The physical retest remains pending. See [Phone-first phase 2](phases/PHASE_PHONE_02.md).
+
+## 2026-11-25 — Phone-first phase 2 Motorola verification
+
+The full-app Motorola smoke test exited 0. A new app process returned the same local note and revision with no connection to the laptop backend. See [physical test evidence](verification/phase_phone_02/full-app-local-notes.json).

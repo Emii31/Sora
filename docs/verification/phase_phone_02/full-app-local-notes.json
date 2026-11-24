@@ -1,0 +1,13 @@
+{
+  "physical_motorola": true,
+  "full_capacitor_debug_build": true,
+  "temporary_application_id": true,
+  "embedded_python_3_12_arm64": true,
+  "live2d_omitted": true,
+  "android_loopback_no_adb_forward": true,
+  "unauthenticated_notes_denied": true,
+  "password_ssh_setup_points_to_laptop": true,
+  "note_survived_app_restart": true,
+  "private_database_mode_0600": true,
+  "test_app_uninstalled": true
+}
