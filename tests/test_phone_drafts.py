@@ -1,8 +1,12 @@
+from io import BytesIO
+
 import pytest
 from werkzeug.test import Client
 from werkzeug.wrappers import Response
 
+import app
 import auth
+import core
 import phone_drafts
 from scripts.serve_private_pairing import wifi_app
 from test_shared_memory_backend import bearer, shared_backend  # noqa: F401
@@ -81,3 +85,65 @@ def test_invalid_drafts_do_not_queue(draft_devices, overrides):
     body = {"kind": "call", "device_id": addressed["device_id"], "number": "+12025550100", **overrides}
     assert laptop.post(path, headers=owner, json=body).status_code == 400
     assert phone.get(path, headers=bearer(addressed), **wifi).json == {"drafts": []}
+
+
+def test_explicit_laptop_chat_commands_deliver_only_to_the_selected_phone(draft_devices, monkeypatch):
+    laptop, owner, phone, wifi, (addressed, other) = draft_devices
+    device_id = addressed["device_id"]
+
+    def fail(*args, **kwargs):
+        raise AssertionError("Draft command entered the model path")
+
+    monkeypatch.setattr(core, "receive_chat_message", fail)
+    monkeypatch.setattr(core, "chat_with_companion", fail)
+    devices = laptop.post("/api/chat", headers=owner, json={"text": "/phone devices"})
+    assert devices.status_code == 200 and devices.json["kind"] == "phone_draft_command"
+    assert {row["id"] for row in devices.json["devices"]} == {device_id, other["device_id"]}
+    call = laptop.post("/api/chat", headers=owner,
+                       json={"text": f"/phone call {device_id} +1 (202) 555-0100"})
+    text = "/phone sms " + device_id + " +12025550101\nTea\nচা\n"
+    sms = laptop.post("/api/chat", headers=owner, json={"text": text, "sync": True})
+    assert call.status_code == sms.status_code == 200
+    assert "চা" not in str(sms.json)
+    assert phone.post("/api/chat", headers=bearer(addressed), json={"text": text}, **wifi).status_code == 403
+    assert phone.get("/api/phone-drafts", headers=bearer(other), **wifi).json == {"drafts": []}
+    assert phone.get("/api/phone-drafts", headers=bearer(addressed), **wifi).json["drafts"] == [
+        {**call.json["draft"], "kind": "call", "number": "+12025550100"},
+        {**sms.json["draft"], "kind": "sms", "number": "+12025550101", "message": "Tea\nচা\n"},
+    ]
+    assert laptop.get("/api/chat/history", headers=owner).json == []
+
+
+def test_draft_commands_reject_invalid_or_remote_inputs_without_forwarding(draft_devices, monkeypatch):
+    laptop, owner, phone, wifi, (addressed, _) = draft_devices
+    text = "/phone call " + addressed["device_id"] + " +12025550100"
+    invalid_inputs = [
+        "/phone call +12025550100",
+        text + "\nExtra message",
+        text.replace("/phone call", "/phone sms"),
+        text.replace("+12025550100", "tel:+12025550100"),
+    ]
+    for invalid in invalid_inputs:
+        response = laptop.post("/api/chat", headers=owner, json={"text": invalid})
+        assert response.status_code == 400 and response.json["kind"] == "phone_draft_command"
+    attachment = laptop.post("/api/chat", headers=owner,
+                             data={"text": text, "image": (BytesIO(b"test"), "test.png")})
+    assert attachment.status_code == 400
+    assert phone.get("/api/phone-drafts", headers=bearer(addressed), **wifi).json == {"drafts": []}
+
+    monkeypatch.setattr(app, "_is_client_mode", True)
+    monkeypatch.setattr(app, "_client_mode_config", {"mode": "remote"})
+
+    def fail(*args, **kwargs):
+        raise AssertionError("A draft command was forwarded")
+
+    monkeypatch.setattr(app, "_forward_chat_to_vps", fail)
+    for sync in (True, False):
+        assert laptop.post("/api/chat", headers=owner, json={"text": text, "sync": sync}).status_code == 400
+
+
+def test_phone_command_mentions_still_use_normal_chat(draft_devices, monkeypatch):
+    laptop, owner, _, _, _ = draft_devices
+    monkeypatch.setattr(core, "receive_chat_message", lambda text, **kwargs: {"queued": text})
+    text = "Can you explain /phone devices?"
+    assert laptop.post("/api/chat", headers=owner, json={"text": text}).json == {"queued": text}

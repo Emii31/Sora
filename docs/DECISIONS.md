@@ -95,3 +95,5 @@
 - **Phase 7.4 phone drafts**: The laptop owner prepares a review draft for a specific paired device. Keep drafts in the private server process for up to five minutes of retrieval and require a separate user action on the phone for telephony.
 
 - **Phase 7.5 native drafts**: Use the saved Android pairing profile for retrieval and dismissal. Expired draft responses preserve pairing and an authenticated revocation response clears it.
+
+- **Phase 7.6 draft commands**: Use explicit loopback-only owner commands to prepare drafts for a selected device. Keep the commands and draft contents outside ordinary chat history and model requests.

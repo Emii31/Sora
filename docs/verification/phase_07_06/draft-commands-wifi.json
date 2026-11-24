@@ -1,0 +1,12 @@
+{
+  "transport": "Private Wi-Fi, direct HTTPS",
+  "laptop_chat_listed_paired_phone": true,
+  "laptop_chat_created_call_and_sms_drafts": true,
+  "phone_retrieved_exact_draft_content": true,
+  "phone_chat_cannot_create_draft": true,
+  "phone_dismissed_only_selected_draft": true,
+  "revoked_phone_cannot_retrieve_drafts": true,
+  "drafts_absent_from_chat_history": true,
+  "no_telephony_action": true,
+  "temporary_phone_files_removed": true
+}

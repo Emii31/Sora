@@ -743,3 +743,7 @@ The real laptop command issued a code and listed the Motorola after pairing. Rev
 ## 2026-11-24 — Phase 7.5
 
 39 focused tests passed. A separately packaged Android build confirmed both draft types, successful dismissal, preserved pairing after 404, and cleanup of the revoked profile. See [device evidence](verification/phase_07_05/native-drafts-wifi.json).
+
+## 2026-11-24 — Phase 7.6
+
+41 focused tests passed. The Motorola retrieved both types of laptop chat draft, dismissed one, and lost access after revocation. See [device evidence](verification/phase_07_06/draft-commands-wifi.json).

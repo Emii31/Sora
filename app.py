@@ -54,6 +54,7 @@ from notes_api import notes_bp as _notes_bp
 from notes_chat import is_note_command, note_chat_response
 from pairing_api import pairing_bp as _pairing_bp
 from phone_drafts_api import phone_drafts_bp as _phone_drafts_bp
+from phone_drafts_api import is_phone_command, phone_draft_chat_response
 app.register_blueprint(_admin_bp)
 app.register_blueprint(_notes_bp)
 app.register_blueprint(_pairing_bp)
@@ -1725,6 +1726,9 @@ def api_chat():
     if is_note_command(text):
         return note_chat_response(raw_text, has_attachment=image_file is not None,
                                   remote_launcher=_is_client_mode and not _is_local_single_device_mode())
+    if is_phone_command(text):
+        return phone_draft_chat_response(raw_text, has_attachment=image_file is not None,
+                                         remote_launcher=_is_client_mode and not _is_local_single_device_mode())
 
     # In remote client mode (DMG logged into a private server), forward chat to
     # the private server. In local single-device mode, the local Flask process
