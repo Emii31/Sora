@@ -2,11 +2,14 @@ apply plugin: 'com.android.application'
 apply plugin: 'com.chaquo.python'
 
 def miruBuildPython = System.getenv('MIRU_BUILD_PYTHON')
-if (!miruBuildPython) {
-    miruBuildPython = [
-        file('../../../.venv/bin/python'),
-        file('../../../.venv/Scripts/python.exe')
-    ].find { it.exists() }?.absolutePath
+def live2dSourcesPresent = [
+    'CubismCore/include/Live2DCubismCore.h',
+    'CubismCore/lib/arm64-v8a/libLive2DCubismCore.a',
+    'Framework/CMakeLists.txt'
+].every { file("src/main/cpp/${it}").isFile() }
+def live2dEnabled = providers.gradleProperty('soraLive2d').map { it.toBoolean() }.getOrElse(live2dSourcesPresent)
+if (live2dEnabled && !live2dSourcesPresent) {
+    throw new GradleException('The Live2D build requires the Cubism Core and Framework files.')
 }
 
 def miruRuntimeRoot = file('../../..')
@@ -38,6 +41,7 @@ android {
     namespace "com.miru.companion"
     compileSdk rootProject.ext.compileSdkVersion
     ndkVersion "27.3.13750724"
+    buildFeatures { buildConfig = true }
     defaultConfig {
         applicationId "com.miru.companion"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -45,12 +49,16 @@ android {
         versionCode 7
         versionName "1.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "boolean", "SORA_LIVE2D", live2dEnabled.toString()
+        manifestPlaceholders = [soraLive2dEnabled: live2dEnabled.toString()]
         ndk {
             abiFilters 'arm64-v8a'
         }
-        externalNativeBuild {
-            cmake {
-                cppFlags '-std=c++14'
+        if (live2dEnabled) {
+            externalNativeBuild {
+                cmake {
+                    cppFlags '-std=c++14'
+                }
             }
         }
         aaptOptions {
@@ -63,15 +71,17 @@ android {
     // Share Live2D model assets with DMG — canonical source is project-root
     // assets/live2d/. Merged into APK assets at build time so the native
     // Cubism loader still resolves "Hiyori/..." from AssetManager.
-    sourceSets {
-        main {
-            assets.srcDirs += [file('../../../assets/live2d')]
+    if (live2dEnabled) {
+        sourceSets {
+            main {
+                assets.srcDirs += [file('../../../assets/live2d')]
+            }
         }
-    }
-    externalNativeBuild {
-        cmake {
-            path "src/main/cpp/CMakeLists.txt"
-            version "3.22.1"
+        externalNativeBuild {
+            cmake {
+                path "src/main/cpp/CMakeLists.txt"
+                version "3.22.1"
+            }
         }
     }
     buildTypes {

@@ -553,6 +553,11 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void setLiveWallpaper() {
+            if (!BuildConfig.SORA_LIVE2D) {
+                runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                        "Live2D wallpaper is unavailable in this build.", android.widget.Toast.LENGTH_SHORT).show());
+                return;
+            }
             Log.i(TAG, "setLiveWallpaper called");
             runOnUiThread(() -> {
                 try {
@@ -583,6 +588,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean isLiveWallpaperActive() {
+            if (!BuildConfig.SORA_LIVE2D) return false;
             WallpaperManager wm = WallpaperManager.getInstance(MainActivity.this);
             WallpaperInfo info = wm.getWallpaperInfo();
             if (info == null) return false;

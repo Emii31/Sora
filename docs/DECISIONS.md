@@ -113,3 +113,5 @@
 - **Phase 8.7 phone-first**: Prioritize standalone daily use on the Motorola. Keep the current laptop-hosted data path available while verifying on-device storage and voice separately. Skill previews use fixed synthetic text and never change approval.
 
 - **Phone-first phase 1 notes**: Use the embedded Android backend and app-private account directory as the standalone storage baseline. Verify production packaging before treating the test APK as a deployable app.
+
+- **Phone-first phase 2 build**: Use a matching host Python 3.12 for the embedded Android build. Make Cubism wallpaper conditional on its SDK and keep SSH server provisioning on the laptop.

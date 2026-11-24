@@ -1277,6 +1277,8 @@ def api_client_provision_self_server_create():
     guard = _require_client_provision_context()
     if guard:
         return guard
+    if os.environ.get("MIRU_ANDROID") == "1":
+        return jsonify({"ok": False, "error": "Set up a self-hosted server from the laptop."}), 403
     import client_provisioning as _cp
     is_multipart = (request.mimetype or "").lower().startswith("multipart/")
     if (

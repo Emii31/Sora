@@ -890,3 +890,7 @@ Verified the synthetic skill preview and adopted Motorola-first delivery. The ne
 ## 2026-11-25 — Phone-first phase 1
 
 Verified local note creation and restart persistence on the Motorola using a disposable embedded APK. See [Phone-first phase 1](phases/PHASE_PHONE_01.md).
+
+## 2026-11-25 — Phone-first phase 2
+
+Built the full Android debug APK with Python 3.12 and verified a cached offline rebuild. The Motorola disconnected before installation. See [Phone-first phase 2](phases/PHASE_PHONE_02.md).

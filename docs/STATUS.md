@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 1 — Standalone Android note persistence
-- **Current status**: Verified on the Motorola in a disposable APK. The embedded backend saved and reloaded a note without connecting to a laptop backend. The build used Python 3.11 and omitted SSH provisioning.
-- **Next action**: Make the production Python 3.12 Android build reproducible and rerun the phone-local notes smoke test. See [Phone-first phase 1](phases/PHASE_PHONE_01.md).
+- **Phase**: Phone-first phase 2 — Full Android build with Python 3.12
+- **Current status**: Full debug APK and offline rebuild verified. Physical notes retest is pending because the Motorola disconnected before installation.
+- **Next action**: Reconnect the Motorola and run the prepared notes persistence smoke test. See [Phone-first phase 2](phases/PHASE_PHONE_02.md).

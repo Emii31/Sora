@@ -63,6 +63,19 @@ def test_android_loopback_control_routes_require_install_secret(monkeypatch):
     assert allowed.status_code == 200
 
 
+def test_android_self_host_install_points_to_the_laptop(monkeypatch):
+    monkeypatch.setenv("MIRU_ANDROID", "1")
+    monkeypatch.setenv("MIRU_ANDROID_CLIENT_SECRET", "test-install-secret")
+    monkeypatch.setattr(app, "_is_client_mode", True)
+    response = app.app.test_client().post(
+        "/api/client/provision/self-server/create",
+        headers={"X-Miru-Client-Secret": "test-install-secret"},
+        json={},
+    )
+    assert response.status_code == 403
+    assert response.json == {"ok": False, "error": "Set up a self-hosted server from the laptop."}
+
+
 def test_android_loopback_data_routes_do_not_accept_implicit_user(monkeypatch):
     monkeypatch.setenv("MIRU_ANDROID", "1")
     monkeypatch.setattr(app, "_is_client_mode", True)

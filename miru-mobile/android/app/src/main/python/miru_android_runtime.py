@@ -19,7 +19,6 @@ _REQUIRED_MODULES = (
     "httpx",
     "pydantic",
     "requests",
-    "paramiko",
     "cryptography",
     "qrcode",
 )
