@@ -129,3 +129,5 @@
 - **Phone-first phase 8 recognition**: Keep Tiny for the phone voice path after both recognizers tied on the three live phrases. Tiny was faster and matched all three prerecorded controls.
 
 - **Phone-first phase 9 warmup**: Prime the voice prompt on explicit Android voice entry using the existing local fast chat path. Keep warmup out of chat history and measure its time separately.
+
+- **Phone-first phase 10 voice screen**: Trigger warmup when the Android debug voice screen opens and permit capture while the prompt is preparing. Keep the debug runner isolated until Android owns the voice runtime lifecycle.

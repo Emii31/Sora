@@ -1,0 +1,47 @@
+{
+  "physical_motorola": true,
+  "on_device": [
+    "Android AudioRecord",
+    "Whisper",
+    "embedded Sora",
+    "Qwen",
+    "Sopro",
+    "AAudio"
+  ],
+  "temporary_app_and_runtime_copies_removed": true,
+  "adb_forward_reverse_unused": true,
+  "live": {
+    "android_output_device_id": 3,
+    "asr_s": 0.3022021360011422,
+    "audio_s": 3.9146666666666667,
+    "capture_s": 3.04,
+    "chat_s": 1.445567603004747,
+    "history_messages": 2,
+    "input": "android_recorder",
+    "recognized_fixture": true,
+    "release_to_asr_start_s": 0.08849020799971186,
+    "release_to_speaker_s": 4.779139373000362,
+    "result": "played",
+    "speech_request_to_first_pcm_s": 1.9881913540011737,
+    "underruns": 0
+  },
+  "silence_rejected_without_history": true,
+  "early_press": {
+    "warmup_s": 4.378170936,
+    "overlapped": true,
+    "events": [
+      "press",
+      "recording",
+      "release",
+      "warmup_http_200",
+      "warmup_start"
+    ],
+    "press_to_recording_s": 0.064919635,
+    "recording_before_warmup_ready_s": 3.41028453,
+    "release_before_warmup_ready_s": 3.35626104
+  },
+  "invalid_nonce_rejected": true,
+  "owner_confirmed_hearing_reply": true,
+  "early_press_duration_target_ms": 120,
+  "early_press_created_no_chat_history": true
+}

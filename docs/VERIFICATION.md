@@ -817,3 +817,7 @@ Three prerecorded and three live paired comparisons completed. Tiny recognized s
 ## 2026-11-27 — Phone-first phase 9 — First voice reply warmup
 
 The offline APK and four matched Motorola sessions completed. Native logs confirmed prompt cache reuse. Warmup left chat history empty, all four sessions retained recall and all eight replies had zero underruns. The microphone stayed closed. The focused suite passed 50 tests with one skip. See [phase commands and evidence](phases/PHASE_PHONE_09.md).
+
+## 2026-11-27 — Phone-first phase 10 — Warmup on voice-screen entry
+
+The debug APK and final Motorola run passed. The early short press left history empty. After warmup the test recognized the owner's phrase exactly, saved one exchange and played the reply with zero underruns. The focused suite passed 80 tests with seven skips. See [phase commands and evidence](phases/PHASE_PHONE_10.md).

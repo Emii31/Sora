@@ -926,3 +926,7 @@ Compared two Whisper decoders on identical Motorola microphone clips. Both recog
 ## 2026-11-27 — Phone-first phase 9 — First voice reply warmup
 
 Verified the Android-only warmup route with two cold and two prewarmed sessions. Median first speaker onset moved from 8.622 to 4.631 seconds after release. The median warmup request took 3.747 seconds. Saved the [phase handoff](phases/PHASE_PHONE_09.md).
+
+## 2026-11-27 — Phone-first phase 10 — Warmup on voice-screen entry
+
+Added the debug voice screen and verified automatic warmup on the Motorola. An early press opened the recorder during warmup. The owner heard a later live reply 4.78 seconds after release. Saved the [phase handoff](phases/PHASE_PHONE_10.md).

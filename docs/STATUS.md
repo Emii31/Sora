@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 9 — First voice reply warmup
-- **Current status**: On the Motorola, a local voice prompt warmup reduced median first reply onset from 8.62 to 4.63 seconds across two cold and two warm prerecorded sessions.
-- **Next action**: Connect warmup to the Android voice controls and verify the first live turn. See [Phone-first phase 9](phases/PHASE_PHONE_09.md).
+- **Phase**: Phone-first phase 10 — Warmup on voice-screen entry
+- **Current status**: Motorola debug voice-screen entry triggered warmup, the recorder opened before it finished, and the owner heard a live reply in 4.78 seconds after release.
+- **Next action**: Move the voice runtime under app lifecycle control. See [Phone-first phase 10](phases/PHASE_PHONE_10.md).
