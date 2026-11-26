@@ -2032,14 +2032,19 @@ def build_fast_local_chat_messages(history, user_text, *, core_blocks=None, voic
     ]
 
 
-def call_fast_local_chat(messages):
+def call_fast_local_chat(messages, *, warmup=False):
     """Make one provider request for the opt-in loopback text path."""
     runtime = _get_ai_runtime_or_raise("chat")
     client = ai_config.get_tier_client("chat")
     if not ai_config._is_loopback(str(client.base_url)):
         raise RuntimeError("Fast local chat requires a loopback provider")
-    client = client.with_options(max_retries=0)
     model = runtime["model"]
+    if warmup:
+        client.with_options(max_retries=0, timeout=15.0).chat.completions.create(
+            model=model, messages=messages, max_tokens=1, temperature=0.3,
+        )
+        return
+    client = client.with_options(max_retries=0)
     max_tokens = ai_config.resolve_max_tokens("chat", _FAST_LOCAL_OUTPUT_TOKENS)
     with chat_timing.model_attempt("agent", 1):
         response = client.chat.completions.create(

@@ -813,3 +813,7 @@ The synthetic fixture and owner microphone turn reached the Motorola speaker. Un
 ## 2026-11-27 — Phone-first phase 8 — Paired recognition check
 
 Three prerecorded and three live paired comparisons completed. Tiny recognized six of six phrases, while Base recognized five of six. All live replies drained with zero underruns. The focused suite passed 74 tests with six skips. See [phase commands and sanitized evidence](phases/PHASE_PHONE_08.md).
+
+## 2026-11-27 — Phone-first phase 9 — First voice reply warmup
+
+The offline APK and four matched Motorola sessions completed. Native logs confirmed prompt cache reuse. Warmup left chat history empty, all four sessions retained recall and all eight replies had zero underruns. The microphone stayed closed. The focused suite passed 50 tests with one skip. See [phase commands and evidence](phases/PHASE_PHONE_09.md).

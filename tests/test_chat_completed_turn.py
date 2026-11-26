@@ -61,6 +61,53 @@ def test_spoken_batch_cannot_fall_back_to_full_agent(monkeypatch):
     assert deliver.call_args.args[0]["id"] == "voice_reply"
 
 
+def test_phone_voice_warmup_requires_native_local_account(shared_backend, monkeypatch):
+    client = shared_backend.test_client()
+    account = auth.get_or_create_local_single_device_user()
+    headers = bearer(account)
+    warm = Mock(return_value=True)
+    monkeypatch.setattr(core, "warm_up_phone_voice_chat", warm)
+    path = "/api/client/voice/warmup"
+    assert client.post(path, headers=headers).status_code == 403
+
+    monkeypatch.setenv("MIRU_ANDROID", "1")
+    monkeypatch.setenv("MIRU_ANDROID_CLIENT_SECRET", "test-native")
+    monkeypatch.setattr(app, "_is_client_mode", True)
+    monkeypatch.setattr(app, "_client_mode_config", {"mode": "local"})
+    assert client.post(path, headers=headers).status_code == 403
+    native = {"X-Miru-Client-Secret": "test-native"}
+    assert client.post(path, headers=native).status_code == 401
+    assert client.post(path, headers={**headers, **native},
+                       environ_overrides={"REMOTE_ADDR": "192.0.2.10"}).status_code == 403
+    warm.assert_not_called()
+
+    assert client.post(path, headers={**headers, **native}).get_json() == {"ok": True}
+    warm.assert_called_once_with(account["user_id"], auth.get_user_data_dir(account["user_id"]))
+    assert client.get("/api/chat/history", headers=headers).get_json() == []
+
+
+def test_warmup_uses_voice_context_only_when_chat_is_idle(monkeypatch):
+    monkeypatch.setattr(core, "_resolve_chat_agent_policy", lambda: {"mode": "reactive_fast"})
+    monkeypatch.setattr(core, "_csm_state", {"u_probe": "GENERATING"})
+    blocks = {"human": "Likes tea"}
+    build = Mock(return_value=[{"role": "system", "content": "prompt"}])
+    send = Mock()
+    write = Mock()
+    history = [{"role": "user", "text": "Friday works."}]
+    monkeypatch.setattr(core.storage, "get_chat_history", lambda limit: history)
+    monkeypatch.setattr(core.storage, "append_chat_message", write)
+    monkeypatch.setattr(core, "_fast_local_core_blocks", lambda *_: blocks)
+    monkeypatch.setattr(core, "build_fast_local_chat_messages", build)
+    monkeypatch.setattr(core, "call_fast_local_chat", send)
+    assert not core.warm_up_phone_voice_chat("u_probe", "synthetic")
+    send.assert_not_called()
+    core._csm_state.clear()
+    assert core.warm_up_phone_voice_chat("u_probe", "synthetic")
+    build.assert_called_once_with(history, "Hello.", core_blocks=blocks, voice=True)
+    send.assert_called_once_with(build.return_value, warmup=True)
+    write.assert_not_called()
+
+
 def test_completed_turn_flushes_pending_batch_and_invalidates_old_timer(monkeypatch):
     user_id = "test-user"
     old_timer = Mock()

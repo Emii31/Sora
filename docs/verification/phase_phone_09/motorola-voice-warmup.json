@@ -1,0 +1,179 @@
+{
+  "physical_motorola": true,
+  "on_phone": [
+    "whisper",
+    "embedded_sora",
+    "qwen",
+    "sopro",
+    "aaudio"
+  ],
+  "microphone": "closed; synthetic release clips",
+  "adb_forward_reverse_unused": true,
+  "matched_history_and_prompt_cache_reset_before_each_run": true,
+  "generated_warmup_not_saved": true,
+  "history_matches_played_text": true,
+  "temporary_app_and_model_copies_removed": true,
+  "runs": {
+    "1-cold": {
+      "mode": "cold",
+      "turns": [
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.3483230729980278,
+          "audio_s": 4.64,
+          "chat_s": 5.92200093500287,
+          "fixture": "favorite-color",
+          "history_messages": 2,
+          "release_to_speaker_s": 9.123824162998062,
+          "reply": "Me too, blue is lovely! What do you like to do when you're feeling blue?",
+          "speech_request_to_first_pcm_s": 1.9046130200003972,
+          "transcript": "My favorite color is blue.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.35065869800018845,
+          "audio_s": 6.218666666666667,
+          "chat_s": 2.1361931760038715,
+          "fixture": "recall",
+          "history_messages": 4,
+          "release_to_speaker_s": 5.468476040005044,
+          "reply": "Your favorite color is blue, just like mine! What's your favorite thing to do when you're feeling blue?",
+          "speech_request_to_first_pcm_s": 1.9905010929942364,
+          "transcript": "What is my favorite color?",
+          "underruns": 0
+        }
+      ],
+      "warmup_s": null,
+      "first_reply_prompt_eval": {
+        "ms": 3279.18,
+        "tokens": 259
+      }
+    },
+    "2-warm": {
+      "mode": "warm",
+      "turns": [
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.3813354160010931,
+          "audio_s": 3.7866666666666666,
+          "chat_s": 1.4583618750039022,
+          "fixture": "favorite-color",
+          "history_messages": 2,
+          "release_to_speaker_s": 4.830368800001452,
+          "reply": "Oh, that's lovely! Blue can be so calming and refreshing.",
+          "speech_request_to_first_pcm_s": 1.9950396869971883,
+          "transcript": "My favorite color is blue.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.33775317699473817,
+          "audio_s": 2.933333333333333,
+          "chat_s": 1.2883352600038052,
+          "fixture": "recall",
+          "history_messages": 4,
+          "release_to_speaker_s": 4.566570987997693,
+          "reply": "You've already said it! Blue is your favorite color.",
+          "speech_request_to_first_pcm_s": 1.9898110409994842,
+          "transcript": "What is my favorite color?",
+          "underruns": 0
+        }
+      ],
+      "warmup_s": 3.7351164529995913,
+      "first_reply_prompt_eval": {
+        "ms": 258.21,
+        "tokens": 11
+      }
+    },
+    "3-warm": {
+      "mode": "warm",
+      "turns": [
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.3544163539991132,
+          "audio_s": 2.6746666666666665,
+          "chat_s": 1.1570806770032505,
+          "fixture": "favorite-color",
+          "history_messages": 2,
+          "release_to_speaker_s": 4.431372966995696,
+          "reply": "Me too! Blue is so calming.",
+          "speech_request_to_first_pcm_s": 1.9170505200017942,
+          "transcript": "My favorite color is blue.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.35135531200648984,
+          "audio_s": 2.933333333333333,
+          "chat_s": 1.2802720830004546,
+          "fixture": "recall",
+          "history_messages": 4,
+          "release_to_speaker_s": 4.557707550004125,
+          "reply": "You've already said it! Blue is your favorite color.",
+          "speech_request_to_first_pcm_s": 1.9702424989955034,
+          "transcript": "What is my favorite color?",
+          "underruns": 0
+        }
+      ],
+      "warmup_s": 3.75970352000013,
+      "first_reply_prompt_eval": {
+        "ms": 268.69,
+        "tokens": 11
+      }
+    },
+    "4-cold": {
+      "mode": "cold",
+      "turns": [
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.35405348899803357,
+          "audio_s": 3.1893333333333334,
+          "chat_s": 4.796236561000114,
+          "fixture": "favorite-color",
+          "history_messages": 2,
+          "release_to_speaker_s": 8.120073850994231,
+          "reply": "Me too! Blue has a calming effect on my mind.",
+          "speech_request_to_first_pcm_s": 1.9859234359973925,
+          "transcript": "My favorite color is blue.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.3588890620012535,
+          "audio_s": 2.5393333333333334,
+          "chat_s": 1.3196798429999035,
+          "fixture": "recall",
+          "history_messages": 4,
+          "release_to_speaker_s": 4.6585316130076535,
+          "reply": "You've already said it, my favorite color is blue.",
+          "speech_request_to_first_pcm_s": 1.97052536400588,
+          "transcript": "What is my favorite color?",
+          "underruns": 0
+        }
+      ],
+      "warmup_s": null,
+      "first_reply_prompt_eval": {
+        "ms": 3228.78,
+        "tokens": 259
+      }
+    }
+  },
+  "summary": {
+    "cold": {
+      "median_first_reply_speaker_s": 8.622,
+      "median_first_reply_chat_s": 5.359,
+      "median_second_reply_speaker_s": 5.064,
+      "median_first_reply_prompt_eval_tokens": 259.0,
+      "median_first_reply_prompt_eval_ms": 3254.0
+    },
+    "warm": {
+      "median_first_reply_speaker_s": 4.631,
+      "median_first_reply_chat_s": 1.308,
+      "median_second_reply_speaker_s": 4.562,
+      "median_first_reply_prompt_eval_tokens": 11.0,
+      "median_first_reply_prompt_eval_ms": 263.4,
+      "median_warmup_s": 3.747
+    }
+  }
+}

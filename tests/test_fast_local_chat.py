@@ -63,6 +63,18 @@ def test_fast_local_rejects_a_remote_sdk_client(monkeypatch):
     client.with_options.assert_not_called()
 
 
+def test_fast_local_warmup_discards_the_provider_output(monkeypatch):
+    monkeypatch.setattr(prompt, "_get_ai_runtime_or_raise", lambda tier: {"model": "test"})
+    client = Mock(base_url="http://127.0.0.1:11434/v1")
+    monkeypatch.setattr(ai_config, "get_tier_client", lambda tier: client)
+    messages = [{"role": "user", "content": "Hello."}]
+    assert prompt.call_fast_local_chat(messages, warmup=True) is None
+    client.with_options.assert_called_once_with(max_retries=0, timeout=15.0)
+    client.with_options.return_value.chat.completions.create.assert_called_once_with(
+        model="test", messages=messages, max_tokens=1, temperature=0.3,
+    )
+
+
 def test_core_memory_excerpt_keeps_recent_notes_with_a_utf8_budget(monkeypatch):
     monkeypatch.setattr(prompt, "get_config", CharacterConfig)
     monkeypatch.setattr(prompt, "resolve_user_entity_label", lambda: "Sam")

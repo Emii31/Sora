@@ -2402,6 +2402,7 @@ def _csm_set_thread_context(user_id, user_data_dir=None):
 
 
 _csm_lock = threading.Lock()   # protects all per-user state dicts
+_phone_voice_warmup_lock = threading.Lock()
 
 # Per-user CSM state (keyed by user_id)
 _csm_state = {}          # {user_id: "IDLE"|"COLLECTING"|"GENERATING"}
@@ -2433,6 +2434,36 @@ def get_typing_status(user_id=None):
         except (RuntimeError, ImportError):
             user_id = "_admin"
     return _csm_typing.get(user_id, False)
+
+
+def _fast_local_core_blocks(user_id, user_data_dir):
+    if user_data_dir and user_id != "_admin":
+        import core_memory
+        try:
+            return core_memory.get_all_blocks()
+        except (OSError, ValueError, RuntimeError, AttributeError):
+            print("[Chat] Fast mode could not read core memory.")
+    return None
+
+
+def warm_up_phone_voice_chat(user_id, user_data_dir):
+    """Prime the current local voice prompt without generating a chat turn."""
+    if _resolve_chat_agent_policy()["mode"] != "reactive_fast":
+        return False
+    if not _phone_voice_warmup_lock.acquire(blocking=False):
+        return False
+    try:
+        with _csm_lock:
+            if _csm_state.get(user_id, "IDLE") != "IDLE":
+                return False
+        messages = build_fast_local_chat_messages(
+            storage.get_chat_history(limit=FAST_LOCAL_HISTORY_MESSAGES), "Hello.",
+            core_blocks=_fast_local_core_blocks(user_id, user_data_dir), voice=True,
+        )
+        call_fast_local_chat(messages, warmup=True)
+        return True
+    finally:
+        _phone_voice_warmup_lock.release()
 
 
 def receive_chat_message(text, image=None, device_id=None, *, turn_complete=False, voice_reply=False):
@@ -2701,16 +2732,8 @@ def _csm_do_full_reply(batch, user_id):
 
             if fast_local:
                 with chat_timing.span("context_assembly"):
-                    core_blocks = None
-                    if user_data_dir and user_id != "_admin":
-                        import core_memory
-                        try:
-                            core_blocks = core_memory.get_all_blocks()
-                        except (OSError, ValueError, RuntimeError, AttributeError):
-                            # A missing, malformed, or inaccessible memory file must not block fast chat.
-                            print("[Chat] Fast mode could not read core memory.")
                     messages = build_fast_local_chat_messages(
-                        history, combined_text, core_blocks=core_blocks,
+                        history, combined_text, core_blocks=_fast_local_core_blocks(user_id, user_data_dir),
                         voice=bool(batch and batch[-1].get("_voice_reply")),
                     )
                 with chat_timing.span("chat_agent"):

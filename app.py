@@ -1840,6 +1840,24 @@ def api_camera_describe():
     return jsonify({"description": description})
 
 
+@app.route("/api/client/voice/warmup", methods=["POST"])
+def api_phone_voice_warmup():
+    """Prime the local chat prefix when native Android voice controls open."""
+    import auth
+
+    if (os.environ.get("MIRU_ANDROID") != "1" or not _is_client_mode
+            or not _is_local_single_device_mode() or not auth.is_local_request(request)):
+        return jsonify({"error": "Voice warmup requires local Android chat"}), 403
+    try:
+        ready = core.warm_up_phone_voice_chat(g.user_id, g.user_data_dir)
+    except Exception as exc:
+        app.logger.warning("Phone voice warmup failed (%s)", type(exc).__name__)
+        return jsonify({"error": "The local chat model could not warm up"}), 503
+    if not ready:
+        return jsonify({"error": "Local fast chat is unavailable or busy"}), 409
+    return jsonify({"ok": True})
+
+
 @app.route("/api/voice/transcribe", methods=["POST"])
 def api_voice_transcribe():
     """Transcribe an authenticated push-to-talk recording on this backend."""

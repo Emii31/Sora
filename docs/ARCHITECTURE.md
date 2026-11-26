@@ -106,3 +106,5 @@ An explicit Android completed turn can request spoken reply copy through `voice_
 The push-to-talk test activity uses Android AudioRecord for foreground, press-held input. A temporary local listener submits the bounded clip to resident Whisper, routes the transcript through the completed-turn app API, and plays the saved reply through Sopro. See [Phone-first phase 7](phases/PHASE_PHONE_07.md).
 
 The recognition benchmark feeds the same in-memory microphone clip to two local decoders and retains only word-error scores and timings. Tiny remains the candidate for the single-decoder phone path. See [Phone-first phase 8](phases/PHASE_PHONE_08.md).
+
+The authenticated native Android warmup route uses the same local voice prompt, history and memory context as fast voice chat. The provider caches the prefix from a one-token request whose output is discarded. The benchmark calls the route before the first voice turn. See [Phone-first phase 9](phases/PHASE_PHONE_09.md).
