@@ -104,3 +104,5 @@ The phone voice benchmark sends a recognized utterance to the authenticated comp
 An explicit Android completed turn can request spoken reply copy through `voice_reply`. The fast local worker reuses the voice prompt and local account context. The saved reply remains the source for synthesis. See [Phone-first phase 6](phases/PHASE_PHONE_06.md).
 
 The push-to-talk test activity uses Android AudioRecord for foreground, press-held input. A temporary local listener submits the bounded clip to resident Whisper, routes the transcript through the completed-turn app API, and plays the saved reply through Sopro. See [Phone-first phase 7](phases/PHASE_PHONE_07.md).
+
+The recognition benchmark feeds the same in-memory microphone clip to two local decoders and retains only word-error scores and timings. Tiny remains the candidate for the single-decoder phone path. See [Phone-first phase 8](phases/PHASE_PHONE_08.md).

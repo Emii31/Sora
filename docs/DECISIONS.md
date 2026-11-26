@@ -125,3 +125,5 @@
 - **Phone-first phase 6 reply style**: Expose conversational speech copy as an explicit option on local completed Android chat. The style comparison does not establish a latency improvement. Use explicit push-to-talk release to measure and remove the fixed endpoint wait next.
 
 - **Phone-first phase 7 capture**: Use an explicit button release to start processing in the prototype. A successful speaker reply verifies the route. Require adequate live phrase accuracy before promoting the control.
+
+- **Phone-first phase 8 recognition**: Keep Tiny for the phone voice path after both recognizers tied on the three live phrases. Tiny was faster and matched all three prerecorded controls.

@@ -1,0 +1,215 @@
+{
+  "physical_motorola": true,
+  "on_device": [
+    "Android AudioRecord",
+    "Whisper",
+    "embedded Sora",
+    "Qwen",
+    "Sopro",
+    "AAudio"
+  ],
+  "temporary_app_and_runtime_copies_removed": true,
+  "adb_forward_reverse_unused": true,
+  "prerecorded": [
+    {
+      "capture_s": 3.8270625,
+      "decode_order": [
+        "tiny.en",
+        "base.en"
+      ],
+      "expected_words": 5,
+      "input": "prerecorded_fixture",
+      "phrase_index": 0,
+      "recognizers": {
+        "base.en": {
+          "elapsed_s": 0.5233918230005656,
+          "exact": true,
+          "word_errors": 0
+        },
+        "tiny.en": {
+          "elapsed_s": 0.3435140620058519,
+          "exact": true,
+          "word_errors": 0
+        }
+      },
+      "result": "scored"
+    },
+    {
+      "capture_s": 3.62725,
+      "decode_order": [
+        "base.en",
+        "tiny.en"
+      ],
+      "expected_words": 5,
+      "input": "prerecorded_fixture",
+      "phrase_index": 1,
+      "recognizers": {
+        "base.en": {
+          "elapsed_s": 0.5563201559998561,
+          "exact": true,
+          "word_errors": 0
+        },
+        "tiny.en": {
+          "elapsed_s": 0.308661614995799,
+          "exact": true,
+          "word_errors": 0
+        }
+      },
+      "result": "scored"
+    },
+    {
+      "capture_s": 3.7595625,
+      "decode_order": [
+        "tiny.en",
+        "base.en"
+      ],
+      "expected_words": 6,
+      "input": "prerecorded_fixture",
+      "phrase_index": 2,
+      "recognizers": {
+        "base.en": {
+          "elapsed_s": 0.5479102610042901,
+          "exact": false,
+          "word_errors": 1
+        },
+        "tiny.en": {
+          "elapsed_s": 0.3563591139973141,
+          "exact": true,
+          "word_errors": 0
+        }
+      },
+      "result": "scored"
+    }
+  ],
+  "live": [
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.9232739060025779,
+      "audio_s": 3.7013333333333334,
+      "capture_s": 3.3,
+      "chat_s": 5.7609556739989785,
+      "chat_used": "base.en",
+      "decode_order": [
+        "tiny.en",
+        "base.en"
+      ],
+      "expected_words": 5,
+      "history_messages": 2,
+      "input": "android_recorder",
+      "phrase_index": 0,
+      "recognizers": {
+        "base.en": {
+          "elapsed_s": 0.5744583850027993,
+          "exact": true,
+          "word_errors": 0
+        },
+        "tiny.en": {
+          "elapsed_s": 0.34837468700425234,
+          "exact": true,
+          "word_errors": 0
+        }
+      },
+      "release_to_asr_start_s": 0.09879671900125686,
+      "release_to_speaker_s": 9.790836038002453,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 2.04926953100221,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.8731533329992089,
+      "audio_s": 3.445333333333333,
+      "capture_s": 3.8,
+      "chat_s": 1.2240159890061477,
+      "chat_used": "base.en",
+      "decode_order": [
+        "base.en",
+        "tiny.en"
+      ],
+      "expected_words": 5,
+      "history_messages": 4,
+      "input": "android_recorder",
+      "phrase_index": 1,
+      "recognizers": {
+        "base.en": {
+          "elapsed_s": 0.5867147919998388,
+          "exact": true,
+          "word_errors": 0
+        },
+        "tiny.en": {
+          "elapsed_s": 0.2854577079997398,
+          "exact": true,
+          "word_errors": 0
+        }
+      },
+      "release_to_asr_start_s": 0.10113421899586683,
+      "release_to_speaker_s": 5.127093331000651,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.967449581999972,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.9750940099984291,
+      "audio_s": 2.8053333333333335,
+      "capture_s": 3.22,
+      "chat_s": 1.2045606770043378,
+      "chat_used": "base.en",
+      "decode_order": [
+        "tiny.en",
+        "base.en"
+      ],
+      "expected_words": 6,
+      "history_messages": 6,
+      "input": "android_recorder",
+      "phrase_index": 2,
+      "recognizers": {
+        "base.en": {
+          "elapsed_s": 0.5963858850009274,
+          "exact": true,
+          "word_errors": 0
+        },
+        "tiny.en": {
+          "elapsed_s": 0.37835416700545466,
+          "exact": true,
+          "word_errors": 0
+        }
+      },
+      "release_to_asr_start_s": 0.09083281199855264,
+      "release_to_speaker_s": 5.204172393998306,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.95538437399955,
+      "underruns": 0
+    }
+  ],
+  "silence_rejected_without_history": true,
+  "invalid_nonce_rejected": true,
+  "owner_confirmed_all_live_replies": true,
+  "summary": {
+    "prerecorded": {
+      "tiny.en": {
+        "exact_phrases": 3,
+        "word_errors": 0,
+        "median_decode_s": 0.344
+      },
+      "base.en": {
+        "exact_phrases": 2,
+        "word_errors": 1,
+        "median_decode_s": 0.548
+      }
+    },
+    "live": {
+      "tiny.en": {
+        "exact_phrases": 3,
+        "word_errors": 0,
+        "median_decode_s": 0.348
+      },
+      "base.en": {
+        "exact_phrases": 3,
+        "word_errors": 0,
+        "median_decode_s": 0.587
+      }
+    }
+  },
+  "median_live_release_to_speaker_s": 5.204
+}

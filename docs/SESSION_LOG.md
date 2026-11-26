@@ -918,3 +918,7 @@ Added an opt-in voice reply prompt for completed Android-local turns and measure
 ## 2026-11-27 — Phone-first phase 7 — Push-to-talk prototype
 
 The owner spoke into the Motorola and confirmed hearing the approved voice answer. The device logged 4.54 seconds from release to first speech and no underruns. The transcript missed part of the fixture. Saved the [phase handoff](phases/PHASE_PHONE_07.md) and removed the temporary device runtime.
+
+## 2026-11-27 — Phone-first phase 8 — Paired recognition check
+
+Compared two Whisper decoders on identical Motorola microphone clips. Both recognized all three live phrases and the owner heard all three replies. Tiny decoded faster and matched one more prerecorded control. Saved the [phase handoff](phases/PHASE_PHONE_08.md).

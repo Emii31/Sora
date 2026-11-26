@@ -809,3 +809,7 @@ The offline APK and both five-turn Motorola replay passes completed. Spoken audi
 ## 2026-11-27 — Phone-first phase 7 — Push-to-talk prototype
 
 The synthetic fixture and owner microphone turn reached the Motorola speaker. Unauthenticated and silent input checks passed. The live recording missed the exact phrase. The device cleanup and 79 focused automated tests passed, with six skips. See [phase commands and evidence](phases/PHASE_PHONE_07.md).
+
+## 2026-11-27 — Phone-first phase 8 — Paired recognition check
+
+Three prerecorded and three live paired comparisons completed. Tiny recognized six of six phrases, while Base recognized five of six. All live replies drained with zero underruns. The focused suite passed 74 tests with six skips. See [phase commands and sanitized evidence](phases/PHASE_PHONE_08.md).
