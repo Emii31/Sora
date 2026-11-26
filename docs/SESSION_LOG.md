@@ -902,3 +902,7 @@ The Motorola reconnected and passed the full Python 3.12 debug APK notes test. R
 ## 2026-11-25 — Phone-first phase 3
 
 Measured real app chat on the Motorola with an Android-local Qwen server. Verified saved replies and recall after restart. See [Phone-first phase 3](phases/PHASE_PHONE_03.md).
+
+## 2026-11-27 — Phone-first phase 4 — Completed Android chat turns
+
+Added explicit completed-turn scheduling and measured four matched text pairs on the physical Motorola. The median paired saving was 1.455 seconds. Saved the [phase handoff](phases/PHASE_PHONE_04.md) and raw timings. The next phase measures realistic phone voice turns.

@@ -96,3 +96,5 @@ The laptop owner can store and inspect immutable skill proposal versions in the 
 ## Phone-first target
 
 The existing pairing path is laptop-hosted. Standalone Android is the delivery target, starting with the repository's embedded backend and app-private data directory. The Motorola verified phone-local notes and restart persistence in a disposable embedded build. The standard debug packaging now builds with embedded Python 3.12 and optional Live2D wallpaper. The Motorola also verified note persistence in the full Python 3.12 debug APK under a temporary app ID. A temporary Android loopback inference server also verified real app chat and history recall. Production model packaging and data migration remain open. See [Phone-first phase 3](phases/PHASE_PHONE_03.md).
+
+The Android-local chat API accepts an explicit completed-turn flag. A completed turn can take the pending batch immediately when no reply is generating. The existing single worker per account, saved-history path and ordinary quiet timer remain in place. See [Phone-first phase 4](phases/PHASE_PHONE_04.md).

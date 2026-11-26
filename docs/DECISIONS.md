@@ -117,3 +117,5 @@
 - **Phone-first phase 2 build**: Use a matching host Python 3.12 for the embedded Android build. Make Cubism wallpaper conditional on its SDK and keep SSH server provisioning on the laptop.
 
 - **Phone-first phase 3 chat**: Use the verified Qwen phone-local app route as the timing baseline. Evaluate completed-turn scheduling before adding recognition or speech to the app.
+
+- **Phone-first phase 4 chat scheduling**: Accept an explicit completed-turn signal on authenticated embedded Android local chat. Keep normal chat batching and use the completed-turn path as the input to subsequent phone voice timing.

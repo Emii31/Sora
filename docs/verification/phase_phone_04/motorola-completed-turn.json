@@ -1,0 +1,74 @@
+{
+  "physical_motorola": true,
+  "no_adb_forwarding": true,
+  "phone_loopback_inference": true,
+  "model": "Qwen2.5 1.5B Instruct",
+  "model_sha256": "183715c435899236895da3869489cc30ac241476b4971a20285b1a462818a5b4",
+  "llama_cpp": "b11960",
+  "threads": 4,
+  "context": 2048,
+  "app_turns": [
+    {
+      "fixture": "fruit",
+      "mode": "batched",
+      "reply": "Mango.",
+      "send_to_saved_reply_s": 2.118
+    },
+    {
+      "fixture": "fruit",
+      "mode": "completed",
+      "reply": "Mango.",
+      "send_to_saved_reply_s": 0.682
+    },
+    {
+      "fixture": "color",
+      "mode": "completed",
+      "reply": "Cobalt blue.",
+      "send_to_saved_reply_s": 0.796
+    },
+    {
+      "fixture": "color",
+      "mode": "batched",
+      "reply": "Cobalt blue.",
+      "send_to_saved_reply_s": 2.27
+    },
+    {
+      "fixture": "drink",
+      "mode": "batched",
+      "reply": "Chamomile.",
+      "send_to_saved_reply_s": 2.285
+    },
+    {
+      "fixture": "drink",
+      "mode": "completed",
+      "reply": "Chamomile.",
+      "send_to_saved_reply_s": 0.589
+    },
+    {
+      "fixture": "number",
+      "mode": "completed",
+      "reply": "Five.",
+      "send_to_saved_reply_s": 0.623
+    },
+    {
+      "fixture": "number",
+      "mode": "batched",
+      "reply": "Five.",
+      "send_to_saved_reply_s": 1.863
+    }
+  ],
+  "mode_medians_s": {
+    "batched": 2.194,
+    "completed": 0.653
+  },
+  "paired_savings_s": [
+    1.436,
+    1.474,
+    1.696,
+    1.24
+  ],
+  "median_paired_savings_s": 1.455,
+  "matched_empty_history_alternating_order": true,
+  "reactive_fast_log_verified": true,
+  "scratch_package_and_model_removed": true
+}

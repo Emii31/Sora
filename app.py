@@ -1707,9 +1707,11 @@ def api_timeline():
 def api_chat():
     """Receive a chat message asynchronously. Reply appears via polling.
 
-    Accepts JSON: {"text": "...", "sync": true}
+    Accepts JSON: {"text": "...", "sync": true} or Android local text with
+    {"text": "...", "turn_complete": true} for immediate scheduling.
     Or FormData: text + optional image file
     """
+    turn_complete = False
     # Detect content type
     if request.content_type and "multipart/form-data" in request.content_type:
         raw_text = request.form.get("text") or ""
@@ -1717,8 +1719,11 @@ def api_chat():
         image_file = request.files.get("image")
     else:
         body = request.get_json(silent=True) or {}
+        if not isinstance(body, dict) or type(body.get("turn_complete", False)) is not bool:
+            return jsonify({"error": "turn_complete must be a JSON boolean"}), 400
         raw_text = body.get("text", "")
         sync = bool(body.get("sync"))
+        turn_complete = body.get("turn_complete", False)
         image_file = None
 
     if not isinstance(raw_text, str):
@@ -1726,6 +1731,11 @@ def api_chat():
     text = raw_text.strip()
     if not text and not image_file:
         return jsonify({"error": "Please enter a message"}), 400
+    if turn_complete:
+        import auth
+        if (sync or os.environ.get("MIRU_ANDROID") != "1" or not _is_client_mode
+                or not _is_local_single_device_mode() or not auth.is_local_request(request)):
+            return jsonify({"error": "Completed turns require asynchronous local Android text chat"}), 400
 
     if is_note_command(text):
         return note_chat_response(raw_text, has_attachment=image_file is not None,
@@ -1757,6 +1767,8 @@ def api_chat():
 
     # Async mode: buffer message and return immediately
     device_id = request.headers.get("X-Device-Id") or request.args.get("device_id") or ""
+    if turn_complete:
+        return jsonify(core.receive_chat_message(text, device_id=device_id, turn_complete=True))
     result = core.receive_chat_message(text, image=image_filename, device_id=device_id)
     return jsonify(result)
 

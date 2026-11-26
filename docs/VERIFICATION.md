@@ -791,3 +791,9 @@ The full-app Motorola smoke test exited 0. A new app process returned the same l
 ## 2026-11-25 — Phone-first phase 3
 
 101 focused tests passed. The Motorola generated all five app replies and recalled the same fact after restart. Median saved-reply time was 3.84 seconds. See [timings](verification/phase_phone_03/motorola-text-chat.json).
+
+## 2026-11-27 — Phone-first phase 4 — Completed Android chat turns
+
+Offline Android debug build and four matched device pairs passed. Same saved response in both modes for every pair. Median dispatch to saved reply was 2.194 seconds batched and 0.653 seconds completed. Focused automated suite passed 71 tests with five legacy warnings. See [phase commands and evidence](phases/PHASE_PHONE_04.md).
+
+The chat-state safety-net comparison returned the same two outdated Chinese copy assertions on the starting checkpoint and the working version, with four tests passing in each run. Model preflight was stubbed for both runs.

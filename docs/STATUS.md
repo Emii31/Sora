@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 3 — On-device chat timing
-- **Current status**: Verified five phone-local app replies and chat-history recall after restart. Median send-to-saved reply was 3.84 seconds.
-- **Next action**: Measure an explicit completed-turn path that skips the chat batching wait. See [Phone-first phase 3](phases/PHASE_PHONE_03.md).
+- **Phase**: Phone-first phase 4 — Completed Android chat turns
+- **Current status**: Verified four matched text pairs on the Motorola. Explicit completed turns reduced the median time to a saved short reply from 2.194 seconds to 0.653 seconds.
+- **Next action**: Connect completed turns to the phone voice path and measure end-of-speech to first sound. See [Phone-first phase 4](phases/PHASE_PHONE_04.md).

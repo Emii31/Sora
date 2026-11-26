@@ -2435,7 +2435,7 @@ def get_typing_status(user_id=None):
     return _csm_typing.get(user_id, False)
 
 
-def receive_chat_message(text, image=None, device_id=None):
+def receive_chat_message(text, image=None, device_id=None, *, turn_complete=False):
     """Receive a user message. Returns immediately."""
     # Capture user context from Flask g (before leaving request scope)
     try:
@@ -2518,16 +2518,19 @@ def receive_chat_message(text, image=None, device_id=None):
         user_msg["_user_id"] = user_id
         user_msg["_user_data_dir"] = user_data_dir
         user_msg["_device_id"] = device_id or ""
+        if turn_complete:
+            user_msg["_turn_complete"] = True
         chat_timing.queued(user_id, msg_id)
         _csm_pending.setdefault(user_id, []).append(user_msg)
         _csm_last_msg_time[user_id] = user_msg["_recv_time"]
 
         state = _csm_state.get(user_id, "IDLE")
-        if state == "IDLE":
-            _csm_state[user_id] = "COLLECTING"
-            _csm_start_quiet_timer(user_id)
-        elif state == "COLLECTING":
-            _csm_start_quiet_timer(user_id)  # reset
+        if state != "GENERATING":
+            if turn_complete:
+                _csm_start_pending_batch(user_id)
+            else:
+                _csm_state[user_id] = "COLLECTING"
+                _csm_start_quiet_timer(user_id)
         # GENERATING: just append to pending, generation will check on finish
 
     return {"status": "received", "msg_id": msg_id}
@@ -2547,14 +2550,22 @@ def _csm_start_quiet_timer(user_id):
 def _csm_on_quiet(user_id):
     """Quiet period expired — transition COLLECTING → GENERATING for user."""
     with _csm_lock:
-        _csm_quiet_timer[user_id] = None
-        pending = _csm_pending.get(user_id, [])
-        if _csm_state.get(user_id) != "COLLECTING" or not pending:
+        if _csm_quiet_timer.get(user_id) is not threading.current_thread():
             return
-        batch = list(pending)
-        pending.clear()
-        _csm_state[user_id] = "GENERATING"
+        _csm_quiet_timer[user_id] = None
+        if _csm_state.get(user_id) == "COLLECTING" and _csm_pending.get(user_id):
+            _csm_start_pending_batch(user_id)
 
+
+def _csm_start_pending_batch(user_id):
+    """Claim the pending batch under the lock before starting its worker."""
+    timer = _csm_quiet_timer.pop(user_id, None)
+    if timer is not None:
+        timer.cancel()
+    pending = _csm_pending[user_id]
+    batch = list(pending)
+    pending.clear()
+    _csm_state[user_id] = "GENERATING"
     threading.Thread(target=_csm_process_batch, args=(batch, user_id), daemon=True).start()
 
 
@@ -2889,12 +2900,8 @@ def _csm_start_next_cycle(user_id):
     """Called under lock. Pending exists — start new cycle for user."""
     pending = _csm_pending.get(user_id, [])
     elapsed = _time.time() - _csm_last_msg_time.get(user_id, 0.0)
-    if elapsed >= _QUIET_PERIOD:
-        # User has been quiet long enough → process immediately
-        batch = list(pending)
-        pending.clear()
-        _csm_state[user_id] = "GENERATING"
-        threading.Thread(target=_csm_process_batch, args=(batch, user_id), daemon=True).start()
+    if pending[-1].get("_turn_complete") or elapsed >= _QUIET_PERIOD:
+        _csm_start_pending_batch(user_id)
     else:
         # User might still be typing → wait for quiet period
         _csm_state[user_id] = "COLLECTING"
