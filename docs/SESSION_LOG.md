@@ -906,3 +906,7 @@ Measured real app chat on the Motorola with an Android-local Qwen server. Verifi
 ## 2026-11-27 — Phone-first phase 4 — Completed Android chat turns
 
 Added explicit completed-turn scheduling and measured four matched text pairs on the physical Motorola. The median paired saving was 1.455 seconds. Saved the [phase handoff](phases/PHASE_PHONE_04.md) and raw timings. The next phase measures realistic phone voice turns.
+
+## 2026-11-27 — Phone-first phase 5 — Embedded app voice timings
+
+Connected the completed-turn chat route to the on-device voice benchmark. All five replays spoke the exact saved reply. Median speech end to speaker onset was 8.02 seconds. One 17-second reply had nine underruns. Recorded the [phase handoff](phases/PHASE_PHONE_05.md) for the short spoken-reply follow-up.

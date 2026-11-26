@@ -797,3 +797,7 @@ The full-app Motorola smoke test exited 0. A new app process returned the same l
 Offline Android debug build and four matched device pairs passed. Same saved response in both modes for every pair. Median dispatch to saved reply was 2.194 seconds batched and 0.653 seconds completed. Focused automated suite passed 71 tests with five legacy warnings. See [phase commands and evidence](phases/PHASE_PHONE_04.md).
 
 The chat-state safety-net comparison returned the same two outdated Chinese copy assertions on the starting checkpoint and the working version, with four tests passing in each run. Model preflight was stubbed for both runs.
+
+## 2026-11-27 — Phone-first phase 5 — Embedded app voice timings
+
+The synthetic Motorola run completed and verified recall of blue, saved-text parity, and speaker drain for five turns. The microphone stayed closed. Four replies had zero underruns and the recall reply had nine. The focused suite passed 94 tests with six skips. See [phase commands and evidence](phases/PHASE_PHONE_05.md).

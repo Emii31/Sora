@@ -119,3 +119,5 @@
 - **Phone-first phase 3 chat**: Use the verified Qwen phone-local app route as the timing baseline. Evaluate completed-turn scheduling before adding recognition or speech to the app.
 
 - **Phone-first phase 4 chat scheduling**: Accept an explicit completed-turn signal on authenticated embedded Android local chat. Keep normal chat batching and use the completed-turn path as the input to subsequent phone voice timing.
+
+- **Phone-first phase 5 voice measurement**: Use the approved Sopro voice with the embedded app's real reply and history for the measured phone-only path. Evaluate voice-specific reply length and speaker continuity before promoting the path to live use.

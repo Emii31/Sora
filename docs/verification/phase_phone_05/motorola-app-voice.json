@@ -1,0 +1,94 @@
+{
+  "physical_motorola": true,
+  "on_phone": [
+    "whisper",
+    "embedded_sora",
+    "qwen",
+    "sopro",
+    "aaudio"
+  ],
+  "microphone": "closed; synthetic audio replayed on device",
+  "adb_forward_reverse_unused": true,
+  "history_matches_played_text": true,
+  "recalled_blue": true,
+  "temporary_app_and_model_copies_removed": true,
+  "turns": [
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.31355791600071825,
+      "audio_s": 8.821333333333333,
+      "chat_s": 6.711383800000476,
+      "endpoint_s": 1.2001076030064723,
+      "fixture": "favorite-color",
+      "history_messages": 2,
+      "reply": "That's a lovely color! Blue often evokes feelings of calm and tranquility. What kind of things do you like to do when you're feeling blue?",
+      "speech_end_to_speaker_s": 11.034568693008623,
+      "speech_request_to_first_pcm_s": 1.9015052590038977,
+      "transcript": "My favorite color is blue.",
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.30893020799703663,
+      "audio_s": 4.012666666666667,
+      "chat_s": 1.4778063539997675,
+      "endpoint_s": 1.2001795300020603,
+      "fixture": "tea",
+      "history_messages": 4,
+      "reply": "Sounds nice! Do you have any favorite teas or flavors you enjoy?",
+      "speech_end_to_speaker_s": 5.621749528996588,
+      "speech_request_to_first_pcm_s": 1.780577863995859,
+      "transcript": "I made some tea today.",
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.32733463600015966,
+      "audio_s": 17.184,
+      "chat_s": 4.135635153994372,
+      "endpoint_s": 1.200253071001498,
+      "fixture": "recall",
+      "history_messages": 6,
+      "reply": "It's interesting that you've mentioned your favorite color is blue. Blue is indeed a calming color, often associated with the sky and oceans. It can evoke feelings of tranquility and peace. Is there anything specific about blue that you find appealing or significant?",
+      "speech_end_to_speaker_s": 8.424022703999071,
+      "speech_request_to_first_pcm_s": 1.9344318219955312,
+      "transcript": "What is my favorite color?",
+      "underruns": 9
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.3441386979975505,
+      "audio_s": 3.9146666666666667,
+      "chat_s": 3.449247133998142,
+      "endpoint_s": 1.2002264570037369,
+      "fixture": "long-day",
+      "history_messages": 8,
+      "reply": "That's understandable. What can I do to help you make it a bit more bearable?",
+      "speech_end_to_speaker_s": 8.01652426700457,
+      "speech_request_to_first_pcm_s": 1.9872830199965392,
+      "transcript": "I have a long day.",
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.37095989599765744,
+      "audio_s": 3.5733333333333333,
+      "chat_s": 3.0175014049964375,
+      "endpoint_s": 1.2005244259999017,
+      "fixture": "cookie",
+      "history_messages": 10,
+      "reply": "Oh, thank you! That was a nice gesture. I appreciate it.",
+      "speech_end_to_speaker_s": 7.522824006999144,
+      "speech_request_to_first_pcm_s": 1.9961402589979116,
+      "transcript": "I saved you the last cookie.",
+      "underruns": 0
+    }
+  ],
+  "median_s": {
+    "speech_end_to_speaker_s": 8.017,
+    "endpoint_s": 1.2,
+    "asr_s": 0.327,
+    "chat_s": 3.449,
+    "speech_request_to_first_pcm_s": 1.934
+  }
+}
