@@ -805,3 +805,7 @@ The synthetic Motorola run completed and verified recall of blue, saved-text par
 ## 2026-11-27 — Phone-first phase 6 — Short spoken replies
 
 The offline APK and both five-turn Motorola replay passes completed. Spoken audio matched saved reply text, and both modes recalled blue. The microphone stayed closed. The focused suite passed 72 tests with one optional live Ollama test skipped. See [phase commands and evidence](phases/PHASE_PHONE_06.md).
+
+## 2026-11-27 — Phone-first phase 7 — Push-to-talk prototype
+
+The synthetic fixture and owner microphone turn reached the Motorola speaker. Unauthenticated and silent input checks passed. The live recording missed the exact phrase. The device cleanup and 79 focused automated tests passed, with six skips. See [phase commands and evidence](phases/PHASE_PHONE_07.md).

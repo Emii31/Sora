@@ -1,0 +1,47 @@
+{
+  "physical_motorola": true,
+  "owner_confirmed_hearing_live_reply": true,
+  "silence_rejected_without_history": true,
+  "invalid_nonce_rejected": true,
+  "adb_forward_reverse_unused": true,
+  "temporary_app_runtime_and_listeners_removed": true,
+  "launch_exit_code": 130,
+  "launch_exit_reason": "Stopped after the physical turn because the exact-phrase retry wait remained open",
+  "live_transcript_check": {
+    "exact_words": false,
+    "blue_recognized": true,
+    "favorite_color_recognized": false
+  },
+  "turns": [
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.31788322899956256,
+      "audio_s": 2.6346666666666665,
+      "capture_s": 3.8270625,
+      "chat_s": 4.839288748000399,
+      "history_messages": 2,
+      "input": "synthetic_replay",
+      "recognized_fixture": true,
+      "release_to_asr_start_s": 0.08005015600065235,
+      "release_to_speaker_s": 8.212748120997276,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.9987484360026428,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.30993270800536266,
+      "audio_s": 3.232,
+      "capture_s": 4.38,
+      "chat_s": 1.1552305199948023,
+      "history_messages": 4,
+      "input": "android_recorder",
+      "recognized_fixture": false,
+      "release_to_asr_start_s": 0.0956458329965244,
+      "release_to_speaker_s": 4.540309736999916,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.9718323429988232,
+      "underruns": 0
+    }
+  ]
+}

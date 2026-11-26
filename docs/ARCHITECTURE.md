@@ -102,3 +102,5 @@ The Android-local chat API accepts an explicit completed-turn flag. A completed 
 The phone voice benchmark sends a recognized utterance to the authenticated completed-turn route, waits for its exact saved reply, and synthesizes that text on the device. Whisper, Qwen, Sopro and AAudio all run on the Motorola in the temporary harness. See [Phone-first phase 5](phases/PHASE_PHONE_05.md).
 
 An explicit Android completed turn can request spoken reply copy through `voice_reply`. The fast local worker reuses the voice prompt and local account context. The saved reply remains the source for synthesis. See [Phone-first phase 6](phases/PHASE_PHONE_06.md).
+
+The push-to-talk test activity uses Android AudioRecord for foreground, press-held input. A temporary local listener submits the bounded clip to resident Whisper, routes the transcript through the completed-turn app API, and plays the saved reply through Sopro. See [Phone-first phase 7](phases/PHASE_PHONE_07.md).

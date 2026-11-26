@@ -914,3 +914,7 @@ Connected the completed-turn chat route to the on-device voice benchmark. All fi
 ## 2026-11-27 — Phone-first phase 6 — Short spoken replies
 
 Added an opt-in voice reply prompt for completed Android-local turns and measured both modes across five paired replays. Both retained recall and had zero underruns. The onset median was 7.10 seconds for text copy and 7.33 seconds for spoken copy. Saved the [phase handoff](phases/PHASE_PHONE_06.md).
+
+## 2026-11-27 — Phone-first phase 7 — Push-to-talk prototype
+
+The owner spoke into the Motorola and confirmed hearing the approved voice answer. The device logged 4.54 seconds from release to first speech and no underruns. The transcript missed part of the fixture. Saved the [phase handoff](phases/PHASE_PHONE_07.md) and removed the temporary device runtime.

@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 6 — Short spoken replies
-- **Current status**: Compared five paired phone-local replays. Median speaker onset was 7.10 seconds with the text prompt and 7.33 seconds with the spoken prompt. Both recalled the test detail and had zero playback underruns.
-- **Next action**: Prototype push-to-talk release in the app and measure the live Motorola microphone path. See [Phone-first phase 6](phases/PHASE_PHONE_06.md).
+- **Phase**: Phone-first phase 7 — Push-to-talk prototype
+- **Current status**: Owner heard a live push-to-talk reply on the Motorola. Speaker onset was 4.54 seconds after release with no underruns. Recognition missed words in the live phrase.
+- **Next action**: Qualify live short-utterance recognition on the phone. See [Phone-first phase 7](phases/PHASE_PHONE_07.md).

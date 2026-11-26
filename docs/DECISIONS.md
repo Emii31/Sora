@@ -123,3 +123,5 @@
 - **Phone-first phase 5 voice measurement**: Use the approved Sopro voice with the embedded app's real reply and history for the measured phone-only path. Evaluate voice-specific reply length and speaker continuity before promoting the path to live use.
 
 - **Phone-first phase 6 reply style**: Expose conversational speech copy as an explicit option on local completed Android chat. The style comparison does not establish a latency improvement. Use explicit push-to-talk release to measure and remove the fixed endpoint wait next.
+
+- **Phone-first phase 7 capture**: Use an explicit button release to start processing in the prototype. A successful speaker reply verifies the route. Require adequate live phrase accuracy before promoting the control.
