@@ -801,3 +801,7 @@ The chat-state safety-net comparison returned the same two outdated Chinese copy
 ## 2026-11-27 — Phone-first phase 5 — Embedded app voice timings
 
 The synthetic Motorola run completed and verified recall of blue, saved-text parity, and speaker drain for five turns. The microphone stayed closed. Four replies had zero underruns and the recall reply had nine. The focused suite passed 94 tests with six skips. See [phase commands and evidence](phases/PHASE_PHONE_05.md).
+
+## 2026-11-27 — Phone-first phase 6 — Short spoken replies
+
+The offline APK and both five-turn Motorola replay passes completed. Spoken audio matched saved reply text, and both modes recalled blue. The microphone stayed closed. The focused suite passed 72 tests with one optional live Ollama test skipped. See [phase commands and evidence](phases/PHASE_PHONE_06.md).

@@ -25,6 +25,42 @@ def test_completed_turn_is_explicit_and_limited_to_android_local_chat(shared_bac
     receive.assert_called_with("Hi", image=None, device_id="")
 
 
+def test_spoken_copy_requires_an_explicit_local_completed_turn(shared_backend, monkeypatch):
+    client = shared_backend.test_client()
+    headers = bearer(auth.get_or_create_local_single_device_user())
+    receive = Mock(return_value={"status": "received", "msg_id": "test"})
+    monkeypatch.setattr(core, "receive_chat_message", receive)
+    spoken = {"text": "Hi", "turn_complete": True, "voice_reply": True}
+    assert client.post("/api/chat", headers=headers, json=spoken).status_code == 400
+
+    monkeypatch.setenv("MIRU_ANDROID", "1")
+    monkeypatch.setattr(app, "_is_client_mode", True)
+    monkeypatch.setattr(app, "_client_mode_config", {"mode": "local", "local_only": True})
+    for body in ({**spoken, "turn_complete": False}, {**spoken, "voice_reply": "true"},
+                 {**spoken, "sync": True}):
+        assert client.post("/api/chat", headers=headers, json=body).status_code == 400
+    receive.assert_not_called()
+    assert client.post("/api/chat", headers=headers, json=spoken).status_code == 200
+    receive.assert_called_once_with("Hi", device_id="", turn_complete=True, voice_reply=True)
+
+
+def test_spoken_batch_cannot_fall_back_to_full_agent(monkeypatch):
+    policy = Mock(return_value={"mode": "v4_pro"})
+    build_context = Mock()
+    deliver = Mock()
+    monkeypatch.setattr(core, "_resolve_chat_agent_policy", policy)
+    monkeypatch.setattr(core, "_build_chat_context", build_context)
+    monkeypatch.setattr(core, "call_chat_agent", Mock())
+    monkeypatch.setattr(core, "_csm_set_thread_context", Mock())
+    monkeypatch.setattr(core, "_csm_typing", {})
+    monkeypatch.setattr(core, "_csm_try_deliver", deliver)
+    monkeypatch.setattr("sse.broadcast", Mock())
+    core._csm_do_full_reply([{"id": "voice", "text": "Hello", "_voice_reply": True}], "synthetic")
+    build_context.assert_not_called()
+    core.call_chat_agent.assert_not_called()
+    assert deliver.call_args.args[0]["id"] == "voice_reply"
+
+
 def test_completed_turn_flushes_pending_batch_and_invalidates_old_timer(monkeypatch):
     user_id = "test-user"
     old_timer = Mock()

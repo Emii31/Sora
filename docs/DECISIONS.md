@@ -121,3 +121,5 @@
 - **Phone-first phase 4 chat scheduling**: Accept an explicit completed-turn signal on authenticated embedded Android local chat. Keep normal chat batching and use the completed-turn path as the input to subsequent phone voice timing.
 
 - **Phone-first phase 5 voice measurement**: Use the approved Sopro voice with the embedded app's real reply and history for the measured phone-only path. Evaluate voice-specific reply length and speaker continuity before promoting the path to live use.
+
+- **Phone-first phase 6 reply style**: Expose conversational speech copy as an explicit option on local completed Android chat. The style comparison does not establish a latency improvement. Use explicit push-to-talk release to measure and remove the fixed endpoint wait next.

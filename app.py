@@ -1709,9 +1709,11 @@ def api_chat():
 
     Accepts JSON: {"text": "...", "sync": true} or Android local text with
     {"text": "...", "turn_complete": true} for immediate scheduling.
+    Completed voice turns can request spoken copy with "voice_reply": true.
     Or FormData: text + optional image file
     """
     turn_complete = False
+    voice_reply = False
     # Detect content type
     if request.content_type and "multipart/form-data" in request.content_type:
         raw_text = request.form.get("text") or ""
@@ -1724,6 +1726,9 @@ def api_chat():
         raw_text = body.get("text", "")
         sync = bool(body.get("sync"))
         turn_complete = body.get("turn_complete", False)
+        voice_reply = body.get("voice_reply", False)
+        if type(voice_reply) is not bool or (voice_reply and not turn_complete):
+            return jsonify({"error": "voice_reply must be a JSON boolean and requires a completed turn"}), 400
         image_file = None
 
     if not isinstance(raw_text, str):
@@ -1767,6 +1772,8 @@ def api_chat():
 
     # Async mode: buffer message and return immediately
     device_id = request.headers.get("X-Device-Id") or request.args.get("device_id") or ""
+    if voice_reply:
+        return jsonify(core.receive_chat_message(text, device_id=device_id, turn_complete=True, voice_reply=True))
     if turn_complete:
         return jsonify(core.receive_chat_message(text, device_id=device_id, turn_complete=True))
     result = core.receive_chat_message(text, image=image_filename, device_id=device_id)

@@ -910,3 +910,7 @@ Added explicit completed-turn scheduling and measured four matched text pairs on
 ## 2026-11-27 — Phone-first phase 5 — Embedded app voice timings
 
 Connected the completed-turn chat route to the on-device voice benchmark. All five replays spoke the exact saved reply. Median speech end to speaker onset was 8.02 seconds. One 17-second reply had nine underruns. Recorded the [phase handoff](phases/PHASE_PHONE_05.md) for the short spoken-reply follow-up.
+
+## 2026-11-27 — Phone-first phase 6 — Short spoken replies
+
+Added an opt-in voice reply prompt for completed Android-local turns and measured both modes across five paired replays. Both retained recall and had zero underruns. The onset median was 7.10 seconds for text copy and 7.33 seconds for spoken copy. Saved the [phase handoff](phases/PHASE_PHONE_06.md).

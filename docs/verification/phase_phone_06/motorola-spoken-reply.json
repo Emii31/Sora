@@ -1,0 +1,188 @@
+{
+  "physical_motorola": true,
+  "on_phone": [
+    "whisper",
+    "embedded_sora",
+    "qwen",
+    "sopro",
+    "aaudio"
+  ],
+  "microphone": "closed; synthetic audio replayed on device",
+  "adb_forward_reverse_unused": true,
+  "history_matches_played_text": true,
+  "temporary_app_and_model_copies_removed": true,
+  "mode_order": [
+    "text",
+    "spoken"
+  ],
+  "modes": {
+    "text": {
+      "recalled_blue": true,
+      "turns": [
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.31601968799805036,
+          "audio_s": 8.181333333333333,
+          "chat_s": 6.400377810001373,
+          "endpoint_s": 1.200225363005302,
+          "fixture": "favorite-color",
+          "history_messages": 2,
+          "reply": "That's a lovely color! Blue can evoke feelings of calmness and tranquility. Do you have any favorite things that are blue?",
+          "speech_end_to_speaker_s": 10.777103797008749,
+          "speech_request_to_first_pcm_s": 1.9127939569953014,
+          "transcript": "My favorite color is blue.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.3483971349996864,
+          "audio_s": 3.36,
+          "chat_s": 1.2399860930017894,
+          "endpoint_s": 1.200239062003675,
+          "fixture": "tea",
+          "history_messages": 4,
+          "reply": "That sounds nice! What kind of tea did you make?",
+          "speech_end_to_speaker_s": 5.70596859100624,
+          "speech_request_to_first_pcm_s": 1.93098869700043,
+          "transcript": "I made some tea today.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.33859296899754554,
+          "audio_s": 3.3173333333333335,
+          "chat_s": 1.3461402079992695,
+          "endpoint_s": 1.200259372999426,
+          "fixture": "recall",
+          "history_messages": 6,
+          "reply": "Based on what you've shared, blue is your favorite color.",
+          "speech_end_to_speaker_s": 5.855873694003094,
+          "speech_request_to_first_pcm_s": 1.9972091139934491,
+          "transcript": "What is my favorite color?",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.4078927599985036,
+          "audio_s": 6.986666666666666,
+          "chat_s": 3.4686543220013846,
+          "endpoint_s": 1.200273696995282,
+          "fixture": "long-day",
+          "history_messages": 8,
+          "reply": "That's understandable. It's important to take care of yourself. Maybe we can chat some more later when you feel more refreshed.",
+          "speech_end_to_speaker_s": 8.119006193999667,
+          "speech_request_to_first_pcm_s": 2.0225273949981784,
+          "transcript": "I have a long day.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.31677885400131345,
+          "audio_s": 3.530666666666667,
+          "chat_s": 2.655387498998607,
+          "endpoint_s": 1.200232342001982,
+          "fixture": "cookie",
+          "history_messages": 10,
+          "reply": "Thank you! I appreciate that. It's nice to have a little treat.",
+          "speech_end_to_speaker_s": 7.101867131998006,
+          "speech_request_to_first_pcm_s": 1.9484601559961447,
+          "transcript": "I saved you the last cookie.",
+          "underruns": 0
+        }
+      ],
+      "underruns": 0,
+      "median_s": {
+        "speech_end_to_speaker_s": 7.102,
+        "endpoint_s": 1.2,
+        "asr_s": 0.339,
+        "chat_s": 2.655,
+        "speech_request_to_first_pcm_s": 1.948,
+        "audio_s": 3.531
+      }
+    },
+    "spoken": {
+      "recalled_blue": true,
+      "turns": [
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.7381820310038165,
+          "audio_s": 3.530666666666667,
+          "chat_s": 6.877213226995082,
+          "endpoint_s": 1.2001497380042565,
+          "fixture": "favorite-color",
+          "history_messages": 2,
+          "reply": "Me too! Blue always makes me feel calm.",
+          "speech_end_to_speaker_s": 11.68182119300036,
+          "speech_request_to_first_pcm_s": 2.00654437400226,
+          "transcript": "My favorite color is blue.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.33091083299950697,
+          "audio_s": 2.976,
+          "chat_s": 1.1765026560024126,
+          "endpoint_s": 1.200284113001544,
+          "fixture": "tea",
+          "history_messages": 4,
+          "reply": "That sounds nice. What did you make it with?",
+          "speech_end_to_speaker_s": 5.674216872001125,
+          "speech_request_to_first_pcm_s": 1.9803193740008282,
+          "transcript": "I made some tea today.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.32216864599467954,
+          "audio_s": 3.1893333333333334,
+          "chat_s": 1.2530906760002836,
+          "endpoint_s": 1.2003869260006468,
+          "fixture": "recall",
+          "history_messages": 6,
+          "reply": "Your favorite color is blue, just like mine!",
+          "speech_end_to_speaker_s": 5.722875569997996,
+          "speech_request_to_first_pcm_s": 1.9538797909990535,
+          "transcript": "What is my favorite color?",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.35811744700185955,
+          "audio_s": 5.099333333333333,
+          "chat_s": 3.0942370830016444,
+          "endpoint_s": 1.2002842180008884,
+          "fixture": "long-day",
+          "history_messages": 8,
+          "reply": "That's okay, long days can be tough. Maybe we can make it a bit brighter with a fun chat.",
+          "speech_end_to_speaker_s": 7.68079853800009,
+          "speech_request_to_first_pcm_s": 1.9813966660003643,
+          "transcript": "I have a long day.",
+          "underruns": 0
+        },
+        {
+          "android_output_device_id": 3,
+          "asr_s": 0.35354119799740147,
+          "audio_s": 4.085333333333334,
+          "chat_s": 2.8180709360021865,
+          "endpoint_s": 1.2001777069963282,
+          "fixture": "cookie",
+          "history_messages": 10,
+          "reply": "Oh, thank you! I love cookies, and I'm glad you saved me.",
+          "speech_end_to_speaker_s": 7.331835933997354,
+          "speech_request_to_first_pcm_s": 1.9579788530027145,
+          "transcript": "I saved you the last cookie.",
+          "underruns": 0
+        }
+      ],
+      "underruns": 0,
+      "median_s": {
+        "speech_end_to_speaker_s": 7.332,
+        "endpoint_s": 1.2,
+        "asr_s": 0.354,
+        "chat_s": 2.818,
+        "speech_request_to_first_pcm_s": 1.98,
+        "audio_s": 3.531
+      }
+    }
+  }
+}

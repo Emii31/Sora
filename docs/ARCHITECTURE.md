@@ -100,3 +100,5 @@ The existing pairing path is laptop-hosted. Standalone Android is the delivery t
 The Android-local chat API accepts an explicit completed-turn flag. A completed turn can take the pending batch immediately when no reply is generating. The existing single worker per account, saved-history path and ordinary quiet timer remain in place. See [Phone-first phase 4](phases/PHASE_PHONE_04.md).
 
 The phone voice benchmark sends a recognized utterance to the authenticated completed-turn route, waits for its exact saved reply, and synthesizes that text on the device. Whisper, Qwen, Sopro and AAudio all run on the Motorola in the temporary harness. See [Phone-first phase 5](phases/PHASE_PHONE_05.md).
+
+An explicit Android completed turn can request spoken reply copy through `voice_reply`. The fast local worker reuses the voice prompt and local account context. The saved reply remains the source for synthesis. See [Phone-first phase 6](phases/PHASE_PHONE_06.md).

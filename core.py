@@ -2435,7 +2435,7 @@ def get_typing_status(user_id=None):
     return _csm_typing.get(user_id, False)
 
 
-def receive_chat_message(text, image=None, device_id=None, *, turn_complete=False):
+def receive_chat_message(text, image=None, device_id=None, *, turn_complete=False, voice_reply=False):
     """Receive a user message. Returns immediately."""
     # Capture user context from Flask g (before leaving request scope)
     try:
@@ -2520,6 +2520,8 @@ def receive_chat_message(text, image=None, device_id=None, *, turn_complete=Fals
         user_msg["_device_id"] = device_id or ""
         if turn_complete:
             user_msg["_turn_complete"] = True
+            if voice_reply:
+                user_msg["_voice_reply"] = True
         chat_timing.queued(user_id, msg_id)
         _csm_pending.setdefault(user_id, []).append(user_msg)
         _csm_last_msg_time[user_id] = user_msg["_recv_time"]
@@ -2646,6 +2648,8 @@ def _csm_do_full_reply(batch, user_id):
             _last_resolved_chat_policy = chat_policy
 
             fast_local = chat_policy["mode"] == "reactive_fast"
+            if not fast_local and any(m.get("_voice_reply") for m in batch):
+                raise RuntimeError("A spoken reply requires fast local text chat with a loopback provider")
             if not fast_local:
                 with chat_timing.span("context_assembly"):
                     context_text = _build_chat_context()
@@ -2707,6 +2711,7 @@ def _csm_do_full_reply(batch, user_id):
                             print("[Chat] Fast mode could not read core memory.")
                     messages = build_fast_local_chat_messages(
                         history, combined_text, core_blocks=core_blocks,
+                        voice=bool(batch and batch[-1].get("_voice_reply")),
                     )
                 with chat_timing.span("chat_agent"):
                     result = {"reply": call_fast_local_chat(messages)}
