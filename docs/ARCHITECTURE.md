@@ -110,3 +110,5 @@ The recognition benchmark feeds the same in-memory microphone clip to two local 
 The authenticated native Android warmup route uses the same local voice prompt, history and memory context as fast voice chat. The provider caches the prefix from a one-token request whose output is discarded. The benchmark calls the route before the first voice turn. See [Phone-first phase 9](phases/PHASE_PHONE_09.md).
 
 The Android debug push-to-talk screen uses separate warmup and capture workers. It verifies the disposable loopback session and active local profile before warming the chat prompt. Recording starts at the user's press and is indicated after AudioRecord starts. Production model lifecycle integration remains open. See [Phone-first phase 10](phases/PHASE_PHONE_10.md).
+
+The optional Android debug voice bundle lets the activity own the inference process tree. It launches package-installed executables, loads models from private app data, and stops workers on screen exit. A native parent-death signal provides process cleanup if the app is killed. See [Phone-first phase 11](phases/PHASE_PHONE_11.md).

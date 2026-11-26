@@ -131,3 +131,5 @@
 - **Phone-first phase 9 warmup**: Prime the voice prompt on explicit Android voice entry using the existing local fast chat path. Keep warmup out of chat history and measure its time separately.
 
 - **Phone-first phase 10 voice screen**: Trigger warmup when the Android debug voice screen opens and permit capture while the prompt is preparing. Keep the debug runner isolated until Android owns the voice runtime lifecycle.
+
+- **Phone-first phase 11 runtime ownership**: Start the Qwen, Whisper and Sopro runtime from the Android voice screen and terminate it on exit. Keep the native debug bundle optional, keep model bytes in private app storage, and leave app-managed provisioning for the next phase.

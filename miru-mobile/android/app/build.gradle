@@ -92,6 +92,14 @@ android {
     }
 }
 
+def debugVoiceLibs = providers.gradleProperty('soraDebugVoiceLibs').orNull
+if (debugVoiceLibs) {
+    android.sourceSets.debug.jniLibs.srcDir(file(debugVoiceLibs))
+    androidComponents.onVariants(androidComponents.selector().withBuildType('debug')) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+}
+
 chaquopy {
     defaultConfig {
         version = "3.12"

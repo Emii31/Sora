@@ -821,3 +821,7 @@ The offline APK and four matched Motorola sessions completed. Native logs confir
 ## 2026-11-27 — Phone-first phase 10 — Warmup on voice-screen entry
 
 The debug APK and final Motorola run passed. The early short press left history empty. After warmup the test recognized the owner's phrase exactly, saved one exchange and played the reply with zero underruns. The focused suite passed 80 tests with seven skips. See [phase commands and evidence](phases/PHASE_PHONE_10.md).
+
+## 2026-11-27 — Phone-first phase 11 — App-owned Android voice runtime
+
+The Android debug APK and physical process ownership checks passed. One synthetic turn played with zero underruns. Leaving the screen and force-stopping the app removed the verified worker processes and listeners. The focused suite passed 40 tests with one skip. See [phase commands and evidence](phases/PHASE_PHONE_11.md).

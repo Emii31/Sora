@@ -1,0 +1,43 @@
+{
+  "physical_motorola": true,
+  "usb_used_for_install_setup_and_observation": true,
+  "usb_launched_no_inference_workers": true,
+  "forwarding_unused": true,
+  "first_launch": {
+    "startup_s": 8.201,
+    "all_workers_owned_by_app": true
+  },
+  "second_launch": {
+    "startup_s": 6.19,
+    "all_workers_owned_by_app": true
+  },
+  "synthetic_speaker_turn": {
+    "android_output_device_id": 3,
+    "asr_s": 0.28927583299810067,
+    "audio_s": 3.530666666666667,
+    "capture_s": 3.8270625,
+    "chat_s": 1.4644723430028534,
+    "history_messages": 2,
+    "input": "synthetic_replay",
+    "recognized_fixture": true,
+    "release_to_asr_start_s": 0.035369270997762214,
+    "release_to_speaker_s": 8.404554423999798,
+    "result": "played",
+    "speech_request_to_first_pcm_s": 5.743393748001836,
+    "underruns": 0
+  },
+  "history_persisted_across_screen_restart": true,
+  "normal_close_removed_workers": true,
+  "force_stop_removed_workers": true,
+  "temporary_package_and_model_copies_removed": true,
+  "packaged_arm64_workers": [
+    "lib/arm64-v8a/libvoice_asr.so",
+    "lib/arm64-v8a/libvoice_chat.so",
+    "lib/arm64-v8a/libvoice_exec.so",
+    "lib/arm64-v8a/libvoice_player.so",
+    "lib/arm64-v8a/libvoice_probe.so",
+    "lib/arm64-v8a/libvoice_speech.so"
+  ],
+  "microphone_used": false,
+  "sopro_synthesis_warmed_before_measured_turn": false
+}

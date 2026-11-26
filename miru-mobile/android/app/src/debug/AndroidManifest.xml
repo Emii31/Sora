@@ -2,6 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application>
-        <activity android:name=".PushToTalkProbeActivity" android:exported="true" />
+        <activity android:name=".PushToTalkProbeActivity" android:launchMode="singleTask" android:exported="true" />
     </application>
 </manifest>

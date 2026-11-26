@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 10 — Warmup on voice-screen entry
-- **Current status**: Motorola debug voice-screen entry triggered warmup, the recorder opened before it finished, and the owner heard a live reply in 4.78 seconds after release.
-- **Next action**: Move the voice runtime under app lifecycle control. See [Phone-first phase 10](phases/PHASE_PHONE_10.md).
+- **Phase**: Phone-first phase 11 — App-owned Android voice runtime
+- **Current status**: The Motorola debug app launched and shut down its own chat, Whisper, and Sopro workers. One synthetic speaker turn passed. Model provisioning still required USB.
+- **Next action**: Add app-managed model setup and verify voice operation with USB disconnected. See [Phone-first phase 11](phases/PHASE_PHONE_11.md).

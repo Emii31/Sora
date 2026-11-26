@@ -29,23 +29,28 @@ public final class PushToTalkProbeActivity extends Activity {
     private static final int MAX_BYTES = SAMPLE_RATE * 2 * 10;
     private static final String TAG = "SoraVoiceProbe";
     private final ExecutorService captureExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService lifecycleExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService warmupExecutor = Executors.newSingleThreadExecutor();
     private TextView status;
     private Button talk;
-    private String nonce;
+    private DebugVoiceRuntime runtime;
     private Capture capture;
     private boolean foreground;
-    private boolean warmupRequested;
+    private boolean ready;
 
     private static final class Capture {
+        final String nonce;
         volatile long releaseNanos;
+
+        Capture(String nonce) {
+            this.nonce = nonce;
+        }
         volatile boolean cancelled;
     }
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        nonce = getIntent().getStringExtra("session");
         status = new TextView(this);
         status.setGravity(Gravity.CENTER);
         status.setText("Hold the button while speaking. Release to send.");
@@ -58,18 +63,14 @@ public final class PushToTalkProbeActivity extends Activity {
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
         setContentView(layout);
-        if (nonce == null || !nonce.matches("[a-f0-9]{32}")) {
-            talk.setEnabled(false);
-            status.setText("Test session unavailable");
-            return;
-        }
+        talk.setEnabled(false);
         talk.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
                     if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                         requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 100);
-                    } else if (foreground && capture == null) {
-                        Capture next = new Capture();
+                    } else if (foreground && ready && capture == null && runtime != null) {
+                        Capture next = new Capture(runtime.nonce);
                         capture = next;
                         status.setText("Opening microphone");
                         trace("press");
@@ -99,31 +100,63 @@ public final class PushToTalkProbeActivity extends Activity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        foreground = true;
-        if (!warmupRequested && nonce != null && nonce.matches("[a-f0-9]{32}")) {
-            warmupRequested = true;
-            warmupExecutor.execute(this::warmVoicePrompt);
-        }
-    }
-
-    private void warmVoicePrompt() {
+    protected void onStart() {
+        super.onStart();
         SharedPreferences profile = MiruProfileStore.globals(this);
         String token = profile.getString("miru_auth_token", "");
         if (token.isEmpty() || !"local".equals(profile.getString("active_profile_mode", ""))) {
-            trace("warmup_skipped");
+            status.setText("Open a local account before starting this test");
             return;
         }
-        HttpURLConnection check = null;
+        DebugVoiceRuntime next = new DebugVoiceRuntime(this);
+        runtime = next;
+        status.setText("Starting local voice");
+        MiruPythonRuntime.start(this, new MiruPythonRuntime.StartCallback() {
+            @Override
+            public void onReady(String url) {
+                runOnUiThread(() -> {
+                    if (runtime == next) lifecycleExecutor.execute(() -> startVoice(next, token));
+                });
+            }
+
+            @Override
+            public void onError(String message) {
+                runOnUiThread(() -> {
+                    if (runtime == next) status.setText("Local Sora backend unavailable");
+                });
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        foreground = true;
+    }
+
+    private void startVoice(DebugVoiceRuntime next, String token) {
+        try {
+            next.start(token);
+        } catch (Exception error) {
+            next.close();
+            Log.w(TAG, "Voice startup failed: " + error.getClass().getSimpleName());
+            runOnUiThread(() -> {
+                if (runtime == next) status.setText("Debug voice runtime unavailable");
+            });
+            return;
+        }
+        runOnUiThread(() -> {
+            if (runtime != next) return;
+            ready = true;
+            talk.setEnabled(true);
+            status.setText("Hold the button while speaking. Release to send.");
+            warmupExecutor.execute(() -> warmVoicePrompt(token));
+        });
+    }
+
+    private void warmVoicePrompt(String token) {
         HttpURLConnection request = null;
         try {
-            check = openLoopback("http://127.0.0.1:18682/session", 2000);
-            check.setRequestProperty("X-Sora-Probe", nonce);
-            if (check.getResponseCode() != 204) {
-                trace("warmup_skipped");
-                return;
-            }
             request = openLoopback("http://127.0.0.1:5001/api/client/voice/warmup", 20000);
             request.setRequestMethod("POST");
             request.setRequestProperty("Authorization", "Bearer " + token);
@@ -133,7 +166,6 @@ public final class PushToTalkProbeActivity extends Activity {
         } catch (IOException error) {
             trace("warmup_unavailable");
         } finally {
-            if (check != null) check.disconnect();
             if (request != null) request.disconnect();
         }
     }
@@ -158,7 +190,21 @@ public final class PushToTalkProbeActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        ready = false;
+        talk.setEnabled(false);
+        DebugVoiceRuntime previous = runtime;
+        runtime = null;
+        if (previous != null) {
+            previous.requestStop();
+            lifecycleExecutor.execute(previous::close);
+        }
+        super.onStop();
+    }
+
+    @Override
     protected void onDestroy() {
+        lifecycleExecutor.shutdown();
         captureExecutor.shutdown();
         warmupExecutor.shutdown();
         super.onDestroy();
@@ -213,8 +259,8 @@ public final class PushToTalkProbeActivity extends Activity {
         runOnUiThread(() -> {
             if (capture == session && !isDestroyed()) {
                 capture = null;
-                talk.setEnabled(true);
-                status.setText(message);
+                talk.setEnabled(ready);
+                if (ready && runtime != null && runtime.nonce.equals(session.nonce)) status.setText(message);
             }
         });
     }
@@ -223,9 +269,9 @@ public final class PushToTalkProbeActivity extends Activity {
         HttpURLConnection connection = null;
         try {
             if (session.cancelled) return "Recording cancelled";
-            connection = openLoopback("http://127.0.0.1:18682/utterance", 55000);
+            connection = openLoopback(DebugVoiceRuntime.BRIDGE + "/utterance", 55000);
             connection.setRequestMethod("POST");
-            connection.setRequestProperty("X-Sora-Probe", nonce);
+            connection.setRequestProperty("X-Sora-Probe", session.nonce);
             connection.setRequestProperty("X-Sora-Release-Ns", Long.toString(session.releaseNanos));
             connection.setRequestProperty("Content-Type", "application/octet-stream");
             connection.setFixedLengthStreamingMode(body.length);
