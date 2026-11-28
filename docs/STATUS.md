@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 12 — On-device model import and unplugged voice
-- **Current status**: The Motorola imported the verified archive and replied with USB disconnected. Two logged microphone turns started playing in 3.76–3.98 seconds, with no exact attribution to the unplugged turn.
-- **Next action**: Record per-turn power state with latency metrics and investigate remaining voice delay. See [Phone-first phase 12](phases/PHASE_PHONE_12.md).
+- **Phase**: Phone-first phase 13 — Per-turn Android voice timing
+- **Current status**: Verified USB and battery power tags on real replies. Speaker onset was 3.98 and 4.80 seconds. Fixed startup for an installed local profile.
+- **Next action**: Measure how a shorter playback buffer affects onset and underruns. See [Phone-first phase 13](phases/PHASE_PHONE_13.md).

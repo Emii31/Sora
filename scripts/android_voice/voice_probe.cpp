@@ -188,6 +188,7 @@ json speak(const std::string &reply, int port, bool silent = false) {
     }
     if (offset < 0) throw std::runtime_error("Sopro PCM had no speech-level onset");
     return {{"speaker_onset", frame_ns / 1e9 + offset}, {"speech_request_to_first_pcm_s", first_pcm},
+            {"speech_requested_at", began},
             {"audio_s", frames / double(rate)}, {"android_output_device_id", device}, {"underruns", underruns}};
 }
 
@@ -242,7 +243,8 @@ int main(int argc, char **argv) {
             if (!lock.owns_lock()) { response.status = 409; return; }
             try {
                 const auto stamp = request.get_header_value("X-Sora-Release-Ns");
-                const double release = std::stoll(stamp) / 1e9;
+                const auto release_ns = std::stoll(stamp);
+                const double release = release_ns / 1e9;
                 const auto &body = request.body;
                 if (release > arrived || arrived - release > 5 || body.size() < 4800 || body.size() > 320000 || body.size() % 2) {
                     response.status = 400;
@@ -301,7 +303,19 @@ int main(int argc, char **argv) {
                 const double chat_end = seconds();
                 auto result = speak(reply, port);
                 result["release_to_speaker_s"] = result.at("speaker_onset").get<double>() - release;
+                const double speech_requested_at = result.at("speech_requested_at");
+                result["chat_to_speech_request_s"] = speech_requested_at - chat_end;
+                result["first_pcm_to_speaker_s"] = result.at("speaker_onset").get<double>()
+                    - speech_requested_at - result.at("speech_request_to_first_pcm_s").get<double>();
                 result.erase("speaker_onset");
+                result.erase("speech_requested_at");
+                result["release_monotonic_ns"] = release_ns;
+                result["release_plugged"] = nullptr;
+                const auto plugged = request.get_header_value("X-Sora-Release-Plugged");
+                if (!plugged.empty() && plugged.size() <= 2 &&
+                    plugged.find_first_not_of("0123456789") == std::string::npos && std::stoi(plugged) <= 15) {
+                    result["release_plugged"] = std::stoi(plugged);
+                }
                 result["asr_s"] = asr_end - asr_start;
                 result["release_to_asr_start_s"] = asr_start - release;
                 result["chat_s"] = chat_end - asr_end;
@@ -310,7 +324,12 @@ int main(int argc, char **argv) {
                 result["result"] = "played";
                 result["input"] = request.get_header_value("X-Sora-Fixture") == "replay" ? "synthetic_replay" : "android_recorder";
                 result["recognized_fixture"] = text == "My favorite color is blue." || text == "My favorite color is blue";
-                std::cout << result.dump() << std::endl;
+                const auto metrics = result.dump();
+                std::cout << metrics << std::endl;
+                std::ofstream trace("voice-turns.jsonl", std::ios::app);
+                trace << metrics << '\n';
+                trace.close();
+                if (!trace) std::cerr << "Could not save voice timing" << std::endl;
                 response.set_content("played", "text/plain");
             } catch (const std::exception &error) {
                 std::cerr << error.what() << std::endl;

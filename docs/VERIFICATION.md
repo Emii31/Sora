@@ -829,3 +829,7 @@ The Android debug APK and physical process ownership checks passed. One syntheti
 ## 2026-11-28 — Phone-first phase 12 — Model import and unplugged voice
 
 The build and 65 focused tests passed. The phone rejected the invalid archive and accepted the verified pack. Both microphone turns played with zero underruns. The collector's one-turn assumption prevented exact timing attribution for the unplugged turn. See [phase evidence](phases/PHASE_PHONE_12.md).
+
+## 2026-11-28 — Phone-first phase 13 — Per-turn Android voice timing
+
+The rebuilt APK installed in place and the saved profile reopened. All 40 focused tests passed. The matched microphone turns carried distinct USB and battery tags and played without underruns. [Phase evidence](phases/PHASE_PHONE_13.md)

@@ -938,3 +938,7 @@ The Motorola debug app started all voice workers, played a synthetic reply, stop
 ## 2026-11-28 — Phone-first phase 12 — Model import and unplugged voice
 
 The debug app installed the model archive and initialized its local account. The owner heard a Motorola reply with USB disconnected. Saved the [phase handoff](phases/PHASE_PHONE_12.md).
+
+## 2026-11-28 — Phone-first phase 13 — Per-turn Android voice timing
+
+Fixed reopening an installed voice profile and added persistent per-turn timing. The owner heard both test replies. The two records survived USB reconnect. [Phase handoff](phases/PHASE_PHONE_13.md)

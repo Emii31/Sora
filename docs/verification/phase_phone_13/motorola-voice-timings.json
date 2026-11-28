@@ -1,0 +1,71 @@
+{
+  "matched_microphone_turns": [
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.23048796900002344,
+      "audio_s": 2.8053333333333335,
+      "capture_s": 2.86,
+      "chat_s": 1.065581406000092,
+      "chat_to_speech_request_s": 0.09134354100024211,
+      "first_pcm_to_speaker_s": 0.8159606250001161,
+      "history_messages": 6,
+      "input": "android_recorder",
+      "recognized_fixture": true,
+      "release_monotonic_ns": 7206823518498,
+      "release_plugged": 2,
+      "release_to_asr_start_s": 0.08425005199933366,
+      "release_to_speaker_s": 3.9843753109998943,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.6967517180000868,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.38111213599950133,
+      "audio_s": 2.8053333333333335,
+      "capture_s": 2.64,
+      "chat_s": 1.8958701030005614,
+      "chat_to_speech_request_s": 0.033930208000128914,
+      "first_pcm_to_speaker_s": 0.7664006769991829,
+      "history_messages": 8,
+      "input": "android_recorder",
+      "recognized_fixture": true,
+      "release_monotonic_ns": 7219884261462,
+      "release_plugged": 0,
+      "release_to_asr_start_s": 0.08634343700032332,
+      "release_to_speaker_s": 4.804322445999787,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.6406658850000895,
+      "underruns": 0
+    }
+  ],
+  "total_timing_records": 2,
+  "summary_by_android_power_source": {
+    "0": {
+      "turn_count": 1,
+      "median_s": {
+        "release_to_asr_start_s": 0.086,
+        "asr_s": 0.381,
+        "chat_s": 1.896,
+        "chat_to_speech_request_s": 0.034,
+        "speech_request_to_first_pcm_s": 1.641,
+        "first_pcm_to_speaker_s": 0.766,
+        "release_to_speaker_s": 4.804
+      },
+      "underruns": 0
+    },
+    "2": {
+      "turn_count": 1,
+      "median_s": {
+        "release_to_asr_start_s": 0.084,
+        "asr_s": 0.23,
+        "chat_s": 1.066,
+        "chat_to_speech_request_s": 0.091,
+        "speech_request_to_first_pcm_s": 1.697,
+        "first_pcm_to_speaker_s": 0.816,
+        "release_to_speaker_s": 3.984
+      },
+      "underruns": 0
+    }
+  }
+}

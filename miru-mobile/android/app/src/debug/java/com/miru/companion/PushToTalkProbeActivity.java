@@ -45,6 +45,7 @@ public final class PushToTalkProbeActivity extends Activity {
 
     private static final class Capture {
         final String nonce;
+        int releasePlugged = -1;
         volatile long releaseNanos;
 
         Capture(String nonce) {
@@ -92,10 +93,11 @@ public final class PushToTalkProbeActivity extends Activity {
                     return true;
                 case MotionEvent.ACTION_UP:
                     if (capture != null && capture.releaseNanos == 0 && !capture.cancelled) {
-                        capture.releaseNanos = System.nanoTime();
-                        trace("release");
+                        long releasedAt = System.nanoTime();
                         Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                        if (battery != null) trace("release_plugged_" + battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1));
+                        if (battery != null) capture.releasePlugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
+                        capture.releaseNanos = releasedAt;
+                        trace("release");
                         status.setText("Processing on this phone");
                         talk.setEnabled(false);
                         view.performClick();
@@ -324,6 +326,7 @@ public final class PushToTalkProbeActivity extends Activity {
             connection.setRequestMethod("POST");
             connection.setRequestProperty("X-Sora-Probe", session.nonce);
             connection.setRequestProperty("X-Sora-Release-Ns", Long.toString(session.releaseNanos));
+            connection.setRequestProperty("X-Sora-Release-Plugged", Integer.toString(session.releasePlugged));
             connection.setRequestProperty("Content-Type", "application/octet-stream");
             connection.setFixedLengthStreamingMode(body.length);
             connection.setDoOutput(true);

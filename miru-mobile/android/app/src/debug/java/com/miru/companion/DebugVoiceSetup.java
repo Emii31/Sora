@@ -113,7 +113,10 @@ final class DebugVoiceSetup {
 
         JSONObject tier = call(context, "GET", "/api/owner/ai-config", token, null)
                 .getJSONObject("config").getJSONObject("tiers").getJSONObject("chat");
-        boolean configured = CHAT_HOST.equals(tier.optString("host")) && CHAT_MODEL.equals(tier.optString("model"));
+        String savedHost = tier.optString("host");
+        // The backend stores plain HTTP loopback endpoints without the scheme.
+        boolean configured = (CHAT_HOST.equals(savedHost) || CHAT_HOST.substring("http://".length()).equals(savedHost))
+                && CHAT_MODEL.equals(tier.optString("model"));
         if (!configured) {
             if (!tier.optString("explicit_model").isEmpty() || tier.optBoolean("has_api_key")) {
                 throw new IOException("Existing chat provider was preserved");
