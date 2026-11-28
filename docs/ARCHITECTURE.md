@@ -112,3 +112,5 @@ The authenticated native Android warmup route uses the same local voice prompt, 
 The Android debug push-to-talk screen uses separate warmup and capture workers. It verifies the disposable loopback session and active local profile before warming the chat prompt. Recording starts at the user's press and is indicated after AudioRecord starts. Production model lifecycle integration remains open. See [Phone-first phase 10](phases/PHASE_PHONE_10.md).
 
 The optional Android debug voice bundle lets the activity own the inference process tree. It launches package-installed executables, loads models from private app data, and stops workers on screen exit. A native parent-death signal provides process cleanup if the app is killed. See [Phone-first phase 11](phases/PHASE_PHONE_11.md).
+
+The Android debug voice app imports approved model files through the system picker, verifies each entry and publishes the complete pack to private storage. It prepares the embedded local account and primes Sopro without opening the speaker. See [Phone-first phase 12](phases/PHASE_PHONE_12.md).

@@ -30,3 +30,5 @@ Phase 4.31 added calibrated digital playback capture and phone profiling. The me
 Phase 4.32 compared CPU placement and thread count using identical synthetic speech. Android changed some requested masks despite periodic reapplication. Throughput work should distinguish time in the native backbone from time in audio decoding and vocoding before changing the terminal's defaults.
 
 Phase 4.33 separated Liquid's native stages and measured stock offline alternatives. Piper Amy Low has verified speech throughput on the laptop. Owner review and full conversation latency remain separate checkpoints.
+
+Phone-first phase 12 verified local model import and a Motorola voice reply with the USB cable disconnected. The remaining latency work includes tracing the exact response stages on live turns.

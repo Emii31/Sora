@@ -2,7 +2,9 @@ package com.miru.companion;
 
 import android.Manifest;
 import android.app.Activity;
-import android.content.SharedPreferences;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.content.pm.PackageManager;
 import android.media.AudioFormat;
 import android.media.AudioRecord;
@@ -27,16 +29,19 @@ import java.util.concurrent.Executors;
 public final class PushToTalkProbeActivity extends Activity {
     private static final int SAMPLE_RATE = 16000;
     private static final int MAX_BYTES = SAMPLE_RATE * 2 * 10;
+    private static final int CHOOSE_MODELS = 101;
     private static final String TAG = "SoraVoiceProbe";
     private final ExecutorService captureExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService lifecycleExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService warmupExecutor = Executors.newSingleThreadExecutor();
     private TextView status;
     private Button talk;
+    private Button importModels;
     private DebugVoiceRuntime runtime;
     private Capture capture;
     private boolean foreground;
     private boolean ready;
+    private boolean installingModels;
 
     private static final class Capture {
         final String nonce;
@@ -56,11 +61,19 @@ public final class PushToTalkProbeActivity extends Activity {
         status.setText("Hold the button while speaking. Release to send.");
         talk = new Button(this);
         talk.setText("Hold to talk");
+        importModels = new Button(this);
+        importModels.setText("Import offline models");
+        importModels.setOnClickListener(view -> {
+            Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("application/zip");
+            startActivityForResult(picker, CHOOSE_MODELS);
+        });
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setPadding(42, 0, 42, 0);
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
+        layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
         setContentView(layout);
         talk.setEnabled(false);
@@ -81,6 +94,8 @@ public final class PushToTalkProbeActivity extends Activity {
                     if (capture != null && capture.releaseNanos == 0 && !capture.cancelled) {
                         capture.releaseNanos = System.nanoTime();
                         trace("release");
+                        Intent battery = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                        if (battery != null) trace("release_plugged_" + battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1));
                         status.setText("Processing on this phone");
                         talk.setEnabled(false);
                         view.performClick();
@@ -102,10 +117,15 @@ public final class PushToTalkProbeActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        SharedPreferences profile = MiruProfileStore.globals(this);
-        String token = profile.getString("miru_auth_token", "");
-        if (token.isEmpty() || !"local".equals(profile.getString("active_profile_mode", ""))) {
-            status.setText("Open a local account before starting this test");
+        openVoiceIfReady();
+    }
+
+    private void openVoiceIfReady() {
+        if (installingModels || runtime != null) return;
+        boolean installed = DebugVoiceSetup.installed(this);
+        importModels.setVisibility(installed ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (!installed) {
+            status.setText("Select the Sora offline model archive");
             return;
         }
         DebugVoiceRuntime next = new DebugVoiceRuntime(this);
@@ -115,7 +135,7 @@ public final class PushToTalkProbeActivity extends Activity {
             @Override
             public void onReady(String url) {
                 runOnUiThread(() -> {
-                    if (runtime == next) lifecycleExecutor.execute(() -> startVoice(next, token));
+                    if (runtime == next) lifecycleExecutor.execute(() -> startVoice(next));
                 });
             }
 
@@ -132,11 +152,42 @@ public final class PushToTalkProbeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         foreground = true;
+        openVoiceIfReady();
     }
 
-    private void startVoice(DebugVoiceRuntime next, String token) {
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != CHOOSE_MODELS || resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        installingModels = true;
+        importModels.setEnabled(false);
+        status.setText("Verifying and installing models");
+        lifecycleExecutor.execute(() -> {
+            boolean installed;
+            try {
+                DebugVoiceSetup.install(this, data.getData());
+                installed = true;
+                trace("model_pack_installed");
+            } catch (Exception error) {
+                installed = false;
+                Log.w(TAG, "Model import failed: " + error.getClass().getSimpleName());
+            }
+            final boolean success = installed;
+            runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                installingModels = false;
+                importModels.setEnabled(true);
+                if (success && foreground) openVoiceIfReady();
+                else if (!success) status.setText("Model archive could not be installed. Select it again.");
+            });
+        });
+    }
+
+    private void startVoice(DebugVoiceRuntime next) {
+        final String token;
         try {
-            next.start(token);
+            token = DebugVoiceSetup.prepareAccount(this);
+            next.start(token, !getIntent().getBooleanExtra("skip_speech_warmup", false));
         } catch (Exception error) {
             next.close();
             Log.w(TAG, "Voice startup failed: " + error.getClass().getSimpleName());

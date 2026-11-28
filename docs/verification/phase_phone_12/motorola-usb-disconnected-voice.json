@@ -1,0 +1,45 @@
+{
+  "verified_archive_import": true,
+  "invalid_archive_rejected": true,
+  "usb_disconnect_and_reconnect_observed": true,
+  "owner_confirmed_unplugged_reply": true,
+  "exact_unplugged_turn_not_attributed": true,
+  "collector_exit_code": 1,
+  "silent_warmup": {
+    "elapsed_s": 5.546112810000523,
+    "first_pcm_s": 5.5448913000000175,
+    "result": "silent_warmup"
+  },
+  "recorded_microphone_turns": [
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.24947291599983146,
+      "audio_s": 2.6746666666666665,
+      "capture_s": 3.08,
+      "chat_s": 1.0968502080004328,
+      "history_messages": 2,
+      "input": "android_recorder",
+      "recognized_fixture": true,
+      "release_to_asr_start_s": 0.0720205210000131,
+      "release_to_speaker_s": 3.9780045820007217,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.6973418220004532,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "asr_s": 0.23302703099943756,
+      "audio_s": 2.6746666666666665,
+      "capture_s": 2.8,
+      "chat_s": 1.0027247390007687,
+      "history_messages": 4,
+      "input": "android_recorder",
+      "recognized_fixture": true,
+      "release_to_asr_start_s": 0.07602359400061687,
+      "release_to_speaker_s": 3.760974738001096,
+      "result": "played",
+      "speech_request_to_first_pcm_s": 1.6044358850003846,
+      "underruns": 0
+    }
+  ]
+}

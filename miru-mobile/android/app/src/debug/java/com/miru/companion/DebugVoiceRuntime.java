@@ -36,7 +36,7 @@ final class DebugVoiceRuntime {
         nonceFile = new File(context.getCacheDir(), "debug-voice-session");
     }
 
-    void start(String accountToken) throws IOException, InterruptedException, JSONException {
+    void start(String accountToken, boolean warmSpeech) throws IOException, InterruptedException, JSONException {
         File config = new File(workDir, "sopro-runtime.json");
         if (!new File(workDir, "qwen.gguf").isFile() || !new File(workDir, "whisper.bin").isFile()
                 || !new File(workDir, "reference.wav").isFile() || !new File(workDir, "favorite-color.pcm").isFile()) {
@@ -60,7 +60,7 @@ final class DebugVoiceRuntime {
         awaitStatus("http://127.0.0.1:18476/health", 200, false);
         awaitStatus("http://127.0.0.1:18681/health", 200, false);
 
-        Process bridge = startWorker("bridge", "libvoice_probe.so", "18681");
+        Process bridge = startWorker("bridge", "libvoice_probe.so", "18681", warmSpeech ? "warm" : "cold");
         try (java.io.OutputStream input = bridge.getOutputStream()) {
             input.write((accountToken + "\n" + nonce + "\n").getBytes(StandardCharsets.UTF_8));
         }

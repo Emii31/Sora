@@ -825,3 +825,7 @@ The debug APK and final Motorola run passed. The early short press left history 
 ## 2026-11-27 — Phone-first phase 11 — App-owned Android voice runtime
 
 The Android debug APK and physical process ownership checks passed. One synthetic turn played with zero underruns. Leaving the screen and force-stopping the app removed the verified worker processes and listeners. The focused suite passed 40 tests with one skip. See [phase commands and evidence](phases/PHASE_PHONE_11.md).
+
+## 2026-11-28 — Phone-first phase 12 — Model import and unplugged voice
+
+The build and 65 focused tests passed. The phone rejected the invalid archive and accepted the verified pack. Both microphone turns played with zero underruns. The collector's one-turn assumption prevented exact timing attribution for the unplugged turn. See [phase evidence](phases/PHASE_PHONE_12.md).

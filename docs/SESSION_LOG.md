@@ -934,3 +934,7 @@ Added the debug voice screen and verified automatic warmup on the Motorola. An e
 ## 2026-11-27 — Phone-first phase 11 — App-owned Android voice runtime
 
 The Motorola debug app started all voice workers, played a synthetic reply, stopped its workers on exit and reopened with chat history intact. Force-stop also removed the workers. Saved the [phase handoff](phases/PHASE_PHONE_11.md).
+
+## 2026-11-28 — Phone-first phase 12 — Model import and unplugged voice
+
+The debug app installed the model archive and initialized its local account. The owner heard a Motorola reply with USB disconnected. Saved the [phase handoff](phases/PHASE_PHONE_12.md).

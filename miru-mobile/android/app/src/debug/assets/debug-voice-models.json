@@ -1,0 +1,42 @@
+{
+  "qwen.gguf": {
+    "size": 986048512,
+    "sha256": "183715c435899236895da3869489cc30ac241476b4971a20285b1a462818a5b4"
+  },
+  "whisper.bin": {
+    "size": 77704715,
+    "sha256": "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f"
+  },
+  "favorite-color.pcm": {
+    "size": 122466,
+    "sha256": "861761f7094d7969763ef00258dd78f68c15203fb862e973aededea969ea86ac"
+  },
+  "reference.wav": {
+    "size": 480078,
+    "sha256": "641469e0bbb3c62956495acab64d47dddef40578c0e72103f1cc7d2190f262f4"
+  },
+  "model/config.json": {
+    "size": 4481,
+    "sha256": "9d5a45b510a0e24620700e0f80288cff2441b9d826416d6fd7ef745b485476f4"
+  },
+  "model/model.safetensors": {
+    "size": 486332212,
+    "sha256": "4a68c1b636b1201cb5f808475a8c05d9711dae041f2933084c9cf4f6f12677e3"
+  },
+  "model/semantic_encoder.safetensors": {
+    "size": 82497708,
+    "sha256": "d1d1bccdfffdcd6d01d802a3e5dbefa0674c660f5022d87ec14e3271596c5c5f"
+  },
+  "model/speaker_encoder.safetensors": {
+    "size": 10784100,
+    "sha256": "67422a45d801542ee0aa55ce824f570ceb1c6b2283b4e74978c1b4673b49acd7"
+  },
+  "model/vocoder.safetensors": {
+    "size": 54348240,
+    "sha256": "07e5561491cce41f7f90cfdb94b2ff263ff5742c3d89339db99b17ad82cc3f44"
+  },
+  "model/tokenizer.model": {
+    "size": 370821,
+    "sha256": "2d76e7a4e8dbd0a4d2137c13200ac9710ad3fd93fad20a61f71102ab7bae754d"
+  }
+}

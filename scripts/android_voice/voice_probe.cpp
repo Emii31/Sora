@@ -114,11 +114,14 @@ std::string decode64(const std::string &in) {
     return out;
 }
 
-json speak(const std::string &reply, int port) {
+json speak(const std::string &reply, int port, bool silent = false) {
     char cwd[1024];
     if (!getcwd(cwd, sizeof(cwd))) throw std::runtime_error("Working directory unavailable");
-    Child player(native_worker("libvoice_player.so").c_str(), "");
-    if (player.line().rfind("READY ", 0)) throw std::runtime_error("AAudio did not open");
+    std::unique_ptr<Child> player;
+    if (!silent) {
+        player = std::make_unique<Child>(native_worker("libvoice_player.so").c_str(), "");
+        if (player->line().rfind("READY ", 0)) throw std::runtime_error("AAudio did not open");
+    }
     const auto request = json{{"model", "sopro"}, {"input", reply}, {"voice_ref", std::string(cwd) + "/reference.wav"},
         {"stream_format", "sse"}, {"response_format", "pcm"},
         {"options", {{"language", "en"}, {"seed", 9000}}}}.dump();
@@ -150,8 +153,8 @@ json speak(const std::string &reply, int port) {
                 }
                 if (first_pcm < 0) first_pcm = seconds() - began;
                 audio += pcm;
-                if (sent || audio.size() >= rate * 2 * .75) {
-                    player.send(audio.data() + sent, audio.size() - sent);
+                if (player && (sent || audio.size() >= rate * 2 * .75)) {
+                    player->send(audio.data() + sent, audio.size() - sent);
                     sent = audio.size();
                 }
             }
@@ -160,9 +163,10 @@ json speak(const std::string &reply, int port) {
     if (!response || response->status != 200 || !done || audio.empty()) {
         throw std::runtime_error("Sopro did not produce a complete reply");
     }
-    if (sent != audio.size()) player.send(audio.data() + sent, audio.size() - sent);
-    player.wait();
-    const auto first = player.line(), end = player.line();
+    if (silent) return {{"first_pcm_s", first_pcm}, {"elapsed_s", seconds() - began}};
+    if (sent != audio.size()) player->send(audio.data() + sent, audio.size() - sent);
+    player->wait();
+    const auto first = player->line(), end = player->line();
     long long frame_ns;
     int frames, underruns, device;
     if (sscanf(first.c_str(), "FIRST_FRAME %lld", &frame_ns) != 1 ||
@@ -190,7 +194,7 @@ json speak(const std::string &reply, int port) {
 int main(int argc, char **argv) {
     std::signal(SIGPIPE, SIG_IGN);
     try {
-        if (argc != 2) throw std::runtime_error("Expected Sopro port");
+        if (argc != 3) throw std::runtime_error("Expected Sopro port and warmup mode");
         const int port = std::stoi(argv[1]);
         std::string token, nonce;
         if (!std::getline(std::cin, token) || token.empty() || !std::getline(std::cin, nonce) || nonce.size() != 32) {
@@ -215,6 +219,12 @@ int main(int argc, char **argv) {
         };
         start_asr();
         (void) asr->invoke({{"file", "favorite-color.pcm"}, {"start", 0}, {"count", 61233}});
+
+        if (std::string(argv[2]) == "warm") {
+            auto event = speak("Hi.", port, true);
+            event["result"] = "silent_warmup";
+            std::cout << event.dump() << std::endl;
+        }
 
         std::mutex turn;
         httplib::Server server;

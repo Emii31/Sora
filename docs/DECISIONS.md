@@ -133,3 +133,5 @@
 - **Phone-first phase 10 voice screen**: Trigger warmup when the Android debug voice screen opens and permit capture while the prompt is preparing. Keep the debug runner isolated until Android owns the voice runtime lifecycle.
 
 - **Phone-first phase 11 runtime ownership**: Start the Qwen, Whisper and Sopro runtime from the Android voice screen and terminate it on exit. Keep the native debug bundle optional, keep model bytes in private app storage, and leave app-managed provisioning for the next phase.
+
+- **Phone-first phase 12 model setup**: Use a user-selected offline archive with pinned model checksums. Prime one Sopro request silently on screen startup.
