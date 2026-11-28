@@ -1,0 +1,9 @@
+{
+  "physical_motorola": true,
+  "restart_button_created_new_session": true,
+  "force_stop_reopen_created_new_session": true,
+  "chat_history_preserved_exactly": true,
+  "history_message_count": 10,
+  "no_port_forwarding": true,
+  "microphone_permission_denial_ui": "compiled; interactive check pending"
+}

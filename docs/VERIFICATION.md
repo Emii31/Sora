@@ -841,3 +841,7 @@ Two nine-reply playback passes completed without underruns and preserved wavefor
 ## 2026-11-28 — Phone-first phase 15 — Sentence overlap experiment
 
 The warmed matched fixture completed in both modes with zero underruns. Overlap added a 2.14-second gap. The second fixture failed validation, so this experiment has limited coverage. All 29 focused tests passed. The qualified APK was restored. [Phase evidence](phases/PHASE_PHONE_15.md)
+
+## 2026-11-28 — Phone-first phase 16 — Daily-use voice recovery
+
+The offline APK built and installed successfully. Both device restart checks created fresh sessions while preserving the exact existing history. All 41 focused tests passed. Permission-denial interaction remains pending. [Phase evidence](phases/PHASE_PHONE_16.md)

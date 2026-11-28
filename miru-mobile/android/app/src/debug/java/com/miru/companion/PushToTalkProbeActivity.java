@@ -36,6 +36,7 @@ public final class PushToTalkProbeActivity extends Activity {
     private final ExecutorService warmupExecutor = Executors.newSingleThreadExecutor();
     private TextView status;
     private Button talk;
+    private Button restartVoice;
     private Button importModels;
     private DebugVoiceRuntime runtime;
     private Capture capture;
@@ -62,6 +63,13 @@ public final class PushToTalkProbeActivity extends Activity {
         status.setText("Hold the button while speaking. Release to send.");
         talk = new Button(this);
         talk.setText("Hold to talk");
+        restartVoice = new Button(this);
+        restartVoice.setText("Restart voice");
+        restartVoice.setOnClickListener(view -> {
+            cancelCapture();
+            stopVoice();
+            openVoiceIfReady();
+        });
         importModels = new Button(this);
         importModels.setText("Import offline models");
         importModels.setOnClickListener(view -> {
@@ -76,6 +84,7 @@ public final class PushToTalkProbeActivity extends Activity {
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
+        layout.addView(restartVoice, new LinearLayout.LayoutParams(-1, -2));
         setContentView(layout);
         talk.setEnabled(false);
         talk.setOnTouchListener((view, event) -> {
@@ -124,6 +133,7 @@ public final class PushToTalkProbeActivity extends Activity {
 
     private void openVoiceIfReady() {
         if (installingModels || runtime != null) return;
+        restartVoice.setEnabled(false);
         boolean installed = DebugVoiceSetup.installed(this);
         importModels.setVisibility(installed ? android.view.View.GONE : android.view.View.VISIBLE);
         if (!installed) {
@@ -144,7 +154,11 @@ public final class PushToTalkProbeActivity extends Activity {
             @Override
             public void onError(String message) {
                 runOnUiThread(() -> {
-                    if (runtime == next) status.setText("Local Sora backend unavailable");
+                    if (runtime == next) {
+                        runtime = null;
+                        restartVoice.setEnabled(true);
+                        status.setText("Local Sora backend unavailable. Tap Restart voice to retry.");
+                    }
                 });
             }
         });
@@ -194,13 +208,18 @@ public final class PushToTalkProbeActivity extends Activity {
             next.close();
             Log.w(TAG, "Voice startup failed: " + error.getClass().getSimpleName());
             runOnUiThread(() -> {
-                if (runtime == next) status.setText("Debug voice runtime unavailable");
+                if (runtime == next) {
+                    runtime = null;
+                    restartVoice.setEnabled(true);
+                    status.setText("Voice could not start. Tap Restart voice to retry.");
+                }
             });
             return;
         }
         runOnUiThread(() -> {
             if (runtime != next) return;
             ready = true;
+            restartVoice.setEnabled(true);
             talk.setEnabled(true);
             status.setText("Hold the button while speaking. Release to send.");
             warmupExecutor.execute(() -> warmVoicePrompt(token));
@@ -243,7 +262,16 @@ public final class PushToTalkProbeActivity extends Activity {
     }
 
     @Override
-    protected void onStop() {
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 100) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            status.setText(granted ? "Microphone ready. Hold to talk."
+                    : "Allow microphone access in Android app settings to talk.");
+        }
+    }
+
+    private void stopVoice() {
         ready = false;
         talk.setEnabled(false);
         DebugVoiceRuntime previous = runtime;
@@ -252,6 +280,11 @@ public final class PushToTalkProbeActivity extends Activity {
             previous.requestStop();
             lifecycleExecutor.execute(previous::close);
         }
+    }
+
+    @Override
+    protected void onStop() {
+        stopVoice();
         super.onStop();
     }
 

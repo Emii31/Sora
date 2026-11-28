@@ -950,3 +950,7 @@ Compared three buffers on the Motorola and selected 500 ms. The owner approved t
 ## 2026-11-28 — Phone-first phase 15 — Sentence overlap experiment
 
 Rejected the tested overlap after the warmed matched fixture added a long segment gap and provided no onset gain. Restored the production source and Phase 14 APK. [Phase handoff](phases/PHASE_PHONE_15.md)
+
+## 2026-11-28 — Phone-first phase 16 — Daily-use voice recovery
+
+Added Restart voice, startup retry recovery and microphone permission feedback. The Motorola retained all ten chat messages through button restart and force-stop/reopen. Saved the [phase handoff](phases/PHASE_PHONE_16.md).
