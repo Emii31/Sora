@@ -833,3 +833,7 @@ The build and 65 focused tests passed. The phone rejected the invalid archive an
 ## 2026-11-28 — Phone-first phase 13 — Per-turn Android voice timing
 
 The rebuilt APK installed in place and the saved profile reopened. All 40 focused tests passed. The matched microphone turns carried distinct USB and battery tags and played without underruns. [Phase evidence](phases/PHASE_PHONE_13.md)
+
+## 2026-11-28 — Phone-first phase 14 — Shorter playback buffer
+
+Two nine-reply playback passes completed without underruns and preserved waveform fingerprints. The live 500 ms turn started in 3.532 seconds, recognized the phrase exactly and had zero underruns. All 20 focused tests passed. See [phase evidence](phases/PHASE_PHONE_14.md).

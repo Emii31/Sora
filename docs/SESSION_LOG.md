@@ -942,3 +942,7 @@ The debug app installed the model archive and initialized its local account. The
 ## 2026-11-28 — Phone-first phase 13 — Per-turn Android voice timing
 
 Fixed reopening an installed voice profile and added persistent per-turn timing. The owner heard both test replies. The two records survived USB reconnect. [Phase handoff](phases/PHASE_PHONE_13.md)
+
+## 2026-11-28 — Phone-first phase 14 — Shorter playback buffer
+
+Compared three buffers on the Motorola and selected 500 ms. The owner approved the clear live reply and voice feel. Recorded [phase results](phases/PHASE_PHONE_14.md).

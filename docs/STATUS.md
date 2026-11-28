@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 13 — Per-turn Android voice timing
-- **Current status**: Verified USB and battery power tags on real replies. Speaker onset was 3.98 and 4.80 seconds. Fixed startup for an installed local profile.
-- **Next action**: Measure how a shorter playback buffer affects onset and underruns. See [Phone-first phase 13](phases/PHASE_PHONE_13.md).
+- **Phase**: Phone-first phase 14 — Shorter playback buffer
+- **Current status**: Verified identical PCM across three buffer sizes. The selected 500 ms buffer saved about 0.62 seconds in warm playback tests. The owner approved the live reply at 3.53 seconds after release.
+- **Next action**: Evaluate overlapping chat generation and synthesis. See [Phone-first phase 14](phases/PHASE_PHONE_14.md).

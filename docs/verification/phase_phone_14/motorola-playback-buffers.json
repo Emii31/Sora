@@ -1,0 +1,132 @@
+{
+  "physical_motorola": true,
+  "microphone_opened": false,
+  "same_generated_pcm_per_fixture": true,
+  "rows": [
+    {
+      "android_output_device_id": 3,
+      "audio_s": 2.8906666666666667,
+      "buffer_ms": 750,
+      "first_pcm_to_speaker_s": 0.7745147389996418,
+      "fixture": 0,
+      "pcm_bytes": 138752,
+      "pcm_fnv1a64": "16896024967526098879",
+      "request_to_speaker_s": 2.4190201549999983,
+      "speech_request_to_first_pcm_s": 1.5615547910001624,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 2.8906666666666667,
+      "buffer_ms": 500,
+      "first_pcm_to_speaker_s": 0.15377765699940937,
+      "fixture": 0,
+      "pcm_bytes": 138752,
+      "pcm_fnv1a64": "16896024967526098879",
+      "request_to_speaker_s": 1.7939941139993607,
+      "speech_request_to_first_pcm_s": 1.5571709360001478,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 2.8906666666666667,
+      "buffer_ms": 250,
+      "first_pcm_to_speaker_s": 0.14265333299954364,
+      "fixture": 0,
+      "pcm_bytes": 138752,
+      "pcm_fnv1a64": "16896024967526098879",
+      "request_to_speaker_s": 1.7541841139991448,
+      "speech_request_to_first_pcm_s": 1.5544309890001387,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 2.976,
+      "buffer_ms": 500,
+      "first_pcm_to_speaker_s": 0.1227860420003708,
+      "fixture": 1,
+      "pcm_bytes": 142848,
+      "pcm_fnv1a64": "14498262681212395729",
+      "request_to_speaker_s": 1.9058711980005683,
+      "speech_request_to_first_pcm_s": 1.7336526039998716,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 2.976,
+      "buffer_ms": 250,
+      "first_pcm_to_speaker_s": 0.15868885400050203,
+      "fixture": 1,
+      "pcm_bytes": 142848,
+      "pcm_fnv1a64": "14498262681212395729",
+      "request_to_speaker_s": 1.8411715620004543,
+      "speech_request_to_first_pcm_s": 1.6248421869995582,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 2.976,
+      "buffer_ms": 750,
+      "first_pcm_to_speaker_s": 0.7788162500000908,
+      "fixture": 1,
+      "pcm_bytes": 142848,
+      "pcm_fnv1a64": "14498262681212395729",
+      "request_to_speaker_s": 2.4395523950006464,
+      "speech_request_to_first_pcm_s": 1.6093675510001049,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 3.018666666666667,
+      "buffer_ms": 250,
+      "first_pcm_to_speaker_s": 0.14806250000037835,
+      "fixture": 2,
+      "pcm_bytes": 144896,
+      "pcm_fnv1a64": "2438039127475925539",
+      "request_to_speaker_s": 1.7778233319995707,
+      "speech_request_to_first_pcm_s": 1.5644804679996014,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 3.018666666666667,
+      "buffer_ms": 750,
+      "first_pcm_to_speaker_s": 0.7590842180006803,
+      "fixture": 2,
+      "pcm_bytes": 144896,
+      "pcm_fnv1a64": "2438039127475925539",
+      "request_to_speaker_s": 2.3843971860005695,
+      "speech_request_to_first_pcm_s": 1.5740076559995941,
+      "underruns": 0
+    },
+    {
+      "android_output_device_id": 3,
+      "audio_s": 3.018666666666667,
+      "buffer_ms": 500,
+      "first_pcm_to_speaker_s": 0.15474510400053987,
+      "fixture": 2,
+      "pcm_bytes": 144896,
+      "pcm_fnv1a64": "2438039127475925539",
+      "request_to_speaker_s": 1.7799059369999668,
+      "speech_request_to_first_pcm_s": 1.5698345299997527,
+      "underruns": 0
+    }
+  ],
+  "summary": {
+    "750": {
+      "median_request_to_speaker_s": 2.419,
+      "median_first_pcm_to_speaker_s": 0.775,
+      "total_underruns": 0
+    },
+    "500": {
+      "median_request_to_speaker_s": 1.794,
+      "median_first_pcm_to_speaker_s": 0.154,
+      "total_underruns": 0
+    },
+    "250": {
+      "median_request_to_speaker_s": 1.778,
+      "median_first_pcm_to_speaker_s": 0.148,
+      "total_underruns": 0
+    }
+  }
+}

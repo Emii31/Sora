@@ -114,7 +114,7 @@ std::string decode64(const std::string &in) {
     return out;
 }
 
-json speak(const std::string &reply, int port, bool silent = false) {
+json speak(const std::string &reply, int port, bool silent = false, int buffer_ms = 500) {
     char cwd[1024];
     if (!getcwd(cwd, sizeof(cwd))) throw std::runtime_error("Working directory unavailable");
     std::unique_ptr<Child> player;
@@ -153,7 +153,7 @@ json speak(const std::string &reply, int port, bool silent = false) {
                 }
                 if (first_pcm < 0) first_pcm = seconds() - began;
                 audio += pcm;
-                if (player && (sent || audio.size() >= rate * 2 * .75)) {
+                if (player && (sent || audio.size() >= rate * 2 * buffer_ms / 1000)) {
                     player->send(audio.data() + sent, audio.size() - sent);
                     sent = audio.size();
                 }
@@ -187,7 +187,13 @@ json speak(const std::string &reply, int port, bool silent = false) {
         }
     }
     if (offset < 0) throw std::runtime_error("Sopro PCM had no speech-level onset");
-    return {{"speaker_onset", frame_ns / 1e9 + offset}, {"speech_request_to_first_pcm_s", first_pcm},
+    uint64_t fingerprint = 14695981039346656037ULL;
+    for (unsigned char sample : audio) {
+        fingerprint ^= sample;
+        fingerprint *= 1099511628211ULL;
+    }
+    return {{"pcm_fnv1a64", std::to_string(fingerprint)}, {"pcm_bytes", audio.size()},
+            {"buffer_ms", buffer_ms}, {"speaker_onset", frame_ns / 1e9 + offset}, {"speech_request_to_first_pcm_s", first_pcm},
             {"speech_requested_at", began},
             {"audio_s", frames / double(rate)}, {"android_output_device_id", device}, {"underruns", underruns}};
 }
@@ -235,6 +241,37 @@ int main(int argc, char **argv) {
         server.Get("/ready", [](const auto &, auto &response) { response.set_content("ready", "text/plain"); });
         server.Get("/session", [&](const auto &request, auto &response) {
             response.status = request.get_header_value("X-Sora-Probe") == nonce ? 204 : 403;
+        });
+        server.Post("/playback-test", [&](const auto &request, auto &response) {
+            if (request.get_header_value("X-Sora-Probe") != nonce) { response.status = 403; return; }
+            const std::unique_lock<std::mutex> lock(turn, std::try_to_lock);
+            if (!lock.owns_lock()) { response.status = 409; return; }
+            try {
+                const auto body = json::parse(request.body);
+                const int buffer_ms = body.at("buffer_ms");
+                const int fixture = body.at("fixture");
+                if ((buffer_ms != 250 && buffer_ms != 500 && buffer_ms != 750) || fixture < 0 || fixture > 2) {
+                    response.status = 400;
+                    return;
+                }
+                const std::vector<std::string> phrases{
+                    "Hey, take your time. I'm right here with you.",
+                    "Wait, you did it? Oh, I'm so proud of you!",
+                    "You saved me a cookie? Okay, you're my favorite today."
+                };
+                const double started = seconds();
+                auto result = speak(phrases[fixture], port, false, buffer_ms);
+                result["request_to_speaker_s"] = result.at("speaker_onset").get<double>() - started;
+                result["first_pcm_to_speaker_s"] = result.at("speaker_onset").get<double>()
+                    - result.at("speech_requested_at").get<double>()
+                    - result.at("speech_request_to_first_pcm_s").get<double>();
+                result.erase("speaker_onset");
+                result.erase("speech_requested_at");
+                result["fixture"] = fixture;
+                response.set_content(result.dump(), "application/json");
+            } catch (const std::exception &) {
+                response.status = 502;
+            }
         });
         server.Post("/utterance", [&](const auto &request, auto &response) {
             const double arrived = seconds();
