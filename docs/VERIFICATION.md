@@ -837,3 +837,7 @@ The rebuilt APK installed in place and the saved profile reopened. All 40 focuse
 ## 2026-11-28 — Phone-first phase 14 — Shorter playback buffer
 
 Two nine-reply playback passes completed without underruns and preserved waveform fingerprints. The live 500 ms turn started in 3.532 seconds, recognized the phrase exactly and had zero underruns. All 20 focused tests passed. See [phase evidence](phases/PHASE_PHONE_14.md).
+
+## 2026-11-28 — Phone-first phase 15 — Sentence overlap experiment
+
+The warmed matched fixture completed in both modes with zero underruns. Overlap added a 2.14-second gap. The second fixture failed validation, so this experiment has limited coverage. All 29 focused tests passed. The qualified APK was restored. [Phase evidence](phases/PHASE_PHONE_15.md)

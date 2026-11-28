@@ -1,0 +1,22 @@
+[
+  {
+    "fixed_text_verified": true,
+    "fixture": 0,
+    "generation_s": 0.8551027600005909,
+    "inter_segment_silence_s": null,
+    "overlap": false,
+    "request_to_speaker_s": 2.678916457001833,
+    "segments": 1,
+    "underruns": 0
+  },
+  {
+    "fixed_text_verified": true,
+    "fixture": 0,
+    "generation_s": 0.8547311980000813,
+    "inter_segment_silence_s": 2.139950206999856,
+    "overlap": true,
+    "request_to_speaker_s": 2.787112239000635,
+    "segments": 2,
+    "underruns": 0
+  }
+]

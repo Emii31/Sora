@@ -946,3 +946,7 @@ Fixed reopening an installed voice profile and added persistent per-turn timing.
 ## 2026-11-28 — Phone-first phase 14 — Shorter playback buffer
 
 Compared three buffers on the Motorola and selected 500 ms. The owner approved the clear live reply and voice feel. Recorded [phase results](phases/PHASE_PHONE_14.md).
+
+## 2026-11-28 — Phone-first phase 15 — Sentence overlap experiment
+
+Rejected the tested overlap after the warmed matched fixture added a long segment gap and provided no onset gain. Restored the production source and Phase 14 APK. [Phase handoff](phases/PHASE_PHONE_15.md)
