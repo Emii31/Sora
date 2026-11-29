@@ -849,3 +849,7 @@ The offline APK built and installed successfully. Both device restart checks cre
 ## 2026-11-29 — Phone-first phase 17 — Conversation and memory review
 
 The APK built and installed successfully. Automated Motorola UI checks verified both views against the account APIs and confirmed unchanged saved history. All 18 focused tests passed. [Phase evidence](phases/PHASE_PHONE_17.md)
+
+## 2026-11-29 — Phone-first phase 18 — Permission and interruption recovery
+
+The final installed APK passed denial, Home and screen-off device checks. The ten-message history remained intact. The focused suite passed 74 tests with six skips. [Phase evidence](phases/PHASE_PHONE_18.md)

@@ -958,3 +958,7 @@ Added Restart voice, startup retry recovery and microphone permission feedback. 
 ## 2026-11-29 — Phone-first phase 17 — Conversation and memory review
 
 Added Conversation and Memory buttons to the Android debug voice screen. Both views matched the phone's account API data during device verification. All ten messages were preserved. Saved the [phase handoff](phases/PHASE_PHONE_17.md).
+
+## 2026-11-29 — Phone-first phase 18 — Permission and interruption recovery
+
+Verified denial and two capture interruptions on the Motorola. Fixed denial feedback being overwritten after startup. Existing history stayed identical and microphone permission was restored. [Phase handoff](phases/PHASE_PHONE_18.md)

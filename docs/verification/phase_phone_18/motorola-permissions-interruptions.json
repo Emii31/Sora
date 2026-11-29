@@ -1,0 +1,10 @@
+{
+  "permission_denial_explained_without_chat_write": true,
+  "home_capture_cancelled_and_recovered": true,
+  "screen_off_capture_cancelled_and_recovered": true,
+  "physical_motorola": true,
+  "history_preserved_exactly": true,
+  "saved_message_count": 10,
+  "microphone_permission_restored": true,
+  "raw_audio_excluded": true
+}

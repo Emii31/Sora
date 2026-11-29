@@ -44,6 +44,7 @@ public final class PushToTalkProbeActivity extends Activity {
     private boolean foreground;
     private boolean ready;
     private boolean installingModels;
+    private boolean microphoneDenied;
 
     private static final class Capture {
         final String nonce;
@@ -233,7 +234,9 @@ public final class PushToTalkProbeActivity extends Activity {
             ready = true;
             restartVoice.setEnabled(true);
             talk.setEnabled(true);
-            status.setText("Hold the button while speaking. Release to send.");
+            status.setText(microphoneDenied
+                    ? "Allow microphone access in Android app settings to talk."
+                    : "Hold the button while speaking. Release to send.");
             warmupExecutor.execute(() -> warmVoicePrompt(token));
         });
     }
@@ -278,6 +281,7 @@ public final class PushToTalkProbeActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 100) {
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            microphoneDenied = !granted;
             status.setText(granted ? "Microphone ready. Hold to talk."
                     : "Allow microphone access in Android app settings to talk.");
         }

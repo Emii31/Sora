@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phone-first phase 17 — Conversation and memory review
-- **Current status**: Conversation and Memory views matched the Motorola's saved account data. All ten existing messages were preserved.
-- **Next action**: Complete microphone permission and interruption checks, then add memory correction. See [Phone-first phase 17](phases/PHASE_PHONE_17.md).
+- **Phase**: Phone-first phase 18 — Permission and interruption recovery
+- **Current status**: Motorola denial, Home during capture and screen-off during capture passed. All ten saved messages were preserved. Fixed denial feedback being overwritten on startup.
+- **Next action**: Add explicit core memory correction from the phone. See [Phone-first phase 18](phases/PHASE_PHONE_18.md).
