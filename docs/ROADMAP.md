@@ -40,3 +40,7 @@ This checkpoint supersedes earlier next-step suggestions above; those remain his
 Backend phase 20 completed account-local pending work durability and explicit failed-work retry. Next backend phase 21 addresses accumulated persona-state loss on failure and concurrent arrivals, then qualify independent-replica synchronization. Final app work remains deferred.
 
 Backend phase 21 preserves failed persona work and newer arrivals with persisted retry backoff. Phases 19–21 are tested in the source backend; installed Android deployment is deferred with app integration. Next backend milestone is independent account-memory synchronization qualification. Publication is currently pending usable GitHub HTTPS authentication.
+
+## Backend synchronization checkpoint — 2026-11-29
+
+Phases 22–24 implement offline core-memory replica exchange and qualify it across real disposable HTTP processes. Current scope is human/persona, not complete account synchronization. Next backend adapter work covers archival slots, notes and journal; device transport, installed Android integration and app design remain deferred. Qualified voice settings stay unchanged.

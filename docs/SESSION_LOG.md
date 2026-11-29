@@ -974,3 +974,7 @@ Added account-local SQLite pending memory work, restart recovery, transactional 
 ## 2026-11-29 — Backend phase 21
 
 Preserved accumulated persona work on model failure, added persisted retry backoff, consumed only the successful worker snapshot and prevented duplicate per-account workers. Added account-scoped persona processing status. Final isolated backend compatibility run: 138 passed, 1 optional live-model skip, exit 0. App/voice/installed APK unchanged. Local phase records are current. Push reached GitHub after network retry but failed because HTTPS authentication is unavailable; upstream untouched. Next backend work is independent phone/laptop memory synchronization qualification.
+
+## 2026-11-29 — Backend phases 22–24
+
+Built causal core-memory replicas, durable apply recovery, explicit peer approval/revocation, retained deletion records and reviewed conflicts. Added authenticated loopback APIs and private owner CLI. Final combined tests: 179 passed, 1 optional live-model skip, exit 0. Real two-process HTTP qualification passed with independent disposable accounts, duplicate import, offline edits/conflicts, process restarts and stale deletion replay. No production data, APK, app layout or voice changes. Phase documents 22, 23 and 24 plus MEMORY_SYNC.md and sanitized qualification evidence saved. Core-only scope; archive/notes/journal adapters remain next.

@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "scope": "core-memory",
+  "separate_processes": true,
+  "real_authenticated_http": true,
+  "owner_cli": true,
+  "idempotent_import": true,
+  "offline_conflict_resolution": true,
+  "peer_offline_edit": true,
+  "restart_identity": true,
+  "deletion_survives_restart_and_stale_replay": true,
+  "production_data_touched": false,
+  "android_deployment_tested": false
+}

@@ -865,3 +865,7 @@ Disposable DATA_DIR pytest run covering pending memory, shared account API, pers
 ## 2026-11-29 — Backend phase 21
 
 Disposable DATA_DIR + PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_persona_writer_state.py tests/test_core_memory_edits.py tests/test_pending_memory.py tests/test_shared_memory_backend.py tests/test_core_memory_limits.py tests/test_persona_writer_v3_schema.py tests/test_care_engine_persona.py tests/test_auth_delete.py tests/test_local_single_device_mode.py tests/test_android_embedded_shell.py tests/test_fast_local_chat.py: exit 0, 138 passed, 1 optional live-model skip. Verified actual worker callback handling of failure and new arrivals, persisted backoff and account-scoped status. Phase 20 known baseline storage-wrapper test failure remains documented separately. Push attempt failed on unavailable HTTPS authentication; no remote synchronization claim.
+
+## 2026-11-29 — Backend phases 22–24
+
+Disposable DATA_DIR/PYTHONPATH=. combined pytest command in docs/verification/backend_22_24/EVIDENCE.md: exit 0, 179 passed, 1 optional live-model skip. New tests include 20 protocol, 9 authenticated API and 3 owner CLI cases. Actual two-process localhost HTTP/auth/core-storage/CLI qualification exited 0 and saved sanitized http_qualification.json. Initial sandbox bind restriction used an authorized local-only execution; a replay-source fixture and overly exact cache-header assertion were corrected. Python compilation and CLI help passed. No Android/GUI/voice/model execution or complete-account-sync claim.

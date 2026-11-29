@@ -126,3 +126,7 @@ Each account owns memory/_slots/pending_chat.sqlite3. Pending entries are commit
 ## Backend phase 21 — Persona work lifecycle
 
 Persona state records failure_count and retry_after. Failures retain bounded pending input; successful asynchronous writers subtract only their input snapshot. One persona worker runs per account instance. Eligible persisted work resumes on later authenticated requests/chat batches. Processing status exposes counts and retry metadata without transcript content. At-least-once replay, global forgetting and independent replicas remain separate concerns.
+
+## Backend phases 22–24 — Core-memory replica exchange
+
+An account-local memory_replica.sqlite3 records replica identity, approved peer IDs, per-block version vectors, conflicts and durable application intents. Core JSON remains the application projection and uses its existing revision CAS. Interrupted imports recover or retain a competing local edit as a conflict. Deletions persist as tombstones; there is no timestamp-based winner. Local owner APIs and CLI exchange strict core-memory packets without auth/provider/account files. One process owns each replica store. Full archive/notes/journal sync and device transport remain separate.

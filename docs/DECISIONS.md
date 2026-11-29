@@ -141,3 +141,7 @@
 ## 2026-11-29 — Return to backend-first work
 
 The owner reaffirmed that app design belongs at the end and authorized continuous backend progress. Keep the qualified phone voice prototype unchanged. Prioritize durable account memory, correction safety and pending-work recovery before independent-replica synchronization. Core-block clearing is scoped and must not be presented as global forgetting.
+
+## 2026-11-29 — Independent core-memory replicas
+
+Owner requested backend progress together as a batch. Implemented phases 22–24 without app design changes. Use independent account-local causal replicas, explicit peer approval, retained tombstones and reviewed conflicts. Do not enable the older PostgreSQL whole-file overwrite sync for this path. First scope is core human/persona only; other data need explicit adapters. Portable exchange is owner-initiated through loopback APIs, with no copied credentials and no automatically exposed listener. Replica IDs map approved copies; they are not sender signatures.
