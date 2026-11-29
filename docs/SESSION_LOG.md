@@ -966,3 +966,7 @@ Verified denial and two capture interruptions on the Motorola. Fixed denial feed
 ## 2026-11-29 — Backend phase 19
 
 Returned to backend-first scope at owner direction. Implemented authenticated revision-checked core-memory correction/clearing, atomic saves, stale persona/compaction protection, and startup preservation. Tested fresh-process persistence and account isolation. 83 tests passed, one optional live-model test skipped, exit 0. No app or device changes. Next: durable pending-memory queue. See docs/phases/PHASE_BACKEND_19.md.
+
+## 2026-11-29 — Backend phase 20
+
+Added account-local SQLite pending memory work, restart recovery, transactional claims, success acknowledgments, retained failed entries and explicit count/retry APIs. Logout stops future retries. 90 tests passed, one known baseline static storage-wrapper assertion deselected; separate user-isolation regression passed with legacy warnings. No app changes or live model claims. Next: downstream persona failure/concurrent-state reset repair. See docs/phases/PHASE_BACKEND_20.md.

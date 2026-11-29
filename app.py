@@ -129,6 +129,12 @@ def _before_request():
         except Exception as _e:
             # Curator startup must never break a request
             print(f"[curator] start_loop_for_user failed: {_e}")
+        try:
+            if getattr(g, "user_id", None) and getattr(g, "user_data_dir", None):
+                from sleep_agent import resume_pending_for_current_user
+                resume_pending_for_current_user()
+        except Exception as _e:
+            print(f"[SleepAgent] resume failed: {type(_e).__name__}")
     return result
 
 
@@ -2027,6 +2033,20 @@ def api_edit_core_memory(label):
 
 
 # ===== Notification Endpoints =====
+
+
+@app.route("/api/memory-processing", methods=["GET", "POST"])
+def api_memory_processing():
+    """Inspect account work counts or explicitly retry previously failed work."""
+    from sleep_agent import get_sleep_agent
+
+    agent = get_sleep_agent()
+    if request.method == "GET":
+        return jsonify({"ok": True, **agent.processing_status()})
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict) or payload.get("action") != "retry_failed":
+        return jsonify({"ok": False, "error": "action must be retry_failed"}), 400
+    return jsonify({"ok": True, "retried": agent.retry_failed()})
 
 @app.route("/api/notifications/pending", methods=["GET"])
 def api_notifications_pending():

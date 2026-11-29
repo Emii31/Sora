@@ -36,3 +36,5 @@ Phone-first phase 12 verified local model import and a Motorola voice reply with
 ## Active backend plan — 2026-11-29
 
 This checkpoint supersedes earlier next-step suggestions above; those remain historical. Backend phase 19 verifies revision-checked memory correction, atomic storage and protection against stale background output. Next: phase 20 durable pending-memory processing and restart recovery, then qualify independent phone/laptop memory synchronization. The Motorola remains primary; app design, 3D/avatar, island and final packaging remain deferred. Approved voice settings are held unchanged.
+
+Backend phase 20 completed account-local pending work durability and explicit failed-work retry. Next backend phase 21 addresses accumulated persona-state loss on failure and concurrent arrivals, then qualify independent-replica synchronization. Final app work remains deferred.

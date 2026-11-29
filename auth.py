@@ -1149,7 +1149,9 @@ def _cleanup_user_singletons(user_id: str) -> None:
         sa_mod = sys.modules.get("sleep_agent")
         if sa_mod is not None:
             inst = getattr(sa_mod, "_instances", {}).get(user_id)
-            if inst is not None and hasattr(inst, "_cancel_timer"):
+            if inst is not None and hasattr(inst, "stop"):
+                inst.stop()
+            elif inst is not None and hasattr(inst, "_cancel_timer"):
                 inst._cancel_timer()
         # screen_sleep_agent removed 2026-05-16; replaced by per-screenshot
         # async fork in screen_analyzer.analyze — no per-user instance to clean.

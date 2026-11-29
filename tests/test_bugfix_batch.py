@@ -199,11 +199,13 @@ def test_memory_concurrent_writes():
 # High #6: Max retry counter
 # ============================================================
 
-def test_sleep_agent_max_retries():
-    """SleepAgent should drop messages after MAX_RETRIES failures."""
+def test_sleep_agent_max_retries(tmp_path, monkeypatch):
+    """SleepAgent parks failed messages durably after bounded retries."""
     from sleep_agent import SleepAgent, MAX_RETRIES
 
-    agent = SleepAgent()
+    agent = SleepAgent(user_id="retry-test", user_data_dir=str(tmp_path))
+    monkeypatch.setattr(agent, "_reset_timer", lambda: None)
+    monkeypatch.setattr(agent, "_push_user_context", lambda: True)
     call_count = [0]
 
     def failing_process(batch):
@@ -213,7 +215,7 @@ def test_sleep_agent_max_retries():
     agent._process_batch = failing_process
 
     # Enqueue a message
-    agent._queue = [{"role": "user", "text": "test", "time": "2026-03-30T10:00:00"}]
+    agent.enqueue("user", "test", "2026-03-30T10:00:00")
 
     # Flush multiple times
     for i in range(MAX_RETRIES + 2):
@@ -225,9 +227,9 @@ def test_sleep_agent_max_retries():
         f"Queue should be empty after {MAX_RETRIES} retries, got {agent.pending_count()}"
     assert call_count[0] == MAX_RETRIES + 1, \
         f"Expected {MAX_RETRIES + 1} attempts, got {call_count[0]}"
+    assert agent._store().failed_count() == 1
 
-    print("TEST: sleep_agent drops batch after MAX_RETRIES")
-    print(f"  [PASS] batch dropped after {MAX_RETRIES} retries ({call_count[0]} attempts)")
+    print("TEST: sleep_agent retains failed work after MAX_RETRIES")
 
 
 # test_summarizer_max_retries removed 2026-05-08 — summarizer.py was

@@ -27,6 +27,7 @@ Pipeline (v3, 2026-05-13):
 from __future__ import annotations
 
 import threading
+import os
 from datetime import datetime
 
 import core_memory
@@ -64,10 +65,26 @@ class SleepAgent:
                 user_data_dir = None
         self._user_data_dir = user_data_dir
 
-        self._queue: list[dict] = []
         self._lock = threading.Lock()
         self._timer: threading.Timer | None = None
         self._running = False
+        self._stopped = False
+        self._pending = None
+        if user_id != "_admin" and not user_data_dir:
+            raise ValueError("Account data directory is required for memory processing")
+        root = user_data_dir or memory._get_data_dir()
+        self._queue_path = os.path.join(root, "memory", "_slots", "pending_chat.sqlite3")
+        if os.path.exists(self._queue_path):
+            self._store()
+            if self.pending_count():
+                self._reset_timer()
+
+    def _store(self):
+        # Call while holding the agent lock, except during construction.
+        if self._pending is None:
+            from pending_memory import PendingMemory
+            self._pending = PendingMemory(self._queue_path)
+        return self._pending
 
     def _push_user_context(self):
         """Push Flask app context with this user's g bindings."""
@@ -107,8 +124,8 @@ class SleepAgent:
         if image:
             entry["image"] = image
         with self._lock:
-            self._queue.append(entry)
-            queue_len = len(self._queue)
+            self._store().enqueue(entry)
+            queue_len = self._store().count()
 
         self._reset_timer()
 
@@ -118,6 +135,8 @@ class SleepAgent:
 
     def _reset_timer(self):
         self._cancel_timer()
+        if self._stopped:
+            return
         self._timer = threading.Timer(DEBOUNCE_SECONDS, self._flush_async)
         self._timer.daemon = True
         self._timer.start()
@@ -127,37 +146,39 @@ class SleepAgent:
             self._timer.cancel()
             self._timer = None
 
+    def stop(self):
+        """Stop future retries on logout; durable pending work remains on disk."""
+        self._stopped = True
+        self._cancel_timer()
+
     def _flush_async(self):
         t = threading.Thread(target=self._do_flush, daemon=True)
         t.start()
 
     def _do_flush(self):
         with self._lock:
-            if not self._queue:
+            if self._running or self._stopped:
                 return
-            if self._running:
+            if self._pending is None and not os.path.exists(self._queue_path):
+                return
+            claimed = self._store().claim(MAX_QUEUE_SIZE)
+            if not claimed:
                 return
             self._running = True
-            batch = list(self._queue)
-            self._queue.clear()
+            identifiers = [identifier for identifier, _ in claimed]
+            batch = [entry for _, entry in claimed]
 
         # Restore this user's Flask context so memory/core_memory writes go to
         # the correct user's data dir.
         ctx = self._push_user_context()
         try:
+            if self._user_data_dir and ctx is None:
+                raise RuntimeError("Account context unavailable")
             self._process_batch(batch)
+            self._store().acknowledge(identifiers)
         except Exception as e:
             print(f"[SleepAgent] Error for {self._user_id}: {e}")
-            # Re-queue with retry counter; drop if max retries exceeded
-            retries = batch[0].get("_retries", 0) + 1 if batch else 1
-            if retries <= MAX_RETRIES:
-                for msg in batch:
-                    msg["_retries"] = retries
-                with self._lock:
-                    self._queue = batch + self._queue
-                print(f"[SleepAgent] Re-queued batch (retry {retries}/{MAX_RETRIES})")
-            else:
-                print(f"[SleepAgent] Dropping batch after {MAX_RETRIES} retries")
+            self._store().retry(identifiers, type(e).__name__, MAX_RETRIES + 1)
         finally:
             if ctx is not None:
                 try:
@@ -166,6 +187,9 @@ class SleepAgent:
                     pass
             with self._lock:
                 self._running = False
+                pending = self._store().count()
+            if pending:
+                self._reset_timer()
 
     def _process_batch(self, messages: list[dict]):
         """v3 batch handler:
@@ -184,8 +208,7 @@ class SleepAgent:
             import persona_writer_state as pws
             from memory_prompts_v3 import call_slot_writer
         except Exception as e:
-            print(f"[SleepAgent] import failed: {e}; batch dropped")
-            return
+            raise RuntimeError("Memory writer imports unavailable") from e
 
         # Gather Slot Writer inputs
         user_name = (identity.get_user_name() or "").strip() or "用户"
@@ -255,10 +278,10 @@ class SleepAgent:
         )
 
         slot_writes_dispatched = []
+        write_failed = False
         completed_titles = []
         if slot_result is None:
-            print("[SleepAgent] Slot Writer retry exhausted; "
-                  "batch dropped (per design: no fallback)")
+            raise RuntimeError("Slot writer returned no result")
         else:
             completed_titles = slot_result.completed_commitments or []
             # 2026-05-16: chat 路径不再给 Pass 4 喂对话原文. Slot Writer 已经把
@@ -288,10 +311,15 @@ class SleepAgent:
                         except Exception:
                             pass
                     else:
+                        write_failed = True
                         print(f"[SleepAgent] slot_write failed: "
                               f"{r.get('reason')}")
                 except Exception as e:
+                    write_failed = True
                     print(f"[SleepAgent] slot_write exception: {e}")
+
+        if write_failed:
+            raise RuntimeError("One or more memory writes failed")
 
         # ─── Auto-complete commitments ───
         completed_count = 0
@@ -316,10 +344,7 @@ class SleepAgent:
                 print(f"[SleepAgent] commitment tool failed: {e}")
 
         # ─── Step 2: record batch in persona_writer_state ───
-        try:
-            pws.record_batch(messages, slot_writes_dispatched)
-        except Exception as e:
-            print(f"[SleepAgent] persona_writer_state.record_batch failed: {e}")
+        pws.record_batch(messages, slot_writes_dispatched)
 
         # ─── Step 3: maybe trigger Persona Writer ───
         if pws.should_run():
@@ -498,11 +523,27 @@ class SleepAgent:
 
     def pending_count(self) -> int:
         with self._lock:
-            return len(self._queue)
+            if self._pending is None and not os.path.exists(self._queue_path):
+                return 0
+            return self._store().count()
+
+    def processing_status(self):
+        with self._lock:
+            if self._pending is None and not os.path.exists(self._queue_path):
+                return {"pending": 0, "running": 0, "failed": 0}
+            return self._store().status()
+
+    def retry_failed(self):
+        with self._lock:
+            count = self._store().requeue_failed()
+        if count:
+            self._reset_timer()
+        return count
 
 
 # Singleton
 _instances: dict[str, SleepAgent] = {}
+_instances_lock = threading.Lock()
 
 
 def _current_user_id() -> str:
@@ -515,13 +556,22 @@ def _current_user_id() -> str:
 
 def get_sleep_agent() -> SleepAgent:
     uid = _current_user_id()
-    if uid not in _instances:
-        data_dir = None
-        if uid != "_admin":
-            try:
+    with _instances_lock:
+        if uid not in _instances:
+            data_dir = None
+            if uid != "_admin":
                 import auth as _auth
                 data_dir = _auth.get_user_data_dir(uid)
-            except Exception:
-                data_dir = None
-        _instances[uid] = SleepAgent(user_id=uid, user_data_dir=data_dir)
-    return _instances[uid]
+            _instances[uid] = SleepAgent(user_id=uid, user_data_dir=data_dir)
+        return _instances[uid]
+
+
+def resume_pending_for_current_user():
+    """Resume saved work on the first authenticated request after restart."""
+    uid = _current_user_id()
+    if uid == "_admin":
+        return
+    import auth
+    path = os.path.join(auth.get_user_data_dir(uid), "memory", "_slots", "pending_chat.sqlite3")
+    if os.path.exists(path):
+        get_sleep_agent()

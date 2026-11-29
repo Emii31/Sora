@@ -134,3 +134,27 @@ def test_core_memory_revision_edits_are_account_scoped(shared_backend):
     assert client.patch(url, headers=headers, json={"content": "", "expected_revision": 1}).status_code == 200
     saved = client.get("/api/core-memory", headers=headers).get_json()["blocks"]["human"]
     assert saved["content"] == "" and saved["revision"] == 2
+
+
+def test_pending_memory_status_and_explicit_retry_are_account_scoped(shared_backend, tmp_path, monkeypatch):
+    import auth
+    import sleep_agent
+    from pending_memory import PendingMemory
+    monkeypatch.setattr(sleep_agent, "_instances", {})
+    monkeypatch.setattr(sleep_agent.SleepAgent, "_reset_timer", lambda self: None)
+    client = shared_backend.test_client()
+    first, second = [sign_in(client, code) for code in auth.generate_invitation_codes(2)]
+    path = tmp_path / "users" / first["user_id"] / "memory" / "_slots" / "pending_chat.sqlite3"
+    queue = PendingMemory(str(path))
+    queue.enqueue({"role": "user", "text": "Private message"})
+    identifiers = [key for key, _ in queue.claim(12)]
+    queue.retry(identifiers, "RuntimeError", 1)
+    url = "/api/memory-processing"
+    assert client.get(url).status_code == 401
+    status = client.get(url, headers=bearer(first)).get_json()
+    assert status == {"ok": True, "pending": 0, "running": 0, "failed": 1}
+    assert client.get(url, headers=bearer(second)).get_json()["failed"] == 0
+    assert client.post(url, headers=bearer(first), json={}).status_code == 400
+    response = client.post(url, headers=bearer(first), json={"action": "retry_failed"})
+    assert response.get_json() == {"ok": True, "retried": 1}
+    assert client.get(url, headers=bearer(first)).get_json()["pending"] == 1

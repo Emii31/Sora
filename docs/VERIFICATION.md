@@ -857,3 +857,7 @@ The final installed APK passed denial, Home and screen-off device checks. The te
 ## 2026-11-29 — Backend phase 19
 
 Isolated DATA_DIR, PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_core_memory_edits.py tests/test_core_memory_limits.py tests/test_shared_memory_backend.py tests/test_persona_writer_state.py tests/test_persona_writer_v3_schema.py tests/test_fast_local_chat.py tests/test_auth_delete.py: exit 0, 83 passed, 1 optional live-model skip. Real Flask tests verified authentication, validation, revision conflicts and cross-account isolation. Fresh subprocess verified saved data; injected rename failure preserved prior bytes. No live Android/LLM verification; replica sync and global forgetting remain unfinished.
+
+## 2026-11-29 — Backend phase 20
+
+Disposable DATA_DIR pytest run covering pending memory, shared account API, persona state, core memory, authentication deletion and bugfix regressions: exit 0, 90 passed, 1 deselected. Verified real subprocess crash/recovery and account-isolated Flask status/retry. Initial broader run: 93 passed, 1 failed (existing test_atomic_json_write checks the wrapper instead of its unchanged helper), six legacy warnings. Storage implementation has no diff against starting checkpoint c7d7b84. At-least-once replay and downstream persona reset limitations remain documented; no Android deployment claim.

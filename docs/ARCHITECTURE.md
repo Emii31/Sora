@@ -118,3 +118,7 @@ The Android debug voice app imports approved model files through the system pick
 ## Backend phase 19 — Core memory mutations
 
 Core-memory blocks retain value/label/limit with additive revision and initialized metadata. GET snapshots include exact content and revision; authenticated PATCH requires expected_revision and returns conflict on stale state. Compaction and background persona updates validate their input revision before writing. Storage uses a flushed temporary file and atomic replacement. This is single-process concurrency protection, not replica synchronization or global forgetting.
+
+## Backend phase 20 — Pending memory durability
+
+Each account owns memory/_slots/pending_chat.sqlite3. Pending entries are committed before debounce, claimed transactionally, recovered from interrupted running state after restart and removed only after successful batch processing. Failed work is retained after bounded retries. Account-authenticated /api/memory-processing exposes counts and explicit retry_failed, without transcript contents. One active backend process owns a database; delivery is at least once, not replica synchronization.

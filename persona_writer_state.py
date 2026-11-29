@@ -230,7 +230,8 @@ def record_batch(batch: list[dict], slot_writes: list[dict]) -> dict:
             }
             meta["pending_new_slots"].append(entry)
         meta["pending_new_slots"] = _trim_new_slots(meta["pending_new_slots"])
-        save_meta(meta)
+        if not save_meta(meta):
+            raise OSError("Could not persist pending persona batch")
         return meta
 
 
