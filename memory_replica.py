@@ -53,14 +53,16 @@ def joined(left, right):
     return result
 
 
-def validate_record(record):
+def validate_record(record, adapter=None):
     if not isinstance(record, dict) or set(record) != {"key", "content", "clock", "sha256"}:
         raise SyncError("Invalid memory record")
-    if record["key"] not in LABELS:
-        raise SyncError("Only human and persona core blocks can be synchronized")
+    allowed = adapter.valid_key(record["key"]) if adapter else record["key"] in LABELS
+    if not allowed:
+        raise SyncError("Unsupported memory record key")
     content = record["content"]
-    if content is not None and (not isinstance(content, str) or not 1 <= len(content) <= 5000):
-        raise SyncError("Memory content must be null or 1 to 5000 characters")
+    limit = getattr(adapter, "max_chars", 5000)
+    if content is not None and (not isinstance(content, str) or not 1 <= len(content) <= limit):
+        raise SyncError("Memory content must be null or within the record size limit")
     try:
         canonical(record).encode("utf-8")
     except UnicodeError:
@@ -76,6 +78,8 @@ def validate_record(record):
         raise SyncError("Nonempty memories need a causal version")
     if record["sha256"] != digest(content):
         raise SyncError("Memory content checksum mismatch")
+    if adapter and content is not None:
+        adapter.validate_content(record["key"], content)
     return record
 
 
@@ -91,9 +95,11 @@ class CoreBlocks:
 
 
 class MemoryReplica:
-    def __init__(self, path, blocks=None):
+    def __init__(self, path, blocks=None, *, identity=None, peers=None):
         self.path = str(Path(path).absolute())
         self.blocks = blocks or CoreBlocks()
+        self.adapter = self.blocks if hasattr(self.blocks, "valid_key") else None
+        self.scope = getattr(self.blocks, "scope", "core-memory")
         with _locks_guard:
             self.lock = _locks.setdefault(self.path, threading.RLock())
         with self._session() as db:
@@ -108,8 +114,16 @@ class MemoryReplica:
                     key TEXT PRIMARY KEY, incoming TEXT NOT NULL, before_clock TEXT NOT NULL,
                     expected_revision INTEGER NOT NULL);
             """)
-            db.execute("INSERT OR IGNORE INTO metadata VALUES ('replica_id', ?)", (str(uuid4()),))
+            db.execute("INSERT OR IGNORE INTO metadata VALUES ('replica_id', ?)", (identity or str(uuid4()),))
             self.id = db.execute("SELECT value FROM metadata WHERE key='replica_id'").fetchone()[0]
+            if identity is not None and self.id != identity:
+                raise SyncError("Replica identity mismatch; keep the existing account stores together", 409)
+            db.execute("INSERT OR IGNORE INTO metadata VALUES ('scope', ?)", (self.scope,))
+            if db.execute("SELECT value FROM metadata WHERE key='scope'").fetchone()[0] != self.scope:
+                raise SyncError("Replica storage scope mismatch", 409)
+            if peers is not None:
+                db.execute("DELETE FROM peers")
+                db.executemany("INSERT INTO peers VALUES (?)", [(peer,) for peer in peers])
 
     @contextmanager
     def _session(self):
@@ -124,7 +138,7 @@ class MemoryReplica:
 
     def identity(self):
         with self._session() as db:
-            return {"replica_id": self.id, "protocol": 1, "scope": "core-memory",
+            return {"replica_id": self.id, "protocol": 1, "scope": self.scope,
                     "peers": [row[0] for row in db.execute("SELECT id FROM peers ORDER BY id")]}
 
     def trust(self, peer):
@@ -179,16 +193,23 @@ class MemoryReplica:
         for row in db.execute("SELECT * FROM applications ORDER BY key").fetchall():
             incoming = json.loads(row["incoming"])
             key = row["key"]
-            actual = self.blocks.read()[key]
+            actual = self.blocks.read().get(key, {"content": None, "revision": 0})
             expected = row["expected_revision"]
-            already_applied = (actual["content"] or None) == incoming["content"] and actual["revision"] == expected + 1
-            if actual["revision"] == expected:
-                result = self.blocks.write(key, incoming["content"], expected)
+            already_applied = ((actual["content"] or None) == incoming["content"] and
+                (self.adapter is not None or actual["revision"] == expected + 1))
+            if self.adapter is not None and hasattr(self.adapter, "applied"):
+                already_applied = self.adapter.applied(key, incoming["content"])
+            if actual["revision"] == expected or (self.adapter is not None and not already_applied):
+                if self.adapter is not None:
+                    previous, _ = self._record(db, key)
+                    result = self.adapter.resume(key, incoming["content"], expected, previous["content"])
+                else:
+                    result = self.blocks.write(key, incoming["content"], expected)
                 if result.get("ok"):
                     actual = {"content": incoming["content"] or "", "revision": result["revision"]}
                     already_applied = True
                 else:
-                    actual = self.blocks.read()[key]
+                    actual = self.blocks.read().get(key, {"content": None, "revision": 0})
             if already_applied:
                 self._put(db, incoming, actual["revision"])
             else:
@@ -204,38 +225,67 @@ class MemoryReplica:
     def _scan(self, db):
         self._recover(db)
         blocks = self.blocks.read()
-        for key in LABELS:
-            actual = blocks[key]
+        keys = (set(blocks) | {row[0] for row in db.execute("SELECT key FROM records")}
+                if self.adapter else set(LABELS))
+        for key in sorted(keys):
+            actual = blocks.get(key, {"content": None, "revision": 0})
             content = actual["content"] or None
             record, seen = self._record(db, key)
-            if content != record["content"] or (seen != actual["revision"] and (seen >= 0 or actual["revision"] > 0)):
+            if content != record["content"] or (seen != actual["revision"] and (seen != -1 or actual["revision"] != 0)):
                 record.update(content=content, clock=self._tick(record["clock"]), sha256=digest(content))
             self._put(db, record, actual["revision"])
 
     def export(self):
         with self._session() as db:
             self._scan(db)
-            records = [validate_record(self._record(db, key)[0]) for key in LABELS]
-            return {"protocol": 1, "scope": "core-memory", "replica_id": self.id, "records": records}
+            keys = ([row[0] for row in db.execute("SELECT key FROM records ORDER BY key")]
+                    if self.adapter else LABELS)
+            records = [validate_record(self._record(db, key)[0], self.adapter) for key in keys]
+            return {"protocol": 1, "scope": self.scope, "replica_id": self.id, "records": records}
+
+    def export_page(self, after="", snapshot=None, limit=4):
+        with self._session() as db:
+            self._scan(db)
+            keys = [row[0] for row in db.execute("SELECT key FROM records ORDER BY key")]
+            version = digest([(key, self._record(db, key)[0]) for key in keys])
+            if snapshot is not None and snapshot != version:
+                raise SyncError("Memory changed during export; start a fresh export", 409)
+            remaining = [key for key in keys if key > after]
+            page = remaining[:limit]
+            return {"bundle": {"protocol": 1, "scope": self.scope, "replica_id": self.id,
+                    "records": [validate_record(self._record(db, key)[0], self.adapter) for key in page]},
+                    "snapshot": version, "next_cursor": page[-1] if len(remaining) > limit else None}
 
     def _apply(self, db, incoming, current):
         _, seen_revision = self._record(db, incoming["key"])
+        if seen_revision == -1:
+            seen_revision = 0
         # Record the compare-and-set intent before touching the JSON projection.
         db.execute("INSERT INTO applications VALUES (?, ?, ?, ?)",
                    (incoming["key"], canonical(incoming), canonical(current["clock"]), seen_revision))
+        if self.scope in {"archival-memory", "journals"}:
+            db.execute("INSERT OR REPLACE INTO metadata VALUES ('index_pending', '1')")
         db.commit()
         self._recover(db)
+
+    def recover_pending(self):
+        with self._session() as db:
+            self._recover(db)
+
+    def index_complete(self):
+        with self._session() as db:
+            db.execute("INSERT OR REPLACE INTO metadata VALUES ('index_pending', '0')")
 
     def receive(self, bundle):
         if (not isinstance(bundle, dict) or set(bundle) != {"protocol", "scope", "replica_id", "records"}
                 or type(bundle.get("protocol")) is not int or bundle["protocol"] != 1
-                or bundle.get("scope") != "core-memory"):
+                or bundle.get("scope") != self.scope):
             raise SyncError("Unsupported memory sync bundle")
         source = replica_id(bundle["replica_id"])
         incoming = bundle["records"]
-        if not isinstance(incoming, list) or not 1 <= len(incoming) <= len(LABELS):
-            raise SyncError("A bundle needs one or two core-memory records")
-        records = [validate_record(item) for item in incoming]
+        if not isinstance(incoming, list) or not (0 if self.adapter else 1) <= len(incoming) <= (4 if self.adapter else 2):
+            raise SyncError("Invalid record count for this memory scope")
+        records = [validate_record(item, self.adapter) for item in incoming]
         if len({item["key"] for item in records}) != len(records):
             raise SyncError("Duplicate memory records")
         with self._session() as db:

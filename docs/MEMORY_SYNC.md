@@ -47,3 +47,22 @@ Clearing a core block travels as a retained tombstone. Old packets cannot resurr
 ```
 
 This uses only disposable accounts, synthetic memory and localhost HTTP servers. It needs permission to bind loopback sockets, starts no model and removes its temporary account directories afterward.
+
+## Phase 25 — Notes, archival memory and journals
+
+The same approved replica IDs now cover three typed datasets. Keep using the ordinary identity/trust commands once per device. Add --dataset notes, --dataset archive or --dataset journals before the subcommand:
+
+```bash
+.venv/bin/python scripts/memory_sync.py --config LOCAL_CONFIG --port PORT --dataset notes export --out /private/path/notes.json
+.venv/bin/python scripts/memory_sync.py --config LOCAL_CONFIG --port PORT --dataset notes import --file /private/path/notes.json
+.venv/bin/python scripts/memory_sync.py --config LOCAL_CONFIG --port PORT --dataset archive conflicts --out /private/path/archive-review.json
+.venv/bin/python scripts/memory_sync.py --config LOCAL_CONFIG --port PORT --dataset archive resolve --id CONFLICT_ID --expected-version REVIEWED_VERSION --choice incoming
+```
+
+Notes keep their IDs and creation dates; revisions remain local to each backend. Managed slots include metadata and their canonical main.md file as a unit. Journals include structured JSON and their Markdown twin. Standalone Markdown is supported under the normal memory domains; internal writer queues and generated index.md are excluded. The index is rebuilt locally.
+
+Export collects snapshot-checked pages before publishing a private file. If memory changes during collection, export fails without writing the output; retry with a fresh filename. Imports are resumable across pages, not one whole-library transaction. A failed import or unfinished index rebuild recovers before ordinary memory-consuming requests. Other account authentication/management remains usable.
+
+Record size is bounded to 65,536 characters, pages to four records, and private CLI packages to 32 MiB. Existing causal-device/conflict limits remain. Noncanonical legacy slot paths fail closed; orphan main.md and Markdown-only legacy journals are not migrated. No attachments, model/provider/account files, identity fields or chat history are copied by these adapters. Packages remain owner-only plaintext and must use trusted local transfer.
+
+The previously described core-only limitation is superseded for these supported datasets. This remains backend portable exchange; automatic transport and the installed phone app have not been changed.

@@ -118,6 +118,15 @@ def _before_request():
                 return jsonify({"error": "Android client authorization required"}), 403
     import auth
     result = auth.check_request(request)
+    reads_memory = request.path.startswith(("/api/chat", "/api/companion", "/api/memory/",
+                                            "/api/core-memory", "/api/journal", "/api/notes"))
+    if result is None and reads_memory and not _is_client_mode and getattr(g, "user_data_dir", None):
+        try:
+            from memory_sync_api import recover_account_imports
+            recover_account_imports()
+        except Exception as exc:
+            print(f"[MemorySync] recovery unavailable: {type(exc).__name__}")
+            return jsonify({"ok": False, "error": "A prior memory import needs recovery; retry this request"}), 503
     # First-touch hook: start the per-user Curator background loop on the
     # server (not on DMG client shells). Idempotent — re-calling for the
     # same user is a no-op.

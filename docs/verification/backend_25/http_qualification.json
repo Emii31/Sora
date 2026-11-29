@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "datasets": [
+    "notes",
+    "archive",
+    "journals"
+  ],
+  "separate_processes": true,
+  "real_http_and_cli": true,
+  "paged_export": true,
+  "shared_peer_identity": true,
+  "existing_data_readers": true,
+  "journal_markdown_twin": true,
+  "note_conflict_resolution": true,
+  "restart_persistence": true,
+  "note_deletion_and_stale_replay": true,
+  "production_data_touched": false,
+  "android_deployment_tested": false
+}

@@ -223,3 +223,9 @@ def test_forged_future_local_clock_is_rejected(replicas):
     with pytest.raises(SyncError, match="unknown local version"):
         laptop.receive(bundle)
     assert laptop_blocks.read()["human"]["content"] == ""
+
+
+def test_core_scope_does_not_expand_to_unrelated_legacy_blocks(replicas):
+    phone, laptop, phone_blocks, laptop_blocks = replicas
+    phone_blocks.values["unrelated"] = {"content": "Outside the core sync scope", "revision": 1, "limit": 5000}
+    assert [item["key"] for item in phone.export()["records"]] == ["human", "persona"]

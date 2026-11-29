@@ -44,3 +44,7 @@ Backend phase 21 preserves failed persona work and newer arrivals with persisted
 ## Backend synchronization checkpoint — 2026-11-29
 
 Phases 22–24 implement offline core-memory replica exchange and qualify it across real disposable HTTP processes. Current scope is human/persona, not complete account synchronization. Next backend adapter work covers archival slots, notes and journal; device transport, installed Android integration and app design remain deferred. Qualified voice settings stay unchanged.
+
+## Backend phase 25 checkpoint — 2026-11-29
+
+Notes, canonical archival slots/supported Markdown and structured journal twins now have typed replica adapters, paging and import/index recovery. Verified with 200 passing tests, one optional skip and separate-process HTTP qualifiers. Next backend milestone is scoped paired-device transport over the existing TLS boundary; the installed Android app and final design remain deferred. Identity fields, raw chat, uploads and legacy-format migration are not yet synchronized.

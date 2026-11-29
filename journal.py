@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 from datetime import datetime, timedelta
 
 import memory
@@ -39,6 +40,7 @@ import user_settings
 
 
 JOURNAL_SCHEMA_VERSION = 2
+_journal_lock = threading.RLock()
 
 
 # ---------------------------------------------------------------------------
@@ -64,6 +66,12 @@ def _md_path(date_str: str) -> str:
 # ---------------------------------------------------------------------------
 
 def get_journal(date_str: str) -> dict | None:
+    """Read a journal while coordinating with replica imports."""
+    with _journal_lock:
+        return _get_journal_unlocked(date_str)
+
+
+def _get_journal_unlocked(date_str: str) -> dict | None:
     """Return journal JSON for date, or None if missing/invalid."""
     p = _json_path(date_str)
     if not os.path.exists(p):
@@ -899,6 +907,12 @@ def generate_daily_journal(date_str: str, force: bool = False) -> dict | None:
 
 
 def _save_journal(date_str: str, journal: dict):
+    """Write journal twins while excluding concurrent replica imports."""
+    with _journal_lock:
+        _save_journal_unlocked(date_str, journal)
+
+
+def _save_journal_unlocked(date_str: str, journal: dict):
     path = _json_path(date_str)
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:

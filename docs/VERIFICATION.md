@@ -873,3 +873,7 @@ Disposable DATA_DIR/PYTHONPATH=. combined pytest command in docs/verification/ba
 ### Backend 22–24 publication
 
 Local implementation checkpoint 5003c68; origin push exit 128, HTTPS authentication unavailable. No successful publication or remote HEAD match claimed. Working tree was clean before adding this publication record.
+
+## 2026-11-29 — Backend phase 25
+
+Exact commands in docs/verification/backend_25/EVIDENCE.md. Final isolated pytest exit 0: 200 passed, 1 optional live-model skip. Dataset and core separate-process HTTP/CLI qualification each exited 0; reports saved as http_qualification.json and core_compatibility.json. Tested notes paging/revisions, slot and journal twins, interruption/owner-edit recovery, index recovery, deletion replay, malformed records, symlink/traversal rejection and peer revocation. Compilation, CLI help and whitespace checks passed. Initial nonexistent test_journal_generation.py command exited 4 with no tests run, then corrected. No installed-device/model/global-forgetting or automatic-transport claims.

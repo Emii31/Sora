@@ -130,3 +130,7 @@ Persona state records failure_count and retry_after. Failures retain bounded pen
 ## Backend phases 22–24 — Core-memory replica exchange
 
 An account-local memory_replica.sqlite3 records replica identity, approved peer IDs, per-block version vectors, conflicts and durable application intents. Core JSON remains the application projection and uses its existing revision CAS. Interrupted imports recover or retain a competing local edit as a conflict. Deletions persist as tombstones; there is no timestamp-based winner. Local owner APIs and CLI exchange strict core-memory packets without auth/provider/account files. One process owns each replica store. Full archive/notes/journal sync and device transport remain separate.
+
+## Backend phase 25 — Typed memory datasets
+
+The causal engine now supports separate replica stores for notes, archive and journals sharing the core replica identity and approved peers. Notes project into the existing notes SQLite table using receiver-local revisions; slots and journals project as metadata/text or JSON/Markdown logical pairs. Durable intents recover compatible partial writes and retain competing owner changes as conflicts. Index rebuilds are tracked durably and retried before memory-consuming routes. Dataset exports use four-record pages with snapshot checking; CLI packages are private owner-selected files. Runtime queues/configuration/credentials and raw chat remain outside sync.

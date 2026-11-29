@@ -22,6 +22,20 @@ import app, auth, curator
 from werkzeug.serving import make_server
 curator.start_loop_for_user = lambda *args: None
 account = auth.get_or_create_local_single_device_user()
+marker = Path(auth.get_user_data_dir(account['user_id'])) / '.dataset-qualified'
+if os.environ.get('SORA_SYNC_QUALIFY_DATASETS') == '1' and not marker.exists():
+    import memory, memory_router, notes_api, journal
+    with app.app.test_request_context('/api/core-memory', headers={'Authorization': 'Bearer ' + account['token']}):
+        assert auth.check_request() is None
+        for number in range(6):
+            notes_api.create_personal_note('Synthetic note ' + str(number), 'Green tea ' + str(number))
+        memory.write_file('projects/qualify/main.md', 'Synthetic archival project')
+        memory.write_file('self/preferences.md', 'Synthetic green tea preference')
+        memory_router.upsert_slot('project', {'id': 'qualify', 'title': 'Synthetic project',
+            'main_file': 'projects/qualify/main.md', 'status': 'active', 'aliases': [], 'summary': 'Qualification'})
+        journal._save_journal('2026-11-29', {'date': '2026-11-29', 'title': 'Synthetic journal',
+            'narrative': 'A synthetic day with tea.', 'mood': {}, 'stats': {}, 'highlights': []})
+    marker.touch(mode=0o600)
 server = make_server('127.0.0.1', 0, app.app)
 path = Path(sys.argv[1])
 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -32,15 +46,17 @@ server.serve_forever()
 
 
 class Backend:
-    def __init__(self, directory):
+    def __init__(self, directory, seed_datasets=False):
         self.directory = directory
         directory.mkdir()
         self.process = None
+        self.seed_datasets = seed_datasets
 
     def start(self):
         ready = self.directory / "ready.json"
         ready.unlink(missing_ok=True)
         env = dict(os.environ, DATA_DIR=str(self.directory / "data"), PYTHONPATH=str(ROOT))
+        env["SORA_SYNC_QUALIFY_DATASETS"] = "1" if self.seed_datasets else "0"
         self.log = (self.directory / "server.log").open("ab")
         self.process = subprocess.Popen([sys.executable, "-c", SERVER_CODE, str(ready)],
                                         cwd=ROOT, env=env, stdout=self.log, stderr=self.log)
@@ -80,9 +96,9 @@ class Backend:
             connection.request(method, route, raw, headers={
                 "Authorization": "Bearer " + self.token, "Content-Type": "application/json"})
             with connection.getresponse() as response:
-                if response.status != 200:
+                if response.status not in {200, 201, 204}:
                     raise RuntimeError(f"Disposable backend request failed with HTTP {response.status}")
-                return json.loads(response.read())
+                return None if response.status == 204 else json.loads(response.read())
 
     def core(self):
         return self.request("GET", "/api/core-memory")["blocks"]["human"]

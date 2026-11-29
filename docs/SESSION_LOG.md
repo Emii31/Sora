@@ -982,3 +982,7 @@ Built causal core-memory replicas, durable apply recovery, explicit peer approva
 ### Backend 22–24 publication attempt
 
 Implementation committed as 5003c68. Authorized origin-only push reached GitHub and exited 128 because HTTPS authentication is unavailable (terminal prompts disabled). No force push or upstream activity. Recorded this result without credentials.
+
+## 2026-11-29 — Backend phase 25
+
+Implemented typed note/archive/journal adapters, shared replica identity/peer approvals, causal tombstones/conflicts, four-record snapshot paging, private CLI packages and recovery of paired files/index rebuilds before ordinary memory consumers. Existing storage readers and note revisions preserved. Final disposable regression: 200 passed, 1 optional live-model skip, exit 0. Both dataset and core HTTP qualifiers passed with independent synthetic accounts/processes. Initial wrong journal test filename was corrected before passing runs. No production data, installed app or voice changes. See docs/phases/PHASE_BACKEND_25.md and sanitized verification reports. Next: paired-device backend transport; publication still pending HTTPS authentication.

@@ -145,3 +145,7 @@ The owner reaffirmed that app design belongs at the end and authorized continuou
 ## 2026-11-29 — Independent core-memory replicas
 
 Owner requested backend progress together as a batch. Implemented phases 22–24 without app design changes. Use independent account-local causal replicas, explicit peer approval, retained tombstones and reviewed conflicts. Do not enable the older PostgreSQL whole-file overwrite sync for this path. First scope is core human/persona only; other data need explicit adapters. Portable exchange is owner-initiated through loopback APIs, with no copied credentials and no automatically exposed listener. Replica IDs map approved copies; they are not sender signatures.
+
+## 2026-11-29 — Backend phase 25 dataset scope
+
+Keep the existing account replica identity and peer approvals across typed datasets; do not copy whole account folders. Preserve notes UUIDs/created_at with local SQL revisions, pair slot catalogs with their main text, and pair structured journals with their Markdown twins. Regenerate derived indexes. Use bounded snapshot-checked pages and resumable imports. Reject unsupported legacy slot paths or linked paths instead of silently rewriting data. Automatic transport, legacy migration, global forgetting and final app integration remain separate milestones.

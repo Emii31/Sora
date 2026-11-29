@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phases 22–24 — Offline core-memory replica exchange
-- **Current status**: Core-memory causal replicas, account-isolated local APIs and private owner CLI implemented. Separate-process HTTP exchange/restart/deletion qualification passed. Regression: 179 passed, 1 optional skip. Publication remains pending GitHub authentication.
-- **Next action**: Add archival-slot, journal and notes synchronization adapters; retain explicit conflict/deletion behavior. Device transport and installed app integration remain deferred. See [Backend phase 24](phases/PHASE_BACKEND_24.md) and [owner workflow](MEMORY_SYNC.md).
+- **Phase**: Backend phase 25 — Notes, archival memory and journal synchronization
+- **Current status**: Typed notes/slot/Markdown/journal adapters, paged portable exchange and import/index recovery verified. Regression: 200 passed, 1 optional skip. Both new-dataset and existing-core HTTP qualifiers passed. Publication remains pending GitHub authentication.
+- **Next action**: Backend scoped device transport through the existing pairing/TLS boundary. Final app integration and design remain deferred. See [Backend phase 25](phases/PHASE_BACKEND_25.md) and [owner workflow](MEMORY_SYNC.md).

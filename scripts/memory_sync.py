@@ -1,4 +1,4 @@
-"""Exchange private core-memory bundles through a local Sora backend."""
+"""Exchange private memory bundles through a local Sora backend."""
 import argparse
 from contextlib import closing
 from http.client import HTTPConnection, HTTPException
@@ -13,6 +13,7 @@ from scripts.manage_private_pairing import owner_token
 
 MAX_REPLY = 8 * 1024 * 1024
 MAX_BUNDLE = 128 * 1024
+MAX_PACKAGE = 32 * 1024 * 1024
 
 
 def local_request(port, token, method, route, payload=None):
@@ -30,15 +31,38 @@ def local_request(port, token, method, route, payload=None):
             return None if response.status == 204 else json.loads(raw)
 
 
-def read_bundle(path):
+def read_bundle(path, limit=MAX_BUNDLE):
     with path.open("rb") as file:
-        raw = file.read(MAX_BUNDLE + 1)
-    if len(raw) > MAX_BUNDLE:
+        raw = file.read(limit + 1)
+    if len(raw) > limit:
         raise ValueError("The sync bundle is too large")
     value = json.loads(raw)
     if not isinstance(value, dict):
         raise ValueError("The sync bundle must contain a JSON object")
     return value
+
+
+def collect_pages(port, token, dataset, review=False):
+    prefix = f"datasets/{dataset}/"
+    after, version, pages, conflicts = "", None, [], []
+    while True:
+        if review:
+            result = local_request(port, token, "GET", prefix + "conflicts?after=" + after)
+            conflicts.extend(result["conflicts"])
+        else:
+            result = local_request(port, token, "POST", prefix + "export", {"after": after, "snapshot": version})
+            version = result["snapshot"]
+            pages.append(result["bundle"])
+        package = ({"conflicts": conflicts} if review else
+                   {"format": "sora-memory-pages-1", "dataset": dataset, "bundles": pages})
+        if len(json.dumps(package, ensure_ascii=False, indent=2).encode("utf-8")) + 1 > MAX_PACKAGE:
+            raise ValueError("The private export exceeds the supported package size")
+        cursor = result["next_cursor"]
+        if cursor is None:
+            return package
+        if not isinstance(cursor, str) or cursor <= after:
+            raise ValueError("The backend returned an invalid export cursor")
+        after = cursor
 
 
 def write_private(path, payload):
@@ -63,6 +87,7 @@ def main(argv=None):
     parser.add_argument("--config", type=Path, required=True,
                         help="Local account launcher config; credentials stay out of command arguments")
     parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--dataset", choices=("core", "notes", "archive", "journals"), default="core")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("identity")
     for name in ("trust", "untrust"):
@@ -92,17 +117,31 @@ def main(argv=None):
                 local_request(args.port, token, "DELETE", "peers/" + peer)
             print("Peer approval updated.")
         elif args.command in {"export", "conflicts"}:
-            if args.command == "export":
+            if args.dataset != "core":
+                result = collect_pages(args.port, token, args.dataset, review=args.command == "conflicts")
+            elif args.command == "export":
                 result = local_request(args.port, token, "POST", "export", {})
             else:
                 result = local_request(args.port, token, "GET", "conflicts")
             write_private(args.out.expanduser(), result)
             print("Private memory file saved. It contains personal memory; transfer it only between your devices.")
         elif args.command == "import":
-            result = local_request(args.port, token, "POST", "import", read_bundle(args.file.expanduser()))
+            if args.dataset == "core":
+                result = local_request(args.port, token, "POST", "import", read_bundle(args.file.expanduser()))
+            else:
+                package = read_bundle(args.file.expanduser(), MAX_PACKAGE)
+                if (set(package) != {"format", "dataset", "bundles"}
+                        or package["format"] != "sora-memory-pages-1" or package["dataset"] != args.dataset
+                        or not isinstance(package["bundles"], list) or not package["bundles"]
+                        or any(not isinstance(page, dict) for page in package["bundles"])):
+                    raise ValueError("Invalid paged memory package")
+                result = {"conflicts": 0}
+                for page in package["bundles"]:
+                    result = local_request(args.port, token, "POST", f"datasets/{args.dataset}/import", page)
             print(f"Import completed. Unresolved conflicts: {result['conflicts']}.")
         else:
-            local_request(args.port, token, "POST", "resolve", {
+            route = "resolve" if args.dataset == "core" else f"datasets/{args.dataset}/resolve"
+            local_request(args.port, token, "POST", route, {
                 "id": args.id, "expected_version": args.expected_version, "choice": args.choice})
             print("Conflict resolved. Export again to share this decision.")
     except FileExistsError:
