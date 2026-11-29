@@ -28,3 +28,7 @@ This is explicit one-shot backend synchronization, not an installed Android feat
 All prior dataset/schema limits and exclusions still apply. There is no whole-library transaction or automatic conflict winner. Revocation stops future requests and does not erase already accepted memory. Setup spans pairing/trust stores and fails closed until all grant checks pass; repeated setup is supported. The existing listener remains opt-in.
 
 Next backend milestone: secure enrollment/profile creation and explicit reconnect controls, removing manual profile-file preparation before final native/app integration. GitHub publication remains pending usable HTTPS authentication.
+
+## Publication result
+
+Implementation checkpoint 8758fbc is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main reached GitHub and exited 128: HTTPS authentication unavailable, terminal prompts disabled. No successful publication or remote HEAD match claimed; upstream untouched.

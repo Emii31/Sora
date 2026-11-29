@@ -994,3 +994,7 @@ Committed implementation as b1334ab. Origin-only push exited 128: unavailable HT
 ## 2026-11-29 — Backend phase 26
 
 Added explicit device/replica/dataset grants, owner binding CLI, private TLS status/pull/push endpoints and one-shot bidirectional sync client. Verified TLS CA/hostname checks, identity binding, permission/revocation, offline replica work/retry and explicit conflicts. Selected regression: 231 passed, 1 optional live-model skip. Final real TLS/CLI qualification exited 0 using disposable loopback processes only. Fixed pairing manager standalone import path; focused 6/6 CLI tests passed. Phase/evidence records saved. No production listener, app, voice or hardware changes. Next: enrollment/profile preparation and reconnect controls; publication pending HTTPS authentication.
+
+### Backend phase 26 publication
+
+Committed implementation as 8758fbc. Origin-only push exited 128 because HTTPS authentication is unavailable. No force push or upstream activity. Working source was clean at the implementation checkpoint.
