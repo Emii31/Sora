@@ -869,3 +869,7 @@ Disposable DATA_DIR + PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_pers
 ## 2026-11-29 — Backend phases 22–24
 
 Disposable DATA_DIR/PYTHONPATH=. combined pytest command in docs/verification/backend_22_24/EVIDENCE.md: exit 0, 179 passed, 1 optional live-model skip. New tests include 20 protocol, 9 authenticated API and 3 owner CLI cases. Actual two-process localhost HTTP/auth/core-storage/CLI qualification exited 0 and saved sanitized http_qualification.json. Initial sandbox bind restriction used an authorized local-only execution; a replay-source fixture and overly exact cache-header assertion were corrected. Python compilation and CLI help passed. No Android/GUI/voice/model execution or complete-account-sync claim.
+
+### Backend 22–24 publication
+
+Local implementation checkpoint 5003c68; origin push exit 128, HTTPS authentication unavailable. No successful publication or remote HEAD match claimed. Working tree was clean before adding this publication record.

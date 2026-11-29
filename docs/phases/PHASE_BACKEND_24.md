@@ -20,3 +20,7 @@ Final isolated combined pytest run: 179 passed, 1 optional live-model skip, exit
 ## Next
 
 Add adapters for archival slots/journal/notes with their own revision and deletion contracts, then integrate the qualified exchange with device transport during the later app stage. Core exchange is not full account synchronization. No phone build, installation or live inference was performed.
+
+## Publication result
+
+Implementation checkpoint: `5003c68`. Reviewed local commit only. `GIT_TERMINAL_PROMPT=0 git push origin main` reached GitHub but exited 128: no usable HTTPS username/credential (terminal prompts disabled). Upstream untouched. Working source was clean after the checkpoint; publication remains pending authentication.
