@@ -1,0 +1,8 @@
+{
+  "physical_motorola": true,
+  "conversation_matches_saved_account_data": true,
+  "memory_matches_saved_account_data": true,
+  "history_preserved_exactly": true,
+  "saved_message_count": 10,
+  "data_content_excluded_from_evidence": true
+}

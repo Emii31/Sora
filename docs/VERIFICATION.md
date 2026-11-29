@@ -845,3 +845,7 @@ The warmed matched fixture completed in both modes with zero underruns. Overlap 
 ## 2026-11-28 — Phone-first phase 16 — Daily-use voice recovery
 
 The offline APK built and installed successfully. Both device restart checks created fresh sessions while preserving the exact existing history. All 41 focused tests passed. Permission-denial interaction remains pending. [Phase evidence](phases/PHASE_PHONE_16.md)
+
+## 2026-11-29 — Phone-first phase 17 — Conversation and memory review
+
+The APK built and installed successfully. Automated Motorola UI checks verified both views against the account APIs and confirmed unchanged saved history. All 18 focused tests passed. [Phase evidence](phases/PHASE_PHONE_17.md)

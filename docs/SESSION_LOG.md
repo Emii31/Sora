@@ -954,3 +954,7 @@ Rejected the tested overlap after the warmed matched fixture added a long segmen
 ## 2026-11-28 — Phone-first phase 16 — Daily-use voice recovery
 
 Added Restart voice, startup retry recovery and microphone permission feedback. The Motorola retained all ten chat messages through button restart and force-stop/reopen. Saved the [phase handoff](phases/PHASE_PHONE_16.md).
+
+## 2026-11-29 — Phone-first phase 17 — Conversation and memory review
+
+Added Conversation and Memory buttons to the Android debug voice screen. Both views matched the phone's account API data during device verification. All ten messages were preserved. Saved the [phase handoff](phases/PHASE_PHONE_17.md).

@@ -31,6 +31,7 @@ public final class PushToTalkProbeActivity extends Activity {
     private static final int MAX_BYTES = SAMPLE_RATE * 2 * 10;
     private static final int CHOOSE_MODELS = 101;
     private static final String TAG = "SoraVoiceProbe";
+    private final ExecutorService savedViewExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService captureExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService lifecycleExecutor = Executors.newSingleThreadExecutor();
     private final ExecutorService warmupExecutor = Executors.newSingleThreadExecutor();
@@ -81,6 +82,17 @@ public final class PushToTalkProbeActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setPadding(42, 0, 42, 0);
+        LinearLayout savedViews = new LinearLayout(this);
+        for (boolean memory : new boolean[]{false, true}) {
+            Button button = new Button(this);
+            button.setText(memory ? "Memory" : "Conversation");
+            button.setOnClickListener(view -> {
+                cancelCapture();
+                SavedCompanionView.show(this, savedViewExecutor, memory);
+            });
+            savedViews.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        layout.addView(savedViews, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
@@ -290,6 +302,7 @@ public final class PushToTalkProbeActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        savedViewExecutor.shutdown();
         lifecycleExecutor.shutdown();
         captureExecutor.shutdown();
         warmupExecutor.shutdown();
