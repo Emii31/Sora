@@ -112,3 +112,25 @@ def test_independent_clients_share_only_their_account_memory(shared_backend, tmp
     assert other.get("/api/memory/read", query_string=read, headers=other_headers).status_code == 404
     assert other.get(slot_url, headers=other_headers).status_code == 404
     assert other.get("/api/core-memory", headers=other_headers).get_json()["blocks"]["human"]["content"] == ""
+
+
+def test_core_memory_revision_edits_are_account_scoped(shared_backend):
+    import auth
+    client = shared_backend.test_client()
+    first, second = [sign_in(client, code) for code in auth.generate_invitation_codes(2)]
+    headers = bearer(first)
+    url = "/api/core-memory/human"
+    assert client.patch(url, json={"content": "Untrusted", "expected_revision": 0}).status_code == 401
+    initial = client.get("/api/core-memory", headers=headers).get_json()["blocks"]["human"]
+    assert initial["revision"] == 0
+    assert client.patch(url, headers=headers, json={"content": "Likes green", "expected_revision": 0}).status_code == 200
+    assert client.patch(url, headers=headers, json={"content": "Stale", "expected_revision": 0}).status_code == 409
+    assert client.get("/api/core-memory", headers=bearer(second)).get_json()["blocks"]["human"]["content"] == ""
+    for payload in ([], {}, {"content": "x" * 5001, "expected_revision": 1},
+                    {"content": None, "expected_revision": 1}):
+        assert client.patch(url, headers=headers, json=payload).status_code == 400
+    assert client.patch("/api/core-memory/unknown", headers=headers,
+                        json={"content": "x", "expected_revision": 0}).status_code == 404
+    assert client.patch(url, headers=headers, json={"content": "", "expected_revision": 1}).status_code == 200
+    saved = client.get("/api/core-memory", headers=headers).get_json()["blocks"]["human"]
+    assert saved["content"] == "" and saved["revision"] == 2

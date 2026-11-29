@@ -853,3 +853,7 @@ The APK built and installed successfully. Automated Motorola UI checks verified 
 ## 2026-11-29 — Phone-first phase 18 — Permission and interruption recovery
 
 The final installed APK passed denial, Home and screen-off device checks. The ten-message history remained intact. The focused suite passed 74 tests with six skips. [Phase evidence](phases/PHASE_PHONE_18.md)
+
+## 2026-11-29 — Backend phase 19
+
+Isolated DATA_DIR, PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_core_memory_edits.py tests/test_core_memory_limits.py tests/test_shared_memory_backend.py tests/test_persona_writer_state.py tests/test_persona_writer_v3_schema.py tests/test_fast_local_chat.py tests/test_auth_delete.py: exit 0, 83 passed, 1 optional live-model skip. Real Flask tests verified authentication, validation, revision conflicts and cross-account isolation. Fresh subprocess verified saved data; injected rename failure preserved prior bytes. No live Android/LLM verification; replica sync and global forgetting remain unfinished.

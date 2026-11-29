@@ -32,3 +32,7 @@ Phase 4.32 compared CPU placement and thread count using identical synthetic spe
 Phase 4.33 separated Liquid's native stages and measured stock offline alternatives. Piper Amy Low has verified speech throughput on the laptop. Owner review and full conversation latency remain separate checkpoints.
 
 Phone-first phase 12 verified local model import and a Motorola voice reply with the USB cable disconnected. The remaining latency work includes tracing the exact response stages on live turns.
+
+## Active backend plan — 2026-11-29
+
+This checkpoint supersedes earlier next-step suggestions above; those remain historical. Backend phase 19 verifies revision-checked memory correction, atomic storage and protection against stale background output. Next: phase 20 durable pending-memory processing and restart recovery, then qualify independent phone/laptop memory synchronization. The Motorola remains primary; app design, 3D/avatar, island and final packaging remain deferred. Approved voice settings are held unchanged.

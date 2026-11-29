@@ -9,6 +9,7 @@ This module manages core memory blocks stored in data/core_memory.json.
 
 import json
 import os
+import tempfile
 import threading
 from typing import Optional
 
@@ -62,8 +63,52 @@ def _load() -> dict:
 def _save(data: dict):
     p = _core_memory_path()
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    previous = _load()
+    for label, block in data.items():
+        old = previous.get(label, {})
+        block["revision"] = max(block.get("revision", 0), old.get("revision", 0) + (
+            block.get("value", "") != old.get("value", "")
+        ))
+    # Keep the last complete file if serialization, disk writes or rename fail.
+    fd, temporary = tempfile.mkstemp(prefix=".core-memory-", dir=os.path.dirname(p))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, p)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def get_snapshot() -> dict:
+    """Read values and revisions together; old files start at revision zero."""
+    with _lock:
+        return {label: {"content": block.get("value", ""),
+                        "revision": block.get("revision", 0),
+                        "limit": block.get("limit", DEFAULT_BLOCK_LIMIT)}
+                for label, block in _load().items()}
+
+
+def set_block(label: str, content: str, expected_revision: int) -> dict:
+    """Apply an explicit account edit, including clearing a block, by revision."""
+    with _lock:
+        data = _load()
+        if label not in DEFAULT_BLOCKS:
+            return {"ok": False, "error": "Unknown block", "status": 404}
+        block = data.setdefault(label, dict(DEFAULT_BLOCKS[label]))
+        if type(expected_revision) is not int or expected_revision < 0:
+            return {"ok": False, "error": "A non-negative expected_revision is required", "status": 400}
+        if block.get("revision", 0) != expected_revision:
+            return {"ok": False, "error": "Memory changed; reload before editing", "status": 409}
+        if not isinstance(content, str) or len(content) > block.get("limit", DEFAULT_BLOCK_LIMIT):
+            return {"ok": False, "error": "Content must be text within the block limit", "status": 400}
+        block["value"] = content
+        block["initialized"] = True
+        block["revision"] = expected_revision + 1
+        _save(data)
+        return {"ok": True, "revision": block["revision"], "chars": len(content)}
 
 
 def get_all_blocks() -> dict[str, str]:
@@ -83,7 +128,7 @@ def get_block(label: str) -> Optional[str]:
         return block.get("value", "")
 
 
-def replace(label: str, old_text: str, new_text: str) -> dict:
+def replace(label: str, old_text: str, new_text: str, expected_revision=None) -> dict:
     """Precise find-and-replace in a core memory block (first occurrence).
 
     Returns {"ok": True, "new_len": int} on success.
@@ -95,6 +140,8 @@ def replace(label: str, old_text: str, new_text: str) -> dict:
             return {"ok": False, "error": f"Unknown block: {label}"}
 
         block = data[label]
+        if expected_revision is not None and block.get("revision", 0) != expected_revision:
+            return {"ok": False, "error": "Memory changed during generation"}
         current = block.get("value", "")
         limit = block.get("limit", 100000)
 
@@ -111,7 +158,7 @@ def replace(label: str, old_text: str, new_text: str) -> dict:
         return {"ok": True, "new_len": len(new_value)}
 
 
-def append(label: str, content: str, auto_consolidate: bool = True) -> dict:
+def append(label: str, content: str, auto_consolidate: bool = True, expected_revision=None) -> dict:
     """Append content to a core memory block.
 
     Two-stage growth control:
@@ -132,6 +179,8 @@ def append(label: str, content: str, auto_consolidate: bool = True) -> dict:
             return {"ok": False, "error": f"Unknown block: {label}"}
 
         block = data[label]
+        if expected_revision is not None and block.get("revision", 0) != expected_revision:
+            return {"ok": False, "error": "Memory changed during generation"}
         current = block.get("value", "")
         limit = block.get("limit", DEFAULT_BLOCK_LIMIT)
         new_value = current + content
@@ -164,10 +213,13 @@ def append(label: str, content: str, auto_consolidate: bool = True) -> dict:
     if auto_consolidate:
         print(f"[CoreMemory] Block '{label}' full ({len(current)}/{limit} chars), "
               f"attempting hard auto-consolidation...")
-        consolidate_result = consolidate(label)
+        consolidate_result = (consolidate(label, expected_revision=expected_revision)
+                              if expected_revision is not None else consolidate(label))
         if consolidate_result.get("ok"):
             # Retry once without recursion guard
-            return append(label, content, auto_consolidate=False)
+            return append(label, content, auto_consolidate=False,
+                          expected_revision=consolidate_result.get("revision")
+                          if expected_revision is not None else None)
         else:
             print(f"[CoreMemory] Auto-consolidation failed: {consolidate_result.get('error')}")
 
@@ -176,6 +228,7 @@ def append(label: str, content: str, auto_consolidate: bool = True) -> dict:
         block = data.get(label, {})
         current = block.get("value", "")
         limit = block.get("limit", DEFAULT_BLOCK_LIMIT)
+
     return {
         "ok": False,
         "error": f"Block full ({len(current)}/{limit} chars, need {len(content)} more)",
@@ -184,7 +237,7 @@ def append(label: str, content: str, auto_consolidate: bool = True) -> dict:
     }
 
 
-def consolidate(label: str, target_ratio: float = TARGET_RATIO) -> dict:
+def consolidate(label: str, target_ratio: float = TARGET_RATIO, expected_revision=None) -> dict:
     """Compress a core memory block to ~target_ratio of its limit via LLM.
 
     Reads the current block content, asks the cheap memory-tier LLM to
@@ -203,6 +256,9 @@ def consolidate(label: str, target_ratio: float = TARGET_RATIO) -> dict:
         block = data[label]
         current = block.get("value", "")
         limit = block.get("limit", DEFAULT_BLOCK_LIMIT)
+        revision = block.get("revision", 0)
+        if expected_revision is not None and revision != expected_revision:
+            return {"ok": False, "error": "Memory changed during generation"}
 
     if not current.strip():
         return {"ok": False, "error": "Block is empty, nothing to consolidate"}
@@ -210,7 +266,7 @@ def consolidate(label: str, target_ratio: float = TARGET_RATIO) -> dict:
     target_chars = int(limit * target_ratio)
     if len(current) <= target_chars:
         return {"ok": True, "old_len": len(current), "new_len": len(current),
-                "message": "Block already within target size"}
+                "message": "Block already within target size", "revision": revision}
 
     # Call cheap LLM (memory tier) to consolidate.
     # We deliberately use the memory tier (not chat) because consolidation
@@ -270,6 +326,9 @@ General rules:
     # Replace the block value
     with _lock:
         data = _load()
+        if (data[label].get("revision", 0) != revision
+                or data[label].get("value", "") != current):
+            return {"ok": False, "error": "Memory changed during consolidation"}
         old_len = len(data[label].get("value", ""))
         data[label]["value"] = compressed
         _save(data)
@@ -277,14 +336,14 @@ General rules:
     new_len = len(compressed)
     print(f"[CoreMemory] Consolidated '{label}': {old_len} → {new_len} chars "
           f"({new_len * 100 // limit}% of limit)")
-    return {"ok": True, "old_len": old_len, "new_len": new_len}
+    return {"ok": True, "old_len": old_len, "new_len": new_len,
+            "revision": data[label].get("revision", 0)}
 
 
 def initialize_from_existing() -> dict:
     """Seed core memory from existing data and fix stale config.
 
     - Migrates old limits (e.g. 2000) to current DEFAULT_BLOCKS limits
-    - Re-seeds blocks whose content references a different character name
     - Only fills truly empty blocks on first run
     """
     with _lock:
@@ -302,13 +361,10 @@ def initialize_from_existing() -> dict:
                 data[label] = block
                 actions.append(f"{label} limit updated to {defaults['limit']}")
 
-        # Check if persona block references a different character (stale from old soul.md)
+        # Existing relationship memories must survive startup and character changes.
         persona_block = data.get("persona", DEFAULT_BLOCKS["persona"].copy())
         persona_value = persona_block.get("value", "").strip()
-        needs_reseed = (
-            not persona_value
-            or (cfg.name not in persona_value and len(persona_value) < 500)
-        )
+        needs_reseed = not persona_value and not persona_block.get("initialized", False)
         if needs_reseed:
             persona_seed = (
                 f"I am {cfg.name}.\n"
@@ -321,7 +377,7 @@ def initialize_from_existing() -> dict:
 
         # Seed human block if empty
         human_block = data.get("human", DEFAULT_BLOCKS["human"].copy())
-        if not human_block.get("value", "").strip():
+        if not human_block.get("value", "").strip() and not human_block.get("initialized", False):
             import memory
             human_seed = ""
             for filename in ["profile.md", "preferences.md", "about.md"]:

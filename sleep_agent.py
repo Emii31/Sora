@@ -369,12 +369,12 @@ class SleepAgent:
 
                 # Read current human / persona blocks
                 try:
-                    blocks = core_memory.get_all_blocks()
-                    current_human = blocks.get("human", "") or ""
-                    current_persona = blocks.get("persona", "") or ""
-                except Exception:
-                    current_human = ""
-                    current_persona = ""
+                    snapshots = core_memory.get_snapshot()
+                    current_human = snapshots.get("human", {}).get("content", "")
+                    current_persona = snapshots.get("persona", {}).get("content", "")
+                except Exception as exc:
+                    print(f"[PersonaWriter] cannot read memory snapshot: {type(exc).__name__}")
+                    return
 
                 dialog_buffer = pws.concat_dialogs_for_llm(meta)
                 proactive_outcomes = pws.concat_proactive_outcomes_for_llm(meta)
@@ -419,7 +419,8 @@ class SleepAgent:
                         return
                     try:
                         if update.action == "append" and update.content:
-                            r = core_memory.append(label, update.content)
+                            r = core_memory.append(label, update.content,
+                                expected_revision=snapshots.get(label, {}).get("revision", 0))
                             if r.get("ok"):
                                 print(f"[PersonaWriter] {label} appended "
                                       f"+{len(update.content)} chars")
@@ -430,7 +431,8 @@ class SleepAgent:
                             old = (update.old_text or "").strip()
                             if old:
                                 r = core_memory.replace(label, old,
-                                                         update.content)
+                                    update.content,
+                                    expected_revision=snapshots.get(label, {}).get("revision", 0))
                                 if r.get("ok"):
                                     print(f"[PersonaWriter] {label} replaced ok")
                                 else:

@@ -114,3 +114,7 @@ The Android debug push-to-talk screen uses separate warmup and capture workers. 
 The optional Android debug voice bundle lets the activity own the inference process tree. It launches package-installed executables, loads models from private app data, and stops workers on screen exit. A native parent-death signal provides process cleanup if the app is killed. See [Phone-first phase 11](phases/PHASE_PHONE_11.md).
 
 The Android debug voice app imports approved model files through the system picker, verifies each entry and publishes the complete pack to private storage. It prepares the embedded local account and primes Sopro without opening the speaker. See [Phone-first phase 12](phases/PHASE_PHONE_12.md).
+
+## Backend phase 19 — Core memory mutations
+
+Core-memory blocks retain value/label/limit with additive revision and initialized metadata. GET snapshots include exact content and revision; authenticated PATCH requires expected_revision and returns conflict on stale state. Compaction and background persona updates validate their input revision before writing. Storage uses a flushed temporary file and atomic replacement. This is single-process concurrency protection, not replica synchronization or global forgetting.

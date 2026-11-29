@@ -1989,21 +1989,41 @@ def api_core_memory():
     """
     import core_memory
 
-    blocks = core_memory.get_all_blocks() or {}
+    blocks = core_memory.get_snapshot()
     labels = {
-        "human": "我理解的你",
-        "persona": "我和你的关系",
+        "human": "What I understand about you",
+        "persona": "Our relationship",
     }
     result = {}
     for key in ("human", "persona"):
-        content = (blocks.get(key) or "").strip()
+        snapshot = blocks.get(key, {})
+        content = snapshot.get("content", "")
         result[key] = {
             "label": key,
             "title": labels[key],
             "content": content,
             "chars": len(content),
+            "revision": snapshot.get("revision", 0),
+            "limit": snapshot.get("limit", core_memory.DEFAULT_BLOCK_LIMIT),
         }
     return jsonify({"ok": True, "blocks": result})
+
+
+@app.route("/api/core-memory/<label>", methods=["PATCH"])
+def api_edit_core_memory(label):
+    """Explicit revision-checked edit of the authenticated account's core block.
+
+    Empty content clears this block only; archives and chat are separate data.
+    """
+    import core_memory
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"ok": False, "error": "A JSON object is required"}), 400
+    result = core_memory.set_block(label, payload.get("content"),
+                                   payload.get("expected_revision"))
+    status = result.pop("status", 200)
+    return jsonify(result), status
 
 
 # ===== Notification Endpoints =====

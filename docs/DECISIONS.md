@@ -137,3 +137,7 @@
 - **Phone-first phase 12 model setup**: Use a user-selected offline archive with pinned model checksums. Prime one Sopro request silently on screen startup.
 
 - **Phone-first phase 16 daily use**: At the owner's direction, pause voice speed experiments and prioritize reliable startup, microphone controls, saved conversation and recovery in the phone app.
+
+## 2026-11-29 — Return to backend-first work
+
+The owner reaffirmed that app design belongs at the end and authorized continuous backend progress. Keep the qualified phone voice prototype unchanged. Prioritize durable account memory, correction safety and pending-work recovery before independent-replica synchronization. Core-block clearing is scoped and must not be presented as global forgetting.

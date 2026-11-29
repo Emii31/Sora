@@ -962,3 +962,7 @@ Added Conversation and Memory buttons to the Android debug voice screen. Both vi
 ## 2026-11-29 — Phone-first phase 18 — Permission and interruption recovery
 
 Verified denial and two capture interruptions on the Motorola. Fixed denial feedback being overwritten after startup. Existing history stayed identical and microphone permission was restored. [Phase handoff](phases/PHASE_PHONE_18.md)
+
+## 2026-11-29 — Backend phase 19
+
+Returned to backend-first scope at owner direction. Implemented authenticated revision-checked core-memory correction/clearing, atomic saves, stale persona/compaction protection, and startup preservation. Tested fresh-process persistence and account isolation. 83 tests passed, one optional live-model test skipped, exit 0. No app or device changes. Next: durable pending-memory queue. See docs/phases/PHASE_BACKEND_19.md.
