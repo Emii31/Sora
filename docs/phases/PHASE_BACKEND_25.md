@@ -35,3 +35,7 @@ Sync includes registered canonical slot main files and metadata plus Markdown un
 This is explicit owner-managed portable exchange. Bundles are private plaintext, not encrypted or signed. Global forgetting and erase-across-all-devices semantics are separate; clearing a whole account locally resets its replica stores and requires peer setup again. No new LAN service, automatic device transport, UI design, APK build/installation or voice changes were made.
 
 Next backend milestone: scoped device transport using the existing local pairing/TLS boundary, while keeping the phone independent and final app integration deferred. GitHub publication remains pending usable HTTPS authentication.
+
+## Publication result
+
+Implementation checkpoint b1334ab is committed locally. The authorized origin-only push reached GitHub and exited 128 because HTTPS authentication is unavailable (terminal prompts disabled). No remote HEAD match or successful publication claimed; upstream untouched.
