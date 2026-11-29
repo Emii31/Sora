@@ -37,26 +37,40 @@ if os.environ.get('SORA_SYNC_QUALIFY_DATASETS') == '1' and not marker.exists():
             'narrative': 'A synthetic day with tea.', 'mood': {}, 'stats': {}, 'highlights': []})
     marker.touch(mode=0o600)
 server = make_server('127.0.0.1', 0, app.app)
+tls_port = None
+if os.environ.get('SORA_SYNC_QUALIFY_CERT'):
+    import threading
+    from scripts.serve_private_pairing import wifi_app, tls_context
+    context = tls_context(os.environ['SORA_SYNC_QUALIFY_CERT'], os.environ['SORA_SYNC_QUALIFY_KEY'])
+    private = make_server('127.0.0.1', 0, wifi_app(app.app), ssl_context=context)
+    threading.Thread(target=private.serve_forever, daemon=True).start()
+    tls_port = private.server_port
 path = Path(sys.argv[1])
 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, 'w') as stream:
-    json.dump({'port': server.server_port, 'token': account['token']}, stream)
+    json.dump({'port': server.server_port, 'token': account['token'], 'tls_port': tls_port}, stream)
 server.serve_forever()
 '''
 
 
 class Backend:
-    def __init__(self, directory, seed_datasets=False):
+    def __init__(self, directory, seed_datasets=False, private_tls=None):
         self.directory = directory
         directory.mkdir()
         self.process = None
         self.seed_datasets = seed_datasets
+        self.private_tls = private_tls
 
     def start(self):
         ready = self.directory / "ready.json"
         ready.unlink(missing_ok=True)
         env = dict(os.environ, DATA_DIR=str(self.directory / "data"), PYTHONPATH=str(ROOT))
         env["SORA_SYNC_QUALIFY_DATASETS"] = "1" if self.seed_datasets else "0"
+        env.pop("SORA_SYNC_QUALIFY_CERT", None)
+        env.pop("SORA_SYNC_QUALIFY_KEY", None)
+        if self.private_tls:
+            env["SORA_LOCAL_PAIRING"] = "1"
+            env["SORA_SYNC_QUALIFY_CERT"], env["SORA_SYNC_QUALIFY_KEY"] = map(str, self.private_tls)
         self.log = (self.directory / "server.log").open("ab")
         self.process = subprocess.Popen([sys.executable, "-c", SERVER_CODE, str(ready)],
                                         cwd=ROOT, env=env, stdout=self.log, stderr=self.log)
@@ -71,6 +85,7 @@ class Backend:
                     time.sleep(0.05)
                     continue
                 self.port, self.token = state["port"], state["token"]
+                self.tls_port = state["tls_port"]
                 self.config = self.directory / "owner.json"
                 fd = os.open(self.config, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
                 with os.fdopen(fd, "w") as stream:

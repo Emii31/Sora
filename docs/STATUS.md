@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phase 25 — Notes, archival memory and journal synchronization
-- **Current status**: Typed notes/slot/Markdown/journal adapters, paged portable exchange and import/index recovery verified. Regression: 200 passed, 1 optional skip. Both new-dataset and existing-core HTTP qualifiers passed. Publication remains pending GitHub authentication.
-- **Next action**: Backend scoped device transport through the existing pairing/TLS boundary. Final app integration and design remain deferred. See [Backend phase 25](phases/PHASE_BACKEND_25.md) and [owner workflow](MEMORY_SYNC.md).
+- **Phase**: Backend phase 26 — Scoped paired-device TLS transport
+- **Current status**: Explicit replica grants and verified private TLS bidirectional synchronization implemented. Selected regression: 231 passed, 1 optional skip. Real separate-process loopback TLS qualification passed. Publication remains pending GitHub authentication.
+- **Next action**: Secure enrollment/profile creation and reconnect controls. Physical phone/LAN qualification and final native/app integration remain deferred. See [Backend phase 26](phases/PHASE_BACKEND_26.md) and [owner workflow](MEMORY_SYNC.md).

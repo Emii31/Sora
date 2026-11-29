@@ -149,3 +149,7 @@ Owner requested backend progress together as a batch. Implemented phases 22–24
 ## 2026-11-29 — Backend phase 25 dataset scope
 
 Keep the existing account replica identity and peer approvals across typed datasets; do not copy whole account folders. Preserve notes UUIDs/created_at with local SQL revisions, pair slot catalogs with their main text, and pair structured journals with their Markdown twins. Regenerate derived indexes. Use bounded snapshot-checked pages and resumable imports. Reject unsupported legacy slot paths or linked paths instead of silently rewriting data. Automatic transport, legacy migration, global forgetting and final app integration remain separate milestones.
+
+## 2026-11-29 — Explicit scoped replica transport
+
+Normal phone pairing does not automatically grant replica transfer. The owner binds a specific paired device, independent replica ID and selected memory datasets. Pin the receiver identity so resets require deliberate rebinding. Keep local owner credentials on loopback; use the scoped phone token only over verified private HTTPS to the fixed origin, with no redirects or certificate bypass. Keep both stores independently usable and conflicts explicit. Do not enable a listener/daemon or change the installed phone app as part of backend qualification.

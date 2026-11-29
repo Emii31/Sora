@@ -60,3 +60,16 @@ def test_remote_config_is_rejected_before_opening_connection(local_config, monke
     assert exit_info.value.code == 1
     assert capsys.readouterr().err == "Select the launcher config for the local Sora account.\n"
     factory.assert_not_called()
+
+
+def test_bind_replica_uses_explicit_identity_and_dataset_scope(local_config, monkeypatch, capsys):
+    from uuid import uuid4
+    path, token = local_config
+    peer = str(uuid4())
+    device = "a" * 32
+    request = Mock(return_value={"replica_id": peer, "datasets": ["notes"]})
+    monkeypatch.setattr(manager, "owner_request", request)
+    assert manager.main(["--config", str(path), "bind-replica", device, peer, "--datasets", "notes"]) == 0
+    request.assert_called_once_with(5000, token, "PUT", "devices/" + device + "/replica", 200,
+                                    {"replica_id": peer, "datasets": ["notes"]})
+    assert token not in capsys.readouterr().out

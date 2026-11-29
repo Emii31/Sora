@@ -66,3 +66,34 @@ Export collects snapshot-checked pages before publishing a private file. If memo
 Record size is bounded to 65,536 characters, pages to four records, and private CLI packages to 32 MiB. Existing causal-device/conflict limits remain. Noncanonical legacy slot paths fail closed; orphan main.md and Markdown-only legacy journals are not migrated. No attachments, model/provider/account files, identity fields or chat history are copied by these adapters. Packages remain owner-only plaintext and must use trusted local transfer.
 
 The previously described core-only limitation is superseded for these supported datasets. This remains backend portable exchange; automatic transport and the installed phone app have not been changed.
+
+## Phase 26 — Paired-device TLS transport
+
+Portable file exchange remains available. A second backend path now uses the existing opt-in private TLS pairing listener for explicit one-shot synchronization. It does not start a listener or daemon by itself and is not installed into the phone prototype yet.
+
+An existing phone pairing must receive a separate owner grant. Use the paired device ID from the existing list command and the independent phone backend's replica ID:
+
+```bash
+.venv/bin/python scripts/manage_private_pairing.py --config LAPTOP_CONFIG --port OWNER_PORT bind-replica DEVICE_ID PHONE_REPLICA_ID --datasets core notes archive journals
+.venv/bin/python scripts/manage_private_pairing.py --config LAPTOP_CONFIG --port OWNER_PORT unbind-replica DEVICE_ID
+```
+
+Binding approves the phone replica on the receiver. The initiating phone backend must also approve the receiver replica through its local owner command. Both replicas retain separate storage and account credentials. Unbinding removes transport permission; revoking the entire phone credential stops its existing paired access as well. Previously accepted memory is not erased by revocation.
+
+The backend client reads an owner-only peer profile with version=1, origin, token (the scoped phone credential), local_replica_id, remote_replica_id and ca_file. The HTTPS origin must be a numeric RFC1918 IPv4 or loopback address, without userinfo/path/query. Its supplied CA and certificate hostname are checked; HTTP, redirects, public hosts and certificate bypass are not supported. Native encrypted-profile integration and convenient profile enrollment are the next stage; this document does not ask the owner to paste credentials into commands or hand-edit a live profile.
+
+Given an enrolled peer profile and existing local account config:
+
+```bash
+.venv/bin/python scripts/sync_paired_memory.py --config LOCAL_CONFIG --port LOCAL_PORT --peer PRIVATE_PEER_PROFILE
+```
+
+Default selection is all granted datasets; --datasets notes selects a subset. The client pulls, imports, pushes and re-reads accepted remote state. It reports conflict counts, preserving both candidates for the existing owner review workflow. Interrupted work can be retried, but a multi-page/multi-dataset run is not a whole-account transaction. Fixed per-request timeout, page and collection limits apply; there is no background retry daemon.
+
+Repeatable synthetic transport qualification:
+
+```bash
+.venv/bin/python scripts/qualify_replica_transport.py
+```
+
+The qualifier generates disposable certificates and runs two localhost backends. It verifies TLS, all supported datasets, independent offline work, conflicts, retry and revocation. This is not a physical phone or Wi-Fi deployment claim. Existing legacy-format, attachment, identity, raw-chat and global-forgetting boundaries still apply.

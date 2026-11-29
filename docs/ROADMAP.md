@@ -48,3 +48,7 @@ Phases 22–24 implement offline core-memory replica exchange and qualify it acr
 ## Backend phase 25 checkpoint — 2026-11-29
 
 Notes, canonical archival slots/supported Markdown and structured journal twins now have typed replica adapters, paging and import/index recovery. Verified with 200 passing tests, one optional skip and separate-process HTTP qualifiers. Next backend milestone is scoped paired-device transport over the existing TLS boundary; the installed Android app and final design remain deferred. Identity fields, raw chat, uploads and legacy-format migration are not yet synchronized.
+
+## Backend phase 26 checkpoint — 2026-11-29
+
+Explicit paired-device TLS transfer is implemented and qualified over disposable loopback processes for all supported memory datasets. Regression: 231 passed, 1 optional skip. Next: secure enrollment/profile creation and reconnect controls; later integrate with native encrypted pairing profiles and qualify the actual Motorola/LAN. App design and the approved voice remain deferred/unchanged.

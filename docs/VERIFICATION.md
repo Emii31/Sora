@@ -881,3 +881,7 @@ Exact commands in docs/verification/backend_25/EVIDENCE.md. Final isolated pytes
 ### Backend phase 25 publication status
 
 Local implementation checkpoint b1334ab. GIT_TERMINAL_PROMPT=0 git push origin main: exit 128, GitHub HTTPS authentication unavailable. Publication remains pending; no successful remote verification claimed.
+
+## 2026-11-29 — Backend phase 26
+
+Commands in docs/verification/backend_26/EVIDENCE.md. Selected isolated pytest: exit 0, 231 passed, 1 optional skip. Focused CLI follow-up: exit 0, 6 passed after correcting direct import path. Real TLS qualifier exit 0: separate loopback processes, actual owner binding and sync CLI, bidirectional four-dataset exchange, wrong CA/hostname rejection, offline local work, restart/retry, reviewed conflicts and revocation. Sanitized report saved. Compilation/help and targeted secret scans passed. Physical phone/LAN, native integration, models and automatic background sync remain untested/outside this phase.

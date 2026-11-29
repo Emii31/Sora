@@ -1242,6 +1242,9 @@ _PHONE_ENDPOINTS = {
     ("DELETE", "notes.delete_note"),
     ("GET", "phone_drafts.list_drafts"),
     ("DELETE", "phone_drafts.dismiss_draft"),
+    ("POST", "replica_transport.status"),
+    ("POST", "replica_transport.pull"),
+    ("POST", "replica_transport.push"),
 }
 
 PRIVATE_PAIRING_LAN = "sora.private_pairing_lan"
@@ -1249,7 +1252,8 @@ PRIVATE_PAIRING_LAN = "sora.private_pairing_lan"
 
 def _phone_route_allowed(req, method):
     return ((method, req.endpoint) in _PHONE_ENDPOINTS
-            and (req.endpoint != "api_chat" or req.is_json))
+            and (req.endpoint not in {"api_chat", "replica_transport.status",
+                                      "replica_transport.pull", "replica_transport.push"} or req.is_json))
 
 
 def is_local_request(req=None) -> bool:

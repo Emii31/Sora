@@ -134,3 +134,7 @@ An account-local memory_replica.sqlite3 records replica identity, approved peer 
 ## Backend phase 25 — Typed memory datasets
 
 The causal engine now supports separate replica stores for notes, archive and journals sharing the core replica identity and approved peers. Notes project into the existing notes SQLite table using receiver-local revisions; slots and journals project as metadata/text or JSON/Markdown logical pairs. Durable intents recover compatible partial writes and retain competing owner changes as conflicts. Index rebuilds are tracked durably and retried before memory-consuming routes. Dataset exports use four-record pages with snapshot checking; CLI packages are private owner-selected files. Runtime queues/configuration/credentials and raw chat remain outside sync.
+
+## Backend phase 26 — Paired transport boundary
+
+The private TLS listener admits explicit JSON POST status/pull/push endpoints for scoped phone credentials. Pairing-store replica grants pin device ID, account, peer/receiver replica IDs and dataset permissions. Existing local owner APIs remain off the private listener. The initiating replica uses local owner APIs plus a private-origin, CA-verified TLS peer client, pulling/pushing/re-reading causal records without auto-resolving conflicts. This is an explicit one-shot backend path; native profile integration and reconnect scheduling remain separate.

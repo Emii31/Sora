@@ -73,3 +73,48 @@ def revoke(device_id):
         abort(404)
     discard_phone_drafts(user_id, device_id)
     return "", 204
+
+
+@pairing_bp.put("/devices/<device_id>/replica")
+def bind_replica(device_id):
+    user_id = require_pairing_owner()
+    from memory_replica import SyncError, replica_id
+    from memory_sync_api import body, replica
+    try:
+        data = body()
+    except SyncError as exc:
+        abort(exc.status, description=str(exc))
+    if set(data) != {"replica_id", "datasets"}:
+        abort(400, description="Supply the peer replica_id and explicit datasets")
+    try:
+        peer = replica_id(data["replica_id"])
+    except SyncError:
+        abort(400, description="Invalid replica ID")
+    datasets = data["datasets"]
+    if (not isinstance(datasets, list) or not datasets
+            or any(not isinstance(value, str) or value not in device_pairing.REPLICA_DATASETS for value in datasets)
+            or len(set(datasets)) != len(datasets)):
+        abort(400, description="Choose distinct supported datasets")
+    core = replica()
+    if peer == core.id:
+        abort(400, description="Choose the independent phone replica ID")
+    scopes = [value for value in device_pairing.REPLICA_DATASETS if value in datasets]
+    try:
+        grant = device_pairing.bind_replica(auth._ADMIN_DIR, user_id, device_id, peer, core.id, scopes)
+    except ValueError:
+        abort(409, description="Unbind before changing replica identities")
+    if grant is None:
+        abort(404)
+    try:
+        core.trust(peer)
+    except SyncError as exc:
+        abort(exc.status, description=str(exc))
+    return jsonify(grant)
+
+
+@pairing_bp.delete("/devices/<device_id>/replica")
+def unbind_replica(device_id):
+    user_id = require_pairing_owner()
+    if not device_pairing.unbind_replica(auth._ADMIN_DIR, user_id, device_id):
+        abort(404)
+    return "", 204

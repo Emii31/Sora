@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from hashlib import sha256
+import json
 import os
 from pathlib import Path
 import re
@@ -11,6 +12,7 @@ import time
 from urllib.parse import urlsplit
 
 PHONE_TOKEN_PREFIX = "sora-phone-"
+REPLICA_DATASETS = ("core", "notes", "archive", "journals")
 CODE_LIFETIME_SECONDS = 300
 _CODE = re.compile(r"[A-Za-z0-9_-]{32}")
 _TOKEN = re.compile(PHONE_TOKEN_PREFIX + r"[A-Za-z0-9_-]{43}")
@@ -57,6 +59,10 @@ def _store(admin_dir):
             conn.execute("""CREATE TABLE IF NOT EXISTS phones (
                 id TEXT PRIMARY KEY, user_id TEXT NOT NULL, digest TEXT NOT NULL UNIQUE,
                 name TEXT NOT NULL, created_at INTEGER NOT NULL
+            )""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS replica_grants (
+                device_id TEXT PRIMARY KEY, user_id TEXT NOT NULL,
+                peer_id TEXT NOT NULL, owner_id TEXT NOT NULL, datasets TEXT NOT NULL
             )""")
             yield conn
     finally:
@@ -113,4 +119,33 @@ def list_phones(admin_dir, user_id):
 
 def revoke_phone(admin_dir, user_id, device_id):
     with _store(admin_dir) as conn:
+        conn.execute("DELETE FROM replica_grants WHERE user_id=? AND device_id=?", (user_id, device_id))
         return conn.execute("DELETE FROM phones WHERE user_id = ? AND id = ?", (user_id, device_id)).rowcount == 1
+
+
+def bind_replica(admin_dir, user_id, device_id, peer_id, owner_id, datasets):
+    """Owner-selected immutable identities; scope changes are explicit and repeatable."""
+    with _store(admin_dir) as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if not conn.execute("SELECT 1 FROM phones WHERE id=? AND user_id=?", (device_id, user_id)).fetchone():
+            return None
+        previous = conn.execute("SELECT peer_id, owner_id FROM replica_grants WHERE device_id=?", (device_id,)).fetchone()
+        if previous and previous != (peer_id, owner_id):
+            raise ValueError("Remove the old replica binding before changing identities")
+        conn.execute("INSERT OR REPLACE INTO replica_grants VALUES (?, ?, ?, ?, ?)",
+                     (device_id, user_id, peer_id, owner_id, json.dumps(datasets)))
+    return {"device_id": device_id, "replica_id": peer_id, "owner_replica_id": owner_id, "datasets": datasets}
+
+
+def replica_grant(admin_dir, user_id, device_id):
+    with _store(admin_dir) as conn:
+        row = conn.execute("""SELECT g.peer_id, g.owner_id, g.datasets FROM replica_grants g
+            JOIN phones p ON p.id=g.device_id AND p.user_id=g.user_id
+            WHERE g.device_id=? AND g.user_id=?""", (device_id, user_id)).fetchone()
+        return {"replica_id": row[0], "owner_replica_id": row[1], "datasets": json.loads(row[2])} if row else None
+
+
+def unbind_replica(admin_dir, user_id, device_id):
+    with _store(admin_dir) as conn:
+        return conn.execute("DELETE FROM replica_grants WHERE user_id=? AND device_id=?",
+                            (user_id, device_id)).rowcount == 1

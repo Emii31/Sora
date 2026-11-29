@@ -8,6 +8,9 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from desktop_paths import launcher_config_path
 
@@ -23,9 +26,13 @@ def owner_token(config_path):
     return token
 
 
-def owner_request(port, token, method, route, expected_status):
+def owner_request(port, token, method, route, expected_status, payload=None):
     with closing(HTTPConnection("127.0.0.1", port, timeout=5)) as connection:
-        connection.request(method, "/api/pairing/" + route, headers={"Authorization": "Bearer " + token})
+        kwargs = {"headers": {"Authorization": "Bearer " + token}}
+        if payload is not None:
+            kwargs["body"] = json.dumps(payload).encode("utf-8")
+            kwargs["headers"]["Content-Type"] = "application/json"
+        connection.request(method, "/api/pairing/" + route, **kwargs)
         with connection.getresponse() as response:
             if response.status != expected_status:
                 hints = {
@@ -52,10 +59,17 @@ def main(argv=None):
     subcommands.add_parser("list", help="List paired phones and their IDs")
     revoke = subcommands.add_parser("revoke", help="Revoke one paired phone by ID")
     revoke.add_argument("device_id")
+    bind = subcommands.add_parser("bind-replica", help="Allow memory sync from one phone replica")
+    bind.add_argument("device_id")
+    bind.add_argument("replica_id")
+    bind.add_argument("--datasets", nargs="+", choices=("core", "notes", "archive", "journals"),
+                      required=True)
+    unbind = subcommands.add_parser("unbind-replica", help="Remove replica transport permission")
+    unbind.add_argument("device_id")
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("The owner port must be between 1 and 65535.")
-    if args.command == "revoke" and not re.fullmatch(r"[a-f0-9]{32}", args.device_id):
+    if args.command in {"revoke", "bind-replica", "unbind-replica"} and not re.fullmatch(r"[a-f0-9]{32}", args.device_id):
         parser.error("Use the phone ID shown by the list command.")
     override = os.environ.get("MIRU_CLIENT_CONFIG_PATH", "").strip()
     config_path = args.config or (Path(override) if override else launcher_config_path())
@@ -77,6 +91,15 @@ def main(argv=None):
                 print("No paired phones.")
             for phone in result["devices"]:
                 print(f"{phone['id']}  {phone['name']}")
+        elif args.command == "bind-replica":
+            from memory_replica import replica_id
+            peer = replica_id(args.replica_id)
+            owner_request(args.port, token, "PUT", "devices/" + args.device_id + "/replica", 200,
+                          {"replica_id": peer, "datasets": args.datasets})
+            print("Phone replica bound for the selected memory datasets.")
+        elif args.command == "unbind-replica":
+            owner_request(args.port, token, "DELETE", "devices/" + args.device_id + "/replica", 204)
+            print("Phone replica transport permission removed.")
         else:
             owner_request(args.port, token, "DELETE", "devices/" + args.device_id, 204)
             print("Phone access revoked.")
