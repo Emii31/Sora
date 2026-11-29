@@ -33,7 +33,7 @@ Truncation:
 Trigger:
     - batches_since_last_run >= PERSONA_TRIGGER_BATCHES (4) → run
     - On run success → reset all pending state
-    - On run failure → reset all pending state (option X: don't retry bad data)
+    - On run failure → retain pending state with bounded retry backoff
 """
 
 from __future__ import annotations
@@ -41,7 +41,8 @@ from __future__ import annotations
 import json
 import os
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta
+from collections import Counter
 
 import memory
 
@@ -72,6 +73,8 @@ def _empty_meta() -> dict:
         "pending_new_slots": [],
         "pending_proactive_outcomes": [],
         "last_run_ts": "",
+        "retry_after": "",
+        "failure_count": 0,
     }
 
 
@@ -104,6 +107,10 @@ def load_meta() -> dict:
             ]
         if isinstance(data.get("last_run_ts"), str):
             out["last_run_ts"] = data["last_run_ts"]
+        if isinstance(data.get("retry_after"), str):
+            out["retry_after"] = data["retry_after"]
+        if type(data.get("failure_count")) is int:
+            out["failure_count"] = max(0, data["failure_count"])
         return out
     except (json.JSONDecodeError, OSError):
         return _empty_meta()
@@ -275,6 +282,11 @@ def record_proactive_outcome(event: dict) -> dict:
 def should_run(meta: dict | None = None) -> bool:
     """True if accumulated batches >= trigger threshold."""
     m = meta if meta is not None else load_meta()
+    try:
+        if m.get("retry_after") and datetime.fromisoformat(m["retry_after"]) > datetime.now():
+            return False
+    except (ValueError, TypeError):
+        pass
     if m.get("batches_since_last_run", 0) >= PERSONA_TRIGGER_BATCHES:
         return True
     outcomes = m.get("pending_proactive_outcomes", []) or []
@@ -282,17 +294,41 @@ def should_run(meta: dict | None = None) -> bool:
     return len(responses) >= 3
 
 
-def reset_after_run(success: bool) -> dict:
-    """Clear pending state and bump last_run_ts.
+def reset_after_run(success: bool, snapshot: dict | None = None) -> dict:
+    """Consume only processed input; preserve failed work and newer arrivals.
 
-    success=True means LLM ran cleanly; success=False means it failed
-    (validation / retry exhausted). Per design doc §5.3 we clear pending
-    on BOTH — failure shouldn't let bad data accumulate indefinitely.
+    Callers doing asynchronous generation must supply the snapshot they used.
+    The no-snapshot success form retains compatibility for synchronous callers.
     """
     with _lock:
-        new_meta = _empty_meta()
-        new_meta["last_run_ts"] = datetime.now().isoformat(timespec="seconds")
-        save_meta(new_meta)
+        new_meta = load_meta()
+        if success:
+            consumed = snapshot if snapshot is not None else new_meta
+            remaining = {}
+            for key in ("pending_batch_dialogs", "pending_new_slots", "pending_proactive_outcomes"):
+                counts = Counter(json.dumps(item, sort_keys=True, ensure_ascii=False)
+                                 for item in consumed.get(key, []))
+                kept = []
+                for item in new_meta.get(key, []):
+                    fingerprint = json.dumps(item, sort_keys=True, ensure_ascii=False)
+                    if counts[fingerprint]:
+                        counts[fingerprint] -= 1
+                    else:
+                        kept.append(item)
+                remaining[key] = kept
+            new_meta.update(remaining)
+            new_meta["batches_since_last_run"] = max(0,
+                new_meta.get("batches_since_last_run", 0) - consumed.get("batches_since_last_run", 0))
+            new_meta["last_run_ts"] = datetime.now().isoformat(timespec="seconds")
+            new_meta["failure_count"] = 0
+            new_meta["retry_after"] = ""
+        else:
+            failures = new_meta.get("failure_count", 0) + 1
+            new_meta["failure_count"] = failures
+            delay = min(3600, 300 * 2 ** min(failures - 1, 4))
+            new_meta["retry_after"] = (datetime.now() + timedelta(seconds=delay)).isoformat(timespec="seconds")
+        if not save_meta(new_meta):
+            raise OSError("Could not persist persona processing result")
         return new_meta
 
 

@@ -152,9 +152,20 @@ def test_pending_memory_status_and_explicit_retry_are_account_scoped(shared_back
     url = "/api/memory-processing"
     assert client.get(url).status_code == 401
     status = client.get(url, headers=bearer(first)).get_json()
-    assert status == {"ok": True, "pending": 0, "running": 0, "failed": 1}
+    assert status == {"ok": True, "pending": 0, "running": 0, "failed": 1,
+                      "persona": {"pending_batches": 0, "failed_attempts": 0,
+                                  "retry_after": "", "running": False}}
     assert client.get(url, headers=bearer(second)).get_json()["failed"] == 0
     assert client.post(url, headers=bearer(first), json={}).status_code == 400
     response = client.post(url, headers=bearer(first), json={"action": "retry_failed"})
     assert response.get_json() == {"ok": True, "retried": 1}
     assert client.get(url, headers=bearer(first)).get_json()["pending"] == 1
+    import persona_writer_state as pws
+    with shared_backend.test_request_context(url, headers=bearer(first)):
+        assert auth.check_request() is None
+        pws.record_batch([{"role": "user", "text": "Pending profile update"}], [])
+        pws.reset_after_run(success=False)
+    persona = client.get(url, headers=bearer(first)).get_json()["persona"]
+    assert persona["pending_batches"] == 1
+    assert persona["failed_attempts"] == 1 and persona["retry_after"]
+    assert client.get(url, headers=bearer(second)).get_json()["persona"]["pending_batches"] == 0

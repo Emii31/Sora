@@ -970,3 +970,7 @@ Returned to backend-first scope at owner direction. Implemented authenticated re
 ## 2026-11-29 — Backend phase 20
 
 Added account-local SQLite pending memory work, restart recovery, transactional claims, success acknowledgments, retained failed entries and explicit count/retry APIs. Logout stops future retries. 90 tests passed, one known baseline static storage-wrapper assertion deselected; separate user-isolation regression passed with legacy warnings. No app changes or live model claims. Next: downstream persona failure/concurrent-state reset repair. See docs/phases/PHASE_BACKEND_20.md.
+
+## 2026-11-29 — Backend phase 21
+
+Preserved accumulated persona work on model failure, added persisted retry backoff, consumed only the successful worker snapshot and prevented duplicate per-account workers. Added account-scoped persona processing status. Final isolated backend compatibility run: 138 passed, 1 optional live-model skip, exit 0. App/voice/installed APK unchanged. Local phase records are current. Push reached GitHub after network retry but failed because HTTPS authentication is unavailable; upstream untouched. Next backend work is independent phone/laptop memory synchronization qualification.

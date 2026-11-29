@@ -861,3 +861,7 @@ Isolated DATA_DIR, PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_core_me
 ## 2026-11-29 — Backend phase 20
 
 Disposable DATA_DIR pytest run covering pending memory, shared account API, persona state, core memory, authentication deletion and bugfix regressions: exit 0, 90 passed, 1 deselected. Verified real subprocess crash/recovery and account-isolated Flask status/retry. Initial broader run: 93 passed, 1 failed (existing test_atomic_json_write checks the wrapper instead of its unchanged helper), six legacy warnings. Storage implementation has no diff against starting checkpoint c7d7b84. At-least-once replay and downstream persona reset limitations remain documented; no Android deployment claim.
+
+## 2026-11-29 — Backend phase 21
+
+Disposable DATA_DIR + PYTHONPATH=. .venv/bin/python -m pytest -q tests/test_persona_writer_state.py tests/test_core_memory_edits.py tests/test_pending_memory.py tests/test_shared_memory_backend.py tests/test_core_memory_limits.py tests/test_persona_writer_v3_schema.py tests/test_care_engine_persona.py tests/test_auth_delete.py tests/test_local_single_device_mode.py tests/test_android_embedded_shell.py tests/test_fast_local_chat.py: exit 0, 138 passed, 1 optional live-model skip. Verified actual worker callback handling of failure and new arrivals, persisted backoff and account-scoped status. Phase 20 known baseline storage-wrapper test failure remains documented separately. Push attempt failed on unavailable HTTPS authentication; no remote synchronization claim.

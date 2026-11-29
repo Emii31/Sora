@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phase 20 — Durable pending memory work
-- **Current status**: Durable account-local pending chat, crash recovery, bounded retries and account status/retry APIs verified: 90 passed, one known baseline test deselected.
-- **Next action**: Backend phase 21 — preserve accumulated persona work on model failure and concurrent arrivals. App design and final app integration remain deferred. See [Backend phase 20](phases/PHASE_BACKEND_20.md).
+- **Phase**: Backend phase 21 — Preserve accumulated persona work
+- **Current status**: Backend phases 19–21 implemented: revision-checked memory edits, pending-work restart recovery and persona failure/concurrent-arrival preservation. Final run: 138 passed, 1 optional skip. Local checkpoints; GitHub push blocked by missing HTTPS authentication.
+- **Next action**: Backend memory synchronization qualification for independent phone/laptop accounts. App design and final app integration remain deferred. See [Backend phase 21](phases/PHASE_BACKEND_21.md).

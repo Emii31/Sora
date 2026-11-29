@@ -208,15 +208,43 @@ def test_reset_after_run_clears_pending_on_success(monkeypatch):
     assert meta["last_run_ts"]  # timestamp set
 
 
-def test_reset_after_run_clears_pending_on_failure(monkeypatch):
-    """Failure should ALSO clear pending — option X: don't retry bad data."""
+def test_reset_after_run_preserves_pending_on_failure(monkeypatch):
+    """A failed model request must not erase accumulated conversation."""
     _setup_tmp(monkeypatch)
     pws.record_batch(batch=[], slot_writes=[])
     pws.record_batch(batch=[], slot_writes=[])
     pws.reset_after_run(success=False)
     meta = pws.load_meta()
-    assert meta["batches_since_last_run"] == 0
-    assert meta["pending_batch_dialogs"] == []
+    assert meta["batches_since_last_run"] == 2
+    assert meta["pending_batch_dialogs"] == [[], []]
+    assert meta["failure_count"] == 1
+    assert meta["retry_after"]
+
+
+def test_success_consumes_only_the_processed_snapshot(monkeypatch):
+    _setup_tmp(monkeypatch)
+    pws.record_batch([{"role": "user", "text": "Old fact"}], [])
+    snapshot = pws.load_meta()
+    pws.record_batch([{"role": "user", "text": "New arrival"}], [])
+    pws.record_proactive_outcome({"id": "new-event", "kind": "proactive_response", "text": "New feedback"})
+    pws.reset_after_run(success=True, snapshot=snapshot)
+    saved = pws.load_meta()
+    assert saved["batches_since_last_run"] == 1
+    assert saved["pending_batch_dialogs"] == [[{"role": "user", "text": "New arrival"}]]
+    assert len(saved["pending_proactive_outcomes"]) == 1
+
+
+def test_failure_backoff_defers_retry_and_survives_reload(monkeypatch):
+    _setup_tmp(monkeypatch)
+    for _ in range(pws.PERSONA_TRIGGER_BATCHES):
+        pws.record_batch([{"role": "user", "text": "Remember"}], [])
+    assert pws.should_run()
+    pws.reset_after_run(success=False)
+    saved = pws.load_meta()
+    assert not pws.should_run(saved)
+    saved["retry_after"] = "2000-01-01T00:00:00"
+    pws.save_meta(saved)
+    assert pws.should_run()
 
 
 def test_record_proactive_outcome_dedupes_and_renders(monkeypatch):

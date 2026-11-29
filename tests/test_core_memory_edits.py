@@ -115,3 +115,44 @@ def test_real_persona_worker_rejects_generation_after_owner_correction(memory_fi
     monkeypatch.setattr(memory_prompts_v3, "call_persona_writer", generated_update)
     sleep_agent.SleepAgent(user_id="_admin")._trigger_persona_writer_async()
     assert cm.get_block("human") == "Owner says green"
+
+
+@pytest.mark.parametrize("failure", [False, True])
+def test_persona_worker_preserves_new_arrivals_or_failed_work(memory_file, monkeypatch, failure):
+    import identity
+    import memory_prompts_v3
+    import persona_writer_state as pws
+    import sleep_agent
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(pws, "_meta_path", lambda: str(memory_file.parent / "persona.json"))
+    monkeypatch.setattr(identity, "get_user_name", lambda: "Owner")
+    monkeypatch.setattr(identity, "compose_ground_truth_block", lambda: "")
+    pws.record_batch([{"role": "user", "text": "First batch"}], [])
+    started = []
+
+    class HeldThread:
+        def __init__(self, target, **kwargs):
+            self.target = target
+
+        def start(self):
+            started.append(self.target)
+
+    monkeypatch.setattr(sleep_agent.threading, "Thread", HeldThread)
+
+    def model(**kwargs):
+        pws.record_batch([{"role": "user", "text": "Arrived during generation"}], [])
+        return None if failure else SimpleNamespace(human_update=None, persona_update=None)
+
+    monkeypatch.setattr(memory_prompts_v3, "call_persona_writer", model)
+    agent = sleep_agent.SleepAgent(user_id="_admin")
+    agent._trigger_persona_writer_async()
+    agent._trigger_persona_writer_async()
+    assert len(started) == 1
+    started[0]()
+    assert not agent._persona_running
+    saved = pws.load_meta()
+    assert saved["batches_since_last_run"] == (2 if failure else 1)
+    assert saved["pending_batch_dialogs"][-1][0]["text"] == "Arrived during generation"
+    if failure:
+        assert saved["failure_count"] == 1 and saved["retry_after"]

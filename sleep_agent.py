@@ -69,6 +69,7 @@ class SleepAgent:
         self._timer: threading.Timer | None = None
         self._running = False
         self._stopped = False
+        self._persona_running = False
         self._pending = None
         if user_id != "_admin" and not user_data_dir:
             raise ValueError("Account data directory is required for memory processing")
@@ -359,27 +360,21 @@ class SleepAgent:
         """Fire Persona Writer in a background thread.
 
         Captures user context so the worker thread can re-push Flask g.
-        Failure (validation / retry exhausted) clears pending state too
-        (option X — don't let bad data retry forever).
+        Failed work is retained. Only one persona worker may run per account.
         """
-        user_id = self._user_id
+        with self._lock:
+            if self._persona_running or self._stopped:
+                return
+            self._persona_running = True
         user_data_dir = self._user_data_dir
 
         def _run():
-            ctx = None
-            if user_data_dir:
-                try:
-                    import app as _app_mod
-                    ctx = _app_mod.app.app_context()
-                    ctx.push()
-                    from flask import g as _g
-                    _g.user_id = user_id
-                    _g.user_data_dir = user_data_dir
-                    _g.is_admin = (user_id == "_admin")
-                except Exception as e:
-                    print(f"[PersonaWriter] ctx push failed: {e}")
+            ctx = self._push_user_context()
+            meta = None
 
             try:
+                if user_data_dir and ctx is None:
+                    raise RuntimeError("Account context unavailable")
                 import identity
                 import persona_writer_state as pws
                 from memory_prompts_v3 import call_persona_writer
@@ -398,8 +393,7 @@ class SleepAgent:
                     current_human = snapshots.get("human", {}).get("content", "")
                     current_persona = snapshots.get("persona", {}).get("content", "")
                 except Exception as exc:
-                    print(f"[PersonaWriter] cannot read memory snapshot: {type(exc).__name__}")
-                    return
+                    raise RuntimeError("Cannot read memory snapshot") from exc
 
                 dialog_buffer = pws.concat_dialogs_for_llm(meta)
                 proactive_outcomes = pws.concat_proactive_outcomes_for_llm(meta)
@@ -432,16 +426,17 @@ class SleepAgent:
                     miru_name=miru_name,
                 )
 
+                if self._stopped:
+                    return
                 if result is None:
-                    print("[PersonaWriter] retry exhausted; clearing pending "
-                          "state (per design: no fallback)")
-                    pws.reset_after_run(success=False)
+                    print("[PersonaWriter] retry exhausted; retaining pending state")
+                    pws.reset_after_run(success=False, snapshot=meta)
                     return
 
                 # Apply updates
                 def _apply_block_update(label, update):
                     if not update:
-                        return
+                        return True
                     try:
                         if update.action == "append" and update.content:
                             r = core_memory.append(label, update.content,
@@ -452,6 +447,7 @@ class SleepAgent:
                             else:
                                 print(f"[PersonaWriter] {label} append failed: "
                                       f"{r.get('error')}")
+                            return bool(r.get("ok"))
                         elif update.action == "replace":
                             old = (update.old_text or "").strip()
                             if old:
@@ -463,35 +459,46 @@ class SleepAgent:
                                 else:
                                     print(f"[PersonaWriter] {label} replace "
                                           f"failed: {r.get('error')}")
+                                return bool(r.get("ok"))
+                            return False
+                        return True
                     except Exception as e:
                         print(f"[PersonaWriter] {label} apply failed: {e}")
+                        return False
 
-                _apply_block_update("human", result.human_update)
-                _apply_block_update("persona", result.persona_update)
+                human_ok = _apply_block_update("human", result.human_update)
+                persona_ok = _apply_block_update("persona", result.persona_update)
 
-                pws.reset_after_run(success=True)
+                pws.reset_after_run(success=human_ok and persona_ok, snapshot=meta)
                 print(
                     f"[PersonaWriter] Done: "
-                    f"human={'updated' if result.human_update else 'unchanged'}, "
-                    f"persona={'updated' if result.persona_update else 'unchanged'}"
+                    f"human={'applied' if human_ok else 'deferred'}, "
+                    f"persona={'applied' if persona_ok else 'deferred'}"
                 )
 
             except Exception as e:
                 print(f"[PersonaWriter] exception: {e}")
                 try:
                     import persona_writer_state as pws
-                    pws.reset_after_run(success=False)
+                    if ctx is not None or not user_data_dir:
+                        pws.reset_after_run(success=False, snapshot=meta)
                 except Exception:
                     pass
             finally:
+                with self._lock:
+                    self._persona_running = False
                 if ctx is not None:
                     try:
                         ctx.pop()
                     except Exception:
                         pass
 
-        threading.Thread(target=_run, daemon=True,
-                          name="persona_writer").start()
+        try:
+            threading.Thread(target=_run, daemon=True, name="persona_writer").start()
+        except Exception:
+            with self._lock:
+                self._persona_running = False
+            raise
 
     def _apply_index_updates(self, updates: list[dict]):
         lines = memory.read_index().split("\n")
@@ -575,3 +582,6 @@ def resume_pending_for_current_user():
     path = os.path.join(auth.get_user_data_dir(uid), "memory", "_slots", "pending_chat.sqlite3")
     if os.path.exists(path):
         get_sleep_agent()
+    import persona_writer_state as pws
+    if os.path.exists(pws._meta_path()) and pws.should_run():
+        get_sleep_agent()._trigger_persona_writer_async()

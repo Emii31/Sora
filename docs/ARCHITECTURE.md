@@ -122,3 +122,7 @@ Core-memory blocks retain value/label/limit with additive revision and initializ
 ## Backend phase 20 — Pending memory durability
 
 Each account owns memory/_slots/pending_chat.sqlite3. Pending entries are committed before debounce, claimed transactionally, recovered from interrupted running state after restart and removed only after successful batch processing. Failed work is retained after bounded retries. Account-authenticated /api/memory-processing exposes counts and explicit retry_failed, without transcript contents. One active backend process owns a database; delivery is at least once, not replica synchronization.
+
+## Backend phase 21 — Persona work lifecycle
+
+Persona state records failure_count and retry_after. Failures retain bounded pending input; successful asynchronous writers subtract only their input snapshot. One persona worker runs per account instance. Eligible persisted work resumes on later authenticated requests/chat batches. Processing status exposes counts and retry metadata without transcript content. At-least-once replay, global forgetting and independent replicas remain separate concerns.

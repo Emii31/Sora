@@ -2042,7 +2042,14 @@ def api_memory_processing():
 
     agent = get_sleep_agent()
     if request.method == "GET":
-        return jsonify({"ok": True, **agent.processing_status()})
+        import persona_writer_state as pws
+        meta = pws.load_meta()
+        return jsonify({"ok": True, **agent.processing_status(), "persona": {
+            "pending_batches": meta.get("batches_since_last_run", 0),
+            "failed_attempts": meta.get("failure_count", 0),
+            "retry_after": meta.get("retry_after", ""),
+            "running": agent._persona_running,
+        }})
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict) or payload.get("action") != "retry_failed":
         return jsonify({"ok": False, "error": "action must be retry_failed"}), 400
