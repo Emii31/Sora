@@ -64,6 +64,7 @@ public class MiruConnectionService extends Service {
     private String serverUrl;
     private String authToken;
     private String deviceId;
+    private SoraReminderClient reminderClient;
 
     private HandlerThread workerThread;
     private Handler workerHandler;
@@ -100,6 +101,7 @@ public class MiruConnectionService extends Service {
         if (inst == null) return;
         Log.i(TAG, "disconnectNow: force-closing SSE for credential clear");
         inst.stopped = true;
+        inst.stopReminders(true);
         try { inst.closeSseConnection(); } catch (Exception e) {
             Log.w(TAG, "disconnectNow: close failed: " + e);
         }
@@ -115,6 +117,7 @@ public class MiruConnectionService extends Service {
         String action = intent.getAction();
         if ("STOP".equals(action)) {
             Log.i(TAG, "Stop requested");
+            stopReminders(true);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -143,7 +146,6 @@ public class MiruConnectionService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-
         // A user-visible companion connection is intentionally long-lived.
         // dataSync has a six-hour background budget on Android 15+, so it is
         // not a valid type for Miru's persistent SSE channel.
@@ -153,6 +155,7 @@ public class MiruConnectionService extends Service {
         } else {
             startForeground(NOTIF_ONGOING, buildOngoingNotification("Connecting..."));
         }
+        startReminders();
 
         if (workerThread == null || !workerThread.isAlive()) {
             stopped = false;
@@ -172,6 +175,7 @@ public class MiruConnectionService extends Service {
     @Override
     public void onDestroy() {
         stopped = true;
+        stopReminders(false);
         isRunning = false;
         networkAlive = false;
         closeSseConnection();
@@ -188,6 +192,26 @@ public class MiruConnectionService extends Service {
         if (sLiveInstance == this) sLiveInstance = null;
         Log.i(TAG, "Connection service destroyed");
         super.onDestroy();
+    }
+
+    private synchronized void startReminders() {
+        String profile = MiruProfileStore.activeProfileKey(this);
+        if (reminderClient != null && reminderClient.matches(serverUrl, authToken, profile)) return;
+        stopReminders(true);
+        try {
+            reminderClient = new SoraReminderClient(this, serverUrl, authToken, profile);
+            reminderClient.start();
+        } catch (IllegalArgumentException ignored) {
+            // Remote sessions keep their existing SSE behavior; reminders are phone-local.
+            reminderClient = null;
+        }
+    }
+
+    private synchronized void stopReminders(boolean clearVisible) {
+        if (reminderClient != null) {
+            reminderClient.close(clearVisible);
+            reminderClient = null;
+        }
     }
 
     @Override

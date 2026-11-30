@@ -1024,3 +1024,11 @@ Phase 29 final routing refinement: ordinary memory-recall questions remain norma
 ### Phase 29 publication result
 
 Implementation checkpoint 2fd03ee is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main exited 128 because GitHub HTTPS authentication is unavailable with terminal prompts disabled. No successful publication or matching remote hash claimed. Upstream untouched; no exposed conversation token used.
+
+## 2026-11-30 — Publication recovery and backend phase 30
+
+Authenticated origin push first detected remote-only README deletion 1161191. Fetched and merged without conflict as 1b5d587; published all 50 prior local commits plus merge and verified matching live remote/local hashes. No upstream action or force push. Implemented native local reminder consumption in the existing user-enabled Android connection service, private per-profile receipts, permission gating, stable notification tags and logout/account-change shutdown. Notification permission is independent of screen observation. Selected isolated regression: 67 passed; direct JUnit delivery tests 8/8 passed; actual Android 35 adapter compilation passed. Restored missing generated Capacitor build inputs using exact lockfile dependencies, with tracked generated files unchanged. The installed phone app/approved voice was not replaced; physical notification verification remains pending.
+
+### Phase 30 final verification boundary
+
+Native consumer implementation is complete; full integration status is **implemented awaiting verification**. The bounded app Java build exited 124; one offline cached retry exited 1 due to uncached existing push-plugin Firebase/Kotlin dependencies. Focused source/API tests (67), Java policy tests (8) and final actual Android SDK adapter compilation passed. No APK installation, physical notification success or force-stop/reboot delivery claim. Canonical outcome: docs/verification/backend_30/android_build_results.txt. Next action remains final build/device verification for this implementation; no Phase 31 started.

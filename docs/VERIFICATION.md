@@ -915,3 +915,11 @@ Phase 29 final routing refinement: ordinary memory-recall questions remain norma
 ### Phase 29 publication result
 
 Implementation checkpoint 2fd03ee is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main exited 128 because GitHub HTTPS authentication is unavailable with terminal prompts disabled. No successful publication or matching remote hash claimed. Upstream untouched; no exposed conversation token used.
+
+## 2026-11-30 — Backend phase 30 verification
+
+Selected pytest exit 0: 67 passed. Includes compilation and execution of the real eight-case Java JUnit suite; direct JUnit run independently recorded 8/8 passed. SDK adapter type check compiled actual ReminderDelivery, SoraReminderClient and MiruProfileStore against Android 35 using JDK 21, exit 0 with deprecated-API compatibility notes. Offline Gradle setup initially lacked plugins, and the next attempt lacked generated Cordova variables; restored lockfile-pinned local dependencies and regenerated platform inputs, leaving tracked generated files unchanged. Subsequent task-graph inspection passed. Full native app Java/test build outcome is recorded in phase evidence; Python/voice packaging excluded. No installed-phone notification or background-delivery success claim. Prior pending commits were successfully pushed after a non-destructive merge; local/live origin HEAD matched 1b5d587.
+
+### Phase 30 final verification boundary
+
+Native consumer implementation is complete; full integration status is **implemented awaiting verification**. The bounded app Java build exited 124; one offline cached retry exited 1 due to uncached existing push-plugin Firebase/Kotlin dependencies. Focused source/API tests (67), Java policy tests (8) and final actual Android SDK adapter compilation passed. No APK installation, physical notification success or force-stop/reboot delivery claim. Canonical outcome: docs/verification/backend_30/android_build_results.txt. Next action remains final build/device verification for this implementation; no Phase 31 started.

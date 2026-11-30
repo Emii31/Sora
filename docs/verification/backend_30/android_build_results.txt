@@ -1,0 +1,9 @@
+Native Java integration check: not verified.
+First restored-input build: timeout exit 124 after 240 seconds, during Capacitor Java/dependency work.
+One cached retry: exit 1 after two minutes.
+Blocker: uncached transitive dependencies of the existing capacitor-push-notifications plugin, including Firebase/Kotlin coroutine artifacts.
+This failure was dependency resolution, not a reported error in the new reminder adapter.
+Standalone Android 35 adapter compilation: exit 0.
+Java delivery unit tests: 8 passed. Selected pytest: 67 passed.
+No APK assembled, installed or claimed as verified. Approved phone voice app unchanged.
+Exact build commands are in EVIDENCE.md; raw logs retained outside Git under /mnt/data/Companion/recovery/backend_30/android_build_logs/.

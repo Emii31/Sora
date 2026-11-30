@@ -64,3 +64,7 @@ Explicit foreground reconnect control and private sync status are implemented an
 ## Backend phase 29 checkpoint — 2026-11-30
 
 Persistent one-shot reminder schedules, explicit timezone handling, revision-checked edits/cancellation, optional existing-commitment linkage and delivery claim/ack are implemented. Explicit chat commands work without LLM inference. Selected regression: 115 passed, 1 optional skip; separate-process HTTP qualification verified restart, expired-lease recovery, stale-ack rejection and no repeat after acknowledgement. The phone notification consumer, OS scheduling and native packaging remain pending; this is not yet a functioning Android alarm. App design, approved voice changes and unrelated synchronization work remain deferred.
+
+## Backend phase 30 checkpoint — 2026-11-30
+
+Implemented the phone-local native notification consumer using the existing companion service, account-scoped receipt deduplication and permission-aware claim/post/ack. Source/API tests and Android SDK adapter compilation passed; physical phone delivery and final APK/voice packaging remain pending. No final UI design or voice changes. All previously pending Git history was published after preserving the owner's remote README deletion with a normal merge.

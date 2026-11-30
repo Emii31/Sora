@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phase 29 — Persistent one-shot reminders
-- **Current status**: Reminder storage, explicit timezones, editing/cancellation, optional existing-commitment links and leased delivery API verified. Selected regression: 115 passed, 1 optional skip. Real HTTP/process restart qualification passed. Phone notification delivery is not integrated. Publication remains pending GitHub authentication.
-- **Next action**: Stop after Phase 29. Native phone notification scheduling/consumer integration remains pending with final app work; approved voice unchanged. See [Phase 29](phases/PHASE_BACKEND_29.md) and [reminder contract](REMINDERS.md).
+- **Phase**: Backend phase 30 — Android-local reminder notification consumer
+- **Current status**: Native consumer implemented in the existing user-enabled connection service. Selected regression: 67 passed; Java delivery policy: 8/8 passed; Android 35 SDK adapter compilation passed. Native implementation awaiting full integration verification: Java build blocked by uncached existing push-plugin dependencies; physical phone notification verification pending. All prior pending commits published after preserving the remote README deletion.
+- **Next action**: Finish Phase 30 native verification without replacing the approved voice prototype or starting app redesign. See [Phase 30](phases/PHASE_BACKEND_30.md).

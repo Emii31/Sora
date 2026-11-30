@@ -165,3 +165,7 @@ Keep synchronization explicitly invoked: one attempt by default, at most five, w
 ## 2026-11-30 — Reliable reminder backend before app integration
 
 Use explicit IANA timezones and reject nonexistent or ambiguous local times without silently choosing a DST occurrence. Keep delivery schedules separate from commitment Markdown; optionally link existing unfinished task IDs without creating duplicate tasks. Preserve pending work across restart with transactional leases, stable delivery IDs and idempotent acknowledgements. Delivery is at least once: a future native consumer must deduplicate displayed IDs. Keep phone scheduling/notification permissions and Android timezone packaging validation in the native integration stage. Do not start another laptop daemon or redesign the app for this backend phase.
+
+## 2026-11-30 — Phone-local reminder consumption
+
+Reuse the existing owner-enabled Android companion service instead of adding a second service. Restrict this consumer to the embedded numeric-loopback backend so it does not depend on the laptop or send credentials to remote hosts. Persist receipt IDs per account, post before acknowledging and keep denied-permission work pending. Use the existing notification permission independently of screen capture. Keep force-stop/reboot wake behavior, physical Motorola notification verification and final app design separate. Preserve the approved voice installation.

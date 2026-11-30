@@ -456,6 +456,12 @@ public class MainActivity extends BridgeActivity {
             MiruProfileStore.updateActiveTransport(
                     MainActivity.this, serverUrl, authToken, deviceId);
             runOnUiThread(() -> {
+                // Companion notifications do not require enabling screen capture.
+                if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+                        MainActivity.this, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    ActivityCompat.requestPermissions(MainActivity.this,
+                            new String[]{"android.permission.POST_NOTIFICATIONS"}, REQUEST_NOTIFICATION_PERMISSION);
+                }
                 Intent intent = new Intent(MainActivity.this, MiruConnectionService.class);
                 intent.putExtra("serverUrl", serverUrl);
                 intent.putExtra("authToken", authToken);
