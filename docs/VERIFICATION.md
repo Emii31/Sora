@@ -931,3 +931,7 @@ Implementation checkpoint e3f4f2bf7b18ef2cc791cf37f3c453b5291dc885 was pushed su
 ## 2026-11-30 — Phase 30 completed verification
 
 Full native Java build exit 0: 12 unit tests, zero failures/errors. Complete Python 3.12 APK plus instrumentation APK build exit 0. Focused backend/harness pytest exit 0: 40 passed. Actual Motorola corrected instrumentation runs: 1/1 permission/delivery case and 1/1 app-process-restart case passed. Initial test-side IllegalAccessError was repaired without altering production class visibility or behavior. Physical report verifies actual notification, denied-permission retention, cancellation, persisted receipt, changed app PID/no repeated delivery, test-package cleanup and unchanged approved voice APK. No voice private-data access or ADB forward/reverse transport. Commands/limits: docs/verification/backend_30/COMPLETION_EVIDENCE.md; report: motorola_reminders.json. Force-stop/reboot wake, deep Doze, reboot scheduling and combined daily-use APK remain outside this qualification.
+
+### Phase 30 completed-verification publication
+
+Checkpoint 13c8eb4b91da37febb7481b234d1e2b5fb7116e8 was committed and pushed successfully to origin/main. Live remote HEAD matched local HEAD. The Motorola qualification, safety harness, test-side classloader fix and sanitized evidence are published. Upstream untouched; no force push or persisted Git credential.
