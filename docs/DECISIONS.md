@@ -157,3 +157,7 @@ Normal phone pairing does not automatically grant replica transfer. The owner bi
 ## 2026-11-30 — Enrollment without manual credential editing
 
 Use a five-minute invitation for a named replica and explicit datasets. New enrollment credentials are transport-only, avoiding accidental legacy API access from a limited sync grant. Require independent owner CA fingerprint verification, verified TLS and private atomic output. Preserve pending credentials for resume and refuse existing-file replacement. Creating/verifying a profile does not synchronize memory or start a listener/daemon. Native Keystore/UI integration and controlled recurring reconnect behavior remain later work.
+
+## 2026-11-30 — Foreground reconnect control
+
+Keep synchronization explicitly invoked: one attempt by default, at most five, with bounded delays. Retry only classified temporary transport failures; revocation, TLS/identity errors and malformed/protocol responses require review. Use a private per-profile POSIX lock and atomic content-free status snapshot. Do not auto-enroll, renew credentials, resolve conflicts or enable a service. A snapshot is historical; abnormal termination may leave a stale running state. Native scheduling, encrypted profiles and physical phone/LAN verification remain deferred.

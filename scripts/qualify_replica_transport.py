@@ -85,9 +85,10 @@ def qualify():
                 with os.fdopen(fd, "w") as stream:
                     json.dump(profile, stream)
 
-            def sync(expected=0):
+            def sync(expected=0, attempts=1):
                 result = subprocess.run([sys.executable, str(ROOT / "scripts" / "sync_paired_memory.py"),
-                    "--config", str(phone.config), "--port", str(phone.port), "--peer", str(profile_path)],
+                    "--config", str(phone.config), "--port", str(phone.port), "--peer", str(profile_path),
+                    "--attempts", str(attempts), "--retry-delay", "0"],
                     cwd=ROOT, capture_output=True, text=True, timeout=90)
                 if result.returncode != expected:
                     raise RuntimeError("Disposable paired-sync command had an unexpected exit result")
@@ -124,7 +125,11 @@ def qualify():
             remote.stop()
             phone.request("POST", "/api/notes", {"title": "Offline note", "content": "Written while the laptop was stopped"})
             save_profile()
-            sync(expected=1)
+            sync(expected=1, attempts=3)
+            status_path = Path(str(profile_path) + ".sync-status.json")
+            offline_status = json.loads(status_path.read_text())
+            assert offline_status["state"] == "unavailable" and offline_status["attempt"] == 3
+            assert status_path.stat().st_mode & 0o777 == 0o600
             assert len(phone.request("GET", "/api/notes")["notes"]) == 8
             remote.private_tls = (certificate, key)
             remote.start()
@@ -132,11 +137,13 @@ def qualify():
             save_profile()
             assert json.loads(remote.cli("identity"))["replica_id"] == a
             sync()
+            assert json.loads(status_path.read_text())["state"] == "succeeded"
             assert len(remote.request("GET", "/api/notes")["notes"]) == 8
 
             remote.edit("Synthetic laptop correction")
             phone.edit("Synthetic phone correction")
             assert sync()["datasets"]["core"] == {"local_conflicts": 1, "remote_conflicts": 1}
+            assert json.loads(status_path.read_text())["state"] == "needs_review"
             review = root / "review.json"
             phone.cli("conflicts", "--out", str(review))
             [conflict] = json.loads(review.read_text())["conflicts"]
@@ -144,13 +151,17 @@ def qualify():
             sync()
             assert remote.core()["content"] == phone.core()["content"] == "Synthetic phone correction"
             remote.request("DELETE", "/api/pairing/devices/" + pairing["device_id"])
-            sync(expected=1)
+            sync(expected=1, attempts=5)
+            revoked_status = json.loads(status_path.read_text())
+            assert revoked_status["state"] == "stopped" and revoked_status["attempt"] == 1
             assert len(phone.request("GET", "/api/notes")["notes"]) == 8
             return {"ok": True, "real_tls_loopback": True, "separate_processes": True,
                     "datasets": ["core", "notes", "archive", "journals"], "bidirectional_sync": True,
                     "untrusted_ca_rejected": True, "wrong_hostname_rejected": True,
                     "duplicate_sync_safe": True, "phone_replica_works_while_peer_offline": True,
                     "restart_and_retry": True, "explicit_conflict_resolution": True,
+                    "offline_retries_bounded": True, "private_status_and_conflict_summary": True,
+                    "revocation_not_retried": True,
                     "revocation_stops_transfer": True, "production_data_touched": False,
                     "physical_phone_or_lan_tested": False}
         finally:

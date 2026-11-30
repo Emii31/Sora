@@ -132,3 +132,23 @@ New credentials from this invitation flow access replica transport only. Older g
 ```
 
 The qualifier uses disposable loopback TLS processes, synthetic data and private temporary profiles. It does not deploy to the physical phone or change its approved voice.
+
+## Phase 28 — Bounded retries and last-run status
+
+The sync command still makes one attempt by default. For a short foreground reconnect window:
+
+```bash
+.venv/bin/python scripts/sync_paired_memory.py --config LOCAL_CONFIG --port LOCAL_PORT --peer /private/path/peer.json --attempts 3 --retry-delay 2
+```
+
+Attempts are limited to five; delay is 0–10 seconds. Temporary connection loss and peer HTTP 502/503/504 can retry. TLS, identity, permission, snapshot and malformed-response errors stop immediately. No background service or automatic credential replacement is enabled. Ctrl+C cancels the run; already accepted changes remain and can reconcile on a later explicit run.
+
+Read the last recorded status without loading account credentials or making a connection:
+
+```bash
+.venv/bin/python scripts/sync_paired_memory.py --peer /private/path/peer.json --show-status
+```
+
+Status is stored privately beside the canonical profile as `peer.json.sync-status.json`. States are running, retrying, succeeded, needs_review, unavailable, stopped or cancelled, with attempt counts and UTC recording time. Successful runs include conflict counts; needs_review requires the existing explicit conflict-review/resolve workflow. No automatic resolution occurs. A lock prevents overlapping runs for that profile.
+
+The status is a snapshot, not a live connectivity indicator: power loss or force-kill can leave running/retrying visible until another explicit run. Transfer time is not bounded by the attempt count alone. Native Android storage/scheduling and physical Motorola/LAN qualification remain separate from this POSIX backend CLI.

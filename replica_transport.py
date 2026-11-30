@@ -1,6 +1,6 @@
 """Explicit paired-replica synchronization; verified TLS and no background service."""
 from contextlib import closing
-from http.client import HTTPSConnection
+from http.client import HTTPSConnection, IncompleteRead, RemoteDisconnected
 import ipaddress
 import json
 from pathlib import Path
@@ -18,7 +18,9 @@ MAX_COLLECTION = 32 * 1024 * 1024
 
 
 class TransportError(ValueError):
-    pass
+    def __init__(self, message, *, retryable=False):
+        super().__init__(message)
+        self.retryable = retryable
 
 
 def read_profile(path):
@@ -78,13 +80,23 @@ class Peer:
         self.context.load_verify_locations(cafile=profile["ca_file"])
 
     def request(self, route, payload):
+        try:
+            return self._request(route, payload)
+        except ssl.SSLError:
+            # Certificate and TLS failures require review, never automatic retry.
+            raise
+        except (OSError, IncompleteRead, RemoteDisconnected):
+            raise TransportError("Peer connection interrupted", retryable=True) from None
+
+    def _request(self, route, payload):
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         with closing(HTTPSConnection(self.host, self.port, context=self.context, timeout=15)) as connection:
             connection.request("POST", "/api/replica-transport/" + route, raw, headers={
                 "Authorization": "Bearer " + self.profile["token"], "Content-Type": "application/json"})
             with connection.getresponse() as response:
                 if response.status != 200:
-                    raise TransportError(f"Peer rejected the request (HTTP {response.status}); check pairing, grant or snapshot")
+                    raise TransportError(f"Peer rejected the request (HTTP {response.status}); check pairing, grant or snapshot",
+                                         retryable=response.status in {502, 503, 504})
                 data = response.read(MAX_REPLY + 1)
                 if len(data) > MAX_REPLY:
                     raise TransportError("Peer response is too large")

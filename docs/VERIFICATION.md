@@ -897,3 +897,7 @@ Commands in docs/verification/backend_27/EVIDENCE.md. Selected pytest exit 0: 25
 ### Backend phase 27 publication status
 
 Local implementation checkpoint 4a57d6e. Origin push exit 128: missing GitHub HTTPS username/credential with terminal prompts disabled. Publication remains pending; no remote synchronization claimed.
+
+## 2026-11-30 — Backend phase 28 verification
+
+Selected isolated pytest exit 0: 284 passed, 1 optional live-model skip. After tightening malformed HTTP handling and validating status counts, final targeted pytest exit 0: 74 passed. Real disposable TLS qualifier exit 0: three offline attempts exhausted with private status, restart/retry converged, retained conflicts reported needs_review, revoked credential stopped at attempt one of five, wrong certificate/hostname rejected, four datasets transferred. Cancellation, status without network, safe control-file permissions and concurrent-run exclusion covered in tests. Commands/results: docs/verification/backend_28/EVIDENCE.md. No physical phone/LAN/native integration claimed; compilation/help and whitespace passed, append-only history checked before checkpoint.

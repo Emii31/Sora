@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "real_tls_loopback": true,
+  "separate_processes": true,
+  "datasets": [
+    "core",
+    "notes",
+    "archive",
+    "journals"
+  ],
+  "bidirectional_sync": true,
+  "untrusted_ca_rejected": true,
+  "wrong_hostname_rejected": true,
+  "duplicate_sync_safe": true,
+  "phone_replica_works_while_peer_offline": true,
+  "restart_and_retry": true,
+  "explicit_conflict_resolution": true,
+  "offline_retries_bounded": true,
+  "private_status_and_conflict_summary": true,
+  "revocation_not_retried": true,
+  "revocation_stops_transfer": true,
+  "production_data_touched": false,
+  "physical_phone_or_lan_tested": false
+}

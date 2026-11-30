@@ -142,3 +142,7 @@ The private TLS listener admits explicit JSON POST status/pull/push endpoints fo
 ## Backend phase 27 — Bound enrollment
 
 The pairing store now records replica-specific code metadata and a transport-only credential role. Replica redemption atomically creates the paired credential, dataset grant and role while consuming the nonce. Receiver identity/current peer approval are rechecked in a temporary account context. The enrollment client pins a single CA by independent DER SHA-256 fingerprint and creates a managed CA/profile plus private pending state. Fresh-process resume finishes publication/verification without reusing the invitation. Existing transport/profile v1 remains compatible; native enrollment remains deferred.
+
+## Backend phase 28 — Foreground synchronization control
+
+`sync_control.py` serializes invocations per canonical profile, runs a bounded number of attempts and publishes private atomic status snapshots. `Peer.request` classifies transient connection failures and selected gateway/service errors while preserving non-retryable TLS/protocol/authentication failures. The CLI reloads configuration and rechecks replica/grant state each attempt. It does not start a listener or background worker. Status records contain only state/timing/attempt/conflict metadata; accepted causal writes survive interrupted runs.
