@@ -52,3 +52,7 @@ Notes, canonical archival slots/supported Markdown and structured journal twins 
 ## Backend phase 26 checkpoint — 2026-11-29
 
 Explicit paired-device TLS transfer is implemented and qualified over disposable loopback processes for all supported memory datasets. Regression: 231 passed, 1 optional skip. Next: secure enrollment/profile creation and reconnect controls; later integrate with native encrypted pairing profiles and qualify the actual Motorola/LAN. App design and the approved voice remain deferred/unchanged.
+
+## Backend phase 27 checkpoint — 2026-11-30
+
+Secure issuer/enrollment/resume CLIs now create usable paired-memory profiles without editing credentials. Qualified with 251 passing tests, 1 optional skip and real disposable TLS/process checks, including interrupted enrollment resumed with the same credential. Next: bounded reconnect/synchronization control/status. Physical Motorola/LAN and final native/app integration remain deferred.

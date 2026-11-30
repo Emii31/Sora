@@ -138,3 +138,7 @@ The causal engine now supports separate replica stores for notes, archive and jo
 ## Backend phase 26 — Paired transport boundary
 
 The private TLS listener admits explicit JSON POST status/pull/push endpoints for scoped phone credentials. Pairing-store replica grants pin device ID, account, peer/receiver replica IDs and dataset permissions. Existing local owner APIs remain off the private listener. The initiating replica uses local owner APIs plus a private-origin, CA-verified TLS peer client, pulling/pushing/re-reading causal records without auto-resolving conflicts. This is an explicit one-shot backend path; native profile integration and reconnect scheduling remain separate.
+
+## Backend phase 27 — Bound enrollment
+
+The pairing store now records replica-specific code metadata and a transport-only credential role. Replica redemption atomically creates the paired credential, dataset grant and role while consuming the nonce. Receiver identity/current peer approval are rechecked in a temporary account context. The enrollment client pins a single CA by independent DER SHA-256 fingerprint and creates a managed CA/profile plus private pending state. Fresh-process resume finishes publication/verification without reusing the invitation. Existing transport/profile v1 remains compatible; native enrollment remains deferred.

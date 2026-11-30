@@ -97,3 +97,38 @@ Repeatable synthetic transport qualification:
 ```
 
 The qualifier generates disposable certificates and runs two localhost backends. It verifies TLS, all supported datasets, independent offline work, conflicts, retry and revocation. This is not a physical phone or Wi-Fi deployment claim. Existing legacy-format, attachment, identity, raw-chat and global-forgetting boundaries still apply.
+
+## Phase 27 — Enrollment without editing a profile
+
+The owner can now issue a private one-use invitation that includes the approved replica IDs and datasets. Use the independent phone backend's replica ID from the identity command. On the owner backend:
+
+```bash
+.venv/bin/python scripts/manage_private_pairing.py --config OWNER_CONFIG --port OWNER_PORT issue-replica PHONE_REPLICA_ID --datasets core notes archive journals --out /private/path/invitation.json
+.venv/bin/python scripts/manage_private_pairing.py ca-fingerprint --ca-file /path/to/owner-ca.pem
+```
+
+The invitation expires in five minutes. Transfer it and the public CA certificate through your trusted local route. Verify the displayed SHA-256 fingerprint independently from the owner console; it is a public value. Do not place an invitation code or pairing token in command arguments.
+
+On the initiating backend, the new command creates its profile and managed CA copy:
+
+```bash
+.venv/bin/python scripts/enroll_paired_memory.py --config LOCAL_CONFIG --port LOCAL_PORT enroll --invite /private/path/invitation.json --origin https://PRIVATE_IP:TLS_PORT --ca-file /path/to/owner-ca.pem --ca-sha256 VERIFIED_PUBLIC_SHA256 --out /private/path/peer.json
+```
+
+There is no JSON credential editing. A successful command verifies the grant and approves the receiver locally, but transfers no memory. Use the existing sync_paired_memory.py command afterward to synchronize.
+
+If setup saved a pending profile before interruption, finish it with:
+
+```bash
+.venv/bin/python scripts/enroll_paired_memory.py --config LOCAL_CONFIG --port LOCAL_PORT resume --profile /private/path/peer.json
+```
+
+Resume reuses the saved credential and does not redeem another code. Profile, managed CA and pending state are owner-only files. Existing or modified credentials are not overwritten. If a response was lost before pending state could be saved, request a new invitation; the owner can revoke an unused device entry using the existing pairing manager.
+
+New credentials from this invitation flow access replica transport only. Older general phone pairings retain their existing rights. Device/grant revocation still stops later requests; enrollment does not silently replace a revoked credential. This is a POSIX backend workflow, not installed Android enrollment or an automatic reconnect daemon.
+
+```bash
+.venv/bin/python scripts/qualify_replica_enrollment.py
+```
+
+The qualifier uses disposable loopback TLS processes, synthetic data and private temporary profiles. It does not deploy to the physical phone or change its approved voice.

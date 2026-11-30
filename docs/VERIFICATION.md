@@ -889,3 +889,7 @@ Commands in docs/verification/backend_26/EVIDENCE.md. Selected isolated pytest: 
 ### Backend phase 26 publication status
 
 Implementation checkpoint 8758fbc. Origin push exit 128, HTTPS username/credential unavailable with terminal prompts disabled. Publication remains pending; no remote synchronization claim.
+
+## 2026-11-30 — Backend phase 27
+
+Commands in docs/verification/backend_27/EVIDENCE.md. Selected pytest exit 0: 251 passed, 1 optional live-model skip. Real TLS/CLI qualifier exit 0; actual invitation and CA fingerprint tools, enrollment/private output, replay/overwrite refusal, wrong-fingerprint and hostname rejection, no early memory transfer, fresh-process resume without extra credential issuance, and four-dataset sync verified. Compilation, help, targeted secret and whitespace checks passed. No hardware/native/model/background-service claim; sanitized report only.

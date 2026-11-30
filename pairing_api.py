@@ -1,6 +1,6 @@
 """Local laptop account pairing routes for the Android shared-memory backend."""
 
-from flask import Blueprint, abort, g, jsonify, request
+from flask import Blueprint, abort, current_app, g, jsonify, request
 
 import auth
 import device_pairing
@@ -118,3 +118,56 @@ def unbind_replica(device_id):
     if not device_pairing.unbind_replica(auth._ADMIN_DIR, user_id, device_id):
         abort(404)
     return "", 204
+
+
+@pairing_bp.post("/replica-code")
+def issue_replica():
+    user_id = require_pairing_owner()
+    from memory_replica import SyncError, replica_id
+    from memory_sync_api import body, replica
+    try:
+        data = body()
+        if set(data) != {"replica_id", "datasets"}:
+            abort(400, description="Supply the intended replica_id and explicit datasets")
+        peer = replica_id(data["replica_id"])
+        datasets = data["datasets"]
+        if (not isinstance(datasets, list) or not datasets
+                or any(not isinstance(value, str) or value not in device_pairing.REPLICA_DATASETS for value in datasets)
+                or len(set(datasets)) != len(datasets)):
+            abort(400, description="Choose distinct supported datasets")
+        core = replica()
+        core.trust(peer)
+    except SyncError as exc:
+        abort(exc.status, description=str(exc))
+    scopes = [value for value in device_pairing.REPLICA_DATASETS if value in datasets]
+    return jsonify(device_pairing.issue_replica_code(auth._ADMIN_DIR, user_id, peer, core.id, scopes)), 201
+
+
+@pairing_bp.post("/replica-redeem")
+def redeem_replica():
+    _require_pairing()
+    from memory_replica import SyncError, replica_id
+    from memory_sync_api import body, replica
+    try:
+        data = body()
+        if set(data) != {"code", "name", "replica_id"}:
+            abort(400, description="Supply code, name and replica_id")
+        peer = replica_id(data["replica_id"])
+    except SyncError as exc:
+        abort(exc.status, description=str(exc))
+    name = data["name"]
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 60 or not name.isprintable():
+        abort(400, description="Enter a printable device name")
+
+    def active_binding(user_id, owner_id, peer_id):
+        if not _active_local_account(user_id):
+            return False
+        with current_app.app_context():
+            auth._set_user_context(user_id)
+            identity = replica().identity()
+            return identity["replica_id"] == owner_id and peer_id in identity["peers"]
+
+    result = device_pairing.redeem_replica_code(auth._ADMIN_DIR, data["code"], name.strip(), peer, active_binding)
+    if result is None:
+        abort(401, description="The replica invitation is invalid, expired or no longer approved")
+    return jsonify(result), 201

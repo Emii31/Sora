@@ -30,6 +30,12 @@ def read_profile(path):
     if len(data) > 8192:
         raise TransportError("Peer profile is too large")
     value = json.loads(data)
+    return validate_profile(value, path)
+
+
+def validate_profile(value, path):
+    """Validate a profile before publishing a newly enrolled credential."""
+    path = Path(path)
     if not isinstance(value, dict) or set(value) != {"version", "origin", "token", "local_replica_id", "remote_replica_id", "ca_file"}:
         raise TransportError("Invalid peer profile fields")
     if type(value["version"]) is not int or value["version"] != 1:

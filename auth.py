@@ -1298,7 +1298,7 @@ def check_request(req=None):
     req = req or request
     path = req.path
     method = "GET" if req.method == "HEAD" else req.method
-    redeem = req.method == "POST" and req.endpoint == "pairing.redeem"
+    redeem = req.method == "POST" and req.endpoint in {"pairing.redeem", "pairing.redeem_replica"}
     auth_header = req.headers.get("Authorization", "")
 
     import device_pairing
@@ -1342,6 +1342,9 @@ def check_request(req=None):
         if (not user or user.get("status") != "active"
                 or user.get("account_type") != LOCAL_SINGLE_DEVICE_ACCOUNT_TYPE):
             abort(401, description="Invalid phone credential")
+        if (device_pairing.replica_only_phone(_ADMIN_DIR, phone[1])
+                and req.endpoint not in {"replica_transport.status", "replica_transport.pull", "replica_transport.push"}):
+            abort(403, description="This credential is restricted to replica transport")
         if not _phone_route_allowed(req, method):
             abort(403, description="This route is outside paired phone access")
         user_id, g.paired_phone_id = phone

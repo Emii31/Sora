@@ -73,3 +73,24 @@ def test_bind_replica_uses_explicit_identity_and_dataset_scope(local_config, mon
     request.assert_called_once_with(5000, token, "PUT", "devices/" + device + "/replica", 200,
                                     {"replica_id": peer, "datasets": ["notes"]})
     assert token not in capsys.readouterr().out
+
+
+def test_issue_replica_saves_invitation_without_printing_secret(local_config, monkeypatch, tmp_path, capsys):
+    import time
+    from uuid import uuid4
+    path, token = local_config
+    peer = str(uuid4())
+    output = tmp_path / "invite.json"
+    invitation = {"version": 1, "code": "c" * 32, "expires_at": int(time.time()) + 300,
+                  "replica_id": peer, "owner_replica_id": str(uuid4()), "datasets": ["notes"]}
+    request = Mock(return_value=invitation)
+    monkeypatch.setattr(manager, "owner_request", request)
+    arguments = ["--config", str(path), "issue-replica", peer, "--datasets", "notes", "--out", str(output)]
+    assert manager.main(arguments) == 0
+    assert json.loads(output.read_text()) == invitation
+    assert output.stat().st_mode & 0o777 == 0o600
+    printed = capsys.readouterr().out
+    assert invitation["code"] not in printed and token not in printed
+    with pytest.raises(SystemExit):
+        manager.main(arguments)
+    assert request.call_count == 1

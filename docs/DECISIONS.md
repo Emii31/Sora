@@ -153,3 +153,7 @@ Keep the existing account replica identity and peer approvals across typed datas
 ## 2026-11-29 — Explicit scoped replica transport
 
 Normal phone pairing does not automatically grant replica transfer. The owner binds a specific paired device, independent replica ID and selected memory datasets. Pin the receiver identity so resets require deliberate rebinding. Keep local owner credentials on loopback; use the scoped phone token only over verified private HTTPS to the fixed origin, with no redirects or certificate bypass. Keep both stores independently usable and conflicts explicit. Do not enable a listener/daemon or change the installed phone app as part of backend qualification.
+
+## 2026-11-30 — Enrollment without manual credential editing
+
+Use a five-minute invitation for a named replica and explicit datasets. New enrollment credentials are transport-only, avoiding accidental legacy API access from a limited sync grant. Require independent owner CA fingerprint verification, verified TLS and private atomic output. Preserve pending credentials for resume and refuse existing-file replacement. Creating/verifying a profile does not synchronize memory or start a listener/daemon. Native Keystore/UI integration and controlled recurring reconnect behavior remain later work.

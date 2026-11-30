@@ -998,3 +998,7 @@ Added explicit device/replica/dataset grants, owner binding CLI, private TLS sta
 ### Backend phase 26 publication
 
 Committed implementation as 8758fbc. Origin-only push exited 128 because HTTPS authentication is unavailable. No force push or upstream activity. Working source was clean at the implementation checkpoint.
+
+## 2026-11-30 — Backend phase 27
+
+Added bound one-use invitations, atomic scoped redemption, transport-only enrollment credentials, public CA fingerprint helper and private profile creation/resume CLI. Verified preserved credentials, no legacy-route scope bypass, no early memory transfer and no repeated redemption on resume. Selected isolated tests: 251 passed, 1 optional skip, exit 0. Real disposable TLS qualifier passed, including fresh-process recovery after simulated verification failure and subsequent four-dataset sync. No production data, phone, app or voice changes. Phase/evidence records saved; next is bounded reconnect control/status. Publication pending HTTPS authentication.

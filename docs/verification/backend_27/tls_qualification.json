@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "real_tls_loopback": true,
+  "separate_disposable_processes": true,
+  "invitation_and_enrollment_cli": true,
+  "independent_ca_fingerprint": true,
+  "wrong_fingerprint_rejected_before_redemption": true,
+  "wrong_hostname_rejected": true,
+  "no_manual_credential_editing": true,
+  "private_profile_and_managed_ca": true,
+  "invitation_single_use": true,
+  "existing_profile_preserved": true,
+  "ready_profile_resume": true,
+  "enrollment_does_not_sync_memory": true,
+  "pending_enrollment_resumed_in_fresh_process": true,
+  "resume_avoids_second_redemption": true,
+  "subsequent_four_dataset_sync": true,
+  "production_data_touched": false,
+  "physical_phone_or_lan_tested": false
+}

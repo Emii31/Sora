@@ -66,11 +66,24 @@ def main(argv=None):
                       required=True)
     unbind = subcommands.add_parser("unbind-replica", help="Remove replica transport permission")
     unbind.add_argument("device_id")
+    issue_replica = subcommands.add_parser("issue-replica", help="Save a one-use invitation bound to a replica")
+    issue_replica.add_argument("replica_id")
+    issue_replica.add_argument("--datasets", nargs="+", choices=("core", "notes", "archive", "journals"), required=True)
+    issue_replica.add_argument("--out", type=Path, required=True)
+    fingerprint = subcommands.add_parser("ca-fingerprint", help="Display the public SHA-256 fingerprint of one CA")
+    fingerprint.add_argument("--ca-file", type=Path, required=True)
     args = parser.parse_args(argv)
     if not 1 <= args.port <= 65535:
         parser.error("The owner port must be between 1 and 65535.")
     if args.command in {"revoke", "bind-replica", "unbind-replica"} and not re.fullmatch(r"[a-f0-9]{32}", args.device_id):
         parser.error("Use the phone ID shown by the list command.")
+    if args.command == "ca-fingerprint":
+        from replica_enrollment import certificate_data
+        try:
+            print(certificate_data(args.ca_file.expanduser())[1])
+        except (OSError, ValueError, UnicodeError):
+            parser.exit(1, "Unable to read a single valid CA certificate.\n")
+        return 0
     override = os.environ.get("MIRU_CLIENT_CONFIG_PATH", "").strip()
     config_path = args.config or (Path(override) if override else launcher_config_path())
     try:
@@ -91,6 +104,21 @@ def main(argv=None):
                 print("No paired phones.")
             for phone in result["devices"]:
                 print(f"{phone['id']}  {phone['name']}")
+        elif args.command == "issue-replica":
+            from memory_replica import replica_id
+            from replica_enrollment import atomic_private, output_lock, validate_invitation
+            peer = replica_id(args.replica_id)
+            output = args.out.expanduser().absolute()
+            with output_lock(output):
+                if os.path.lexists(output):
+                    raise ValueError("The invitation output already exists; choose a new filename.")
+                grant = owner_request(args.port, token, "POST", "replica-code", 201,
+                                      {"replica_id": peer, "datasets": args.datasets})
+                validate_invitation(grant)
+                if grant["replica_id"] != peer or set(grant["datasets"]) != set(args.datasets):
+                    raise ValueError("Invitation does not match the selected replica permissions.")
+                atomic_private(output, (json.dumps(grant, indent=2) + "\n").encode("utf-8"))
+            print("Private one-use replica invitation saved. It expires in five minutes.")
         elif args.command == "bind-replica":
             from memory_replica import replica_id
             peer = replica_id(args.replica_id)
