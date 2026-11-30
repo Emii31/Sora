@@ -1014,3 +1014,9 @@ Implemented bounded explicit foreground reconnect attempts, private atomic statu
 ### Backend phase 28 publication
 
 Implementation checkpoint 4871822 committed locally. Authorized normal origin/main push exited 128 because GitHub HTTPS authentication is unavailable. No upstream activity, force push or exposed-token use. Phase 28 complete locally; publication pending.
+
+## 2026-11-30 — Backend phase 29
+
+Implemented persistent account-local reminders, explicit IANA/DST handling, revision-checked CRUD, deterministic chat commands, agent tool integration and optional unfinished-commitment links. Added consumer-bound delivery leases, stable IDs, restart recovery and idempotent acknowledgements. Selected regression: 115 passed, 1 optional skip, exit 0. Real disposable HTTP child processes verified natural relative-date creation, restart before due delivery, reclaim after process loss, stale-ack rejection, matching ack retry and no terminal repeat. An initial new test assumed a nonexistent POST commitment-complete route; corrected it to the existing PUT/action=complete contract without modifying commitment behavior. No installed app, voice, production account, external inference or background alarm changes. Phase/evidence/owner-contract Markdown saved; native notification delivery remains pending.
+
+Phase 29 final routing refinement: ordinary memory-recall questions remain normal chat. Final reminder API suite rerun: 15 passed, exit 0; evidence in docs/verification/backend_29/final_chat_results.txt.

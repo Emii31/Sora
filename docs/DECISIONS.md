@@ -161,3 +161,7 @@ Use a five-minute invitation for a named replica and explicit datasets. New enro
 ## 2026-11-30 — Foreground reconnect control
 
 Keep synchronization explicitly invoked: one attempt by default, at most five, with bounded delays. Retry only classified temporary transport failures; revocation, TLS/identity errors and malformed/protocol responses require review. Use a private per-profile POSIX lock and atomic content-free status snapshot. Do not auto-enroll, renew credentials, resolve conflicts or enable a service. A snapshot is historical; abnormal termination may leave a stale running state. Native scheduling, encrypted profiles and physical phone/LAN verification remain deferred.
+
+## 2026-11-30 — Reliable reminder backend before app integration
+
+Use explicit IANA timezones and reject nonexistent or ambiguous local times without silently choosing a DST occurrence. Keep delivery schedules separate from commitment Markdown; optionally link existing unfinished task IDs without creating duplicate tasks. Preserve pending work across restart with transactional leases, stable delivery IDs and idempotent acknowledgements. Delivery is at least once: a future native consumer must deduplicate displayed IDs. Keep phone scheduling/notification permissions and Android timezone packaging validation in the native integration stage. Do not start another laptop daemon or redesign the app for this backend phase.

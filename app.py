@@ -52,6 +52,8 @@ Compress(app)
 from admin_api import admin_bp as _admin_bp
 from notes_api import notes_bp as _notes_bp
 from notes_chat import is_note_command, note_chat_response
+from reminders_api import reminders_bp as _reminders_bp
+from reminders_chat import is_reminder_command, reminder_chat_response
 from pairing_api import pairing_bp as _pairing_bp
 from phone_drafts_api import phone_drafts_bp as _phone_drafts_bp
 from phone_drafts_api import is_phone_command, phone_draft_chat_response
@@ -60,6 +62,7 @@ from memory_sync_api import sync_bp as _memory_sync_bp
 from replica_transport_api import transport_bp as _replica_transport_bp
 app.register_blueprint(_admin_bp)
 app.register_blueprint(_notes_bp)
+app.register_blueprint(_reminders_bp)
 app.register_blueprint(_pairing_bp)
 app.register_blueprint(_phone_drafts_bp)
 app.register_blueprint(_skill_proposals_bp)
@@ -121,7 +124,7 @@ def _before_request():
     import auth
     result = auth.check_request(request)
     reads_memory = request.path.startswith(("/api/chat", "/api/companion", "/api/memory/",
-                                            "/api/core-memory", "/api/journal", "/api/notes"))
+                                            "/api/core-memory", "/api/journal", "/api/notes", "/api/reminders"))
     if result is None and reads_memory and not _is_client_mode and getattr(g, "user_data_dir", None):
         try:
             from memory_sync_api import recover_account_imports
@@ -1761,6 +1764,9 @@ def api_chat():
                 or not _is_local_single_device_mode() or not auth.is_local_request(request)):
             return jsonify({"error": "Completed turns require asynchronous local Android text chat"}), 400
 
+    if is_reminder_command(text):
+        return reminder_chat_response(text, has_attachment=image_file is not None,
+                                      remote_launcher=_is_client_mode and not _is_local_single_device_mode())
     if is_note_command(text):
         return note_chat_response(raw_text, has_attachment=image_file is not None,
                                   remote_launcher=_is_client_mode and not _is_local_single_device_mode())

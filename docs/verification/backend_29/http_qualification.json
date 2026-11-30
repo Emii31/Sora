@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "real_http_separate_processes": true,
+  "controlled_fixture_clock": true,
+  "explicit_timezone_and_relative_date": true,
+  "pending_survives_restart": true,
+  "expired_lease_recovers_after_process_restart": true,
+  "stable_delivery_id": true,
+  "stale_ack_rejected": true,
+  "ack_is_idempotent": true,
+  "delivered_does_not_repeat": true,
+  "production_data_touched": false,
+  "phone_notifications_tested": false
+}

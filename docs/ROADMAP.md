@@ -60,3 +60,7 @@ Secure issuer/enrollment/resume CLIs now create usable paired-memory profiles wi
 ## Backend phase 28 checkpoint — 2026-11-30
 
 Explicit foreground reconnect control and private sync status are implemented and qualified. Selected regression: 284 passed, 1 optional skip; final targeted refinements: 74 passed. Real TLS checks cover bounded offline attempts, restart/retry, conflict status and immediate revocation failure. This closes the planned backend transport/enrollment/reconnect batch. Physical Motorola/LAN qualification and native encrypted-profile integration remain outstanding; final app design and approved voice changes remain deferred. No further phase started.
+
+## Backend phase 29 checkpoint — 2026-11-30
+
+Persistent one-shot reminder schedules, explicit timezone handling, revision-checked edits/cancellation, optional existing-commitment linkage and delivery claim/ack are implemented. Explicit chat commands work without LLM inference. Selected regression: 115 passed, 1 optional skip; separate-process HTTP qualification verified restart, expired-lease recovery, stale-ack rejection and no repeat after acknowledgement. The phone notification consumer, OS scheduling and native packaging remain pending; this is not yet a functioning Android alarm. App design, approved voice changes and unrelated synchronization work remain deferred.

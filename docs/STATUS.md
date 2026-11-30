@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phase 28 — Bounded reconnect control and private sync status
-- **Current status**: Explicit foreground sync supports 1–5 attempts, temporary-failure classification, per-profile exclusion, private status snapshots and cancellation. Selected regression: 284 passed, 1 optional skip; final targeted checks after refinements: 74 passed. Real TLS/CLI offline, restart, conflict and revocation qualification passed. Publication remains pending GitHub authentication.
-- **Next action**: Stop at this verified backend milestone. Physical Motorola/LAN qualification and native encrypted-profile integration remain outstanding; app design remains deferred. See [Backend phase 28](phases/PHASE_BACKEND_28.md) and [owner workflow](MEMORY_SYNC.md).
+- **Phase**: Backend phase 29 — Persistent one-shot reminders
+- **Current status**: Reminder storage, explicit timezones, editing/cancellation, optional existing-commitment links and leased delivery API verified. Selected regression: 115 passed, 1 optional skip. Real HTTP/process restart qualification passed. Phone notification delivery is not integrated. Publication remains pending GitHub authentication.
+- **Next action**: Stop after Phase 29. Native phone notification scheduling/consumer integration remains pending with final app work; approved voice unchanged. See [Phase 29](phases/PHASE_BACKEND_29.md) and [reminder contract](REMINDERS.md).
