@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "physical_android": true,
+  "actual_notification_seen": true,
+  "permission_denial_kept_work_pending": true,
+  "cancelled_not_posted": true,
+  "receipt_saved": true,
+  "background_service_delivery": true,
+  "no_repeat_after_app_process_restart": true,
+  "test_packages_removed": true,
+  "approved_voice_apk_unchanged": true,
+  "approved_voice_data_accessed": false,
+  "adb_forward_or_reverse_created": false,
+  "app_apk_sha256": "ea655c5409132c2b7e41f641466f6c7e5b10e0636254f73d7ac8ae45062044ee",
+  "test_apk_sha256": "c49edf8679c7b932814c49d1711954a2e7b84ee1fb7f87895766cc00c8457650"
+}

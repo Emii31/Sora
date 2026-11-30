@@ -154,3 +154,7 @@ The pairing store now records replica-specific code metadata and a transport-onl
 ## Backend phase 30 — Native local reminder consumer
 
 ReminderDelivery separates the claim/post/receipt/ack order from Android APIs. SoraReminderClient implements bounded loopback HTTP and native notification/receipt handling. It runs every 15 seconds inside the existing user-enabled connection-service lifecycle and scopes receipts to MiruProfileStore active profile plus delivery UUID. Permission denial does not claim work, stored receipts suppress lost-ack reposts, and account/credential changes close prior work. No native alarm/reboot scheduling or final UI redesign was added. Physical notification qualification remains pending.
+
+## Phase 30 device qualification
+
+The current reminder path is qualified in the embedded Python 3.12 backend and existing Android companion service on the Motorola. Instrumentation uses a newly installed disposable package plus explicit opt-in/marker, preserves the separate approved voice package and exercises native permission, notification, receipt and process-restart behavior. Test-side reflection accommodates separate instrumentation/app DEX loaders without widening runtime APIs. No OS alarm/reboot scheduler or final UI changes.

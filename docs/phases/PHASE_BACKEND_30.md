@@ -2,6 +2,16 @@
 
 Date: 2026-11-30. Starting checkpoint after publishing pending history: 1b5d587786b2c4bb84d57be5f643b54bc49ba0a4.
 
+## Completion — verified on Motorola, 2026-11-30
+
+The dependency blocker is resolved. Full app Java compilation and all 12 Android unit tests passed. The complete Python 3.12 APK and matching instrumentation APK built successfully with the existing isolated interpreter. No dependency versions, voice models or production runtime APIs changed.
+
+Two actual-device instrumentation cases passed in newly installed disposable standard-package app/test APKs: denied notification permission kept due work scheduled; granting permission allowed the existing background service to post the expected notification and acknowledge it; a cancelled reminder was not posted; the receipt survived an actual app-process restart; the dismissed delivered reminder did not return and its backend revision stayed unchanged.
+
+The harness removed both temporary packages and verified the approved phoneprobe voice APK fingerprint was unchanged. It did not access that app's private data and created no ADB forward/reverse transport. This qualifies the reminder implementation, not a replacement daily-use voice APK. Final combined-app packaging/design and force-stop/reboot wake behavior remain deferred.
+
+The first device attempt found an instrumentation DEX package-access error before reminder delivery. Corrected only test-side access using reflection; no production visibility/API changes. The corrected test APK passed both device cases. Canonical evidence: docs/verification/backend_30/motorola_reminders.json and COMPLETION_EVIDENCE.md.
+
 ## Implementation
 
 - Added a small Java delivery policy and a native client for the existing user-enabled MiruConnectionService. No new service, boot receiver, app screen, design, voice model or speech setting.
@@ -10,7 +20,7 @@ Date: 2026-11-30. Starting checkpoint after publishing pending history: 1b5d5877
 - Uses stable account/delivery notification tags, private lock-screen visibility and only-alert-once updates. Persists account-scoped delivery receipts synchronously before backend acknowledgement. A retry with a saved receipt acknowledges without posting again. Cancelled linked-task acknowledgement removes the corresponding notification.
 - Closes in-flight work on service shutdown/logout, guards account changes, clears old-account visible reminder notifications on explicit disconnect and retains receipts across service/process restarts. No automatic permission bypass or exact-alarm claim.
 
-## Verification status
+## Initial implementation verification (historical)
 
 Selected isolated pytest: 67 passed, including execution of the actual Java JUnit suite. Direct JUnit: 8/8 passed (ordering, denied permissions, session changes, post/storage failure, lost ack/restart and loopback-origin restrictions). The notification adapter, delivery class and existing profile store compiled against the actual Android 35 SDK with JDK 21; only non-fatal deprecated compatibility API warnings.
 

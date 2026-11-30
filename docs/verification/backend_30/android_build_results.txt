@@ -7,3 +7,5 @@ Standalone Android 35 adapter compilation: exit 0.
 Java delivery unit tests: 8 passed. Selected pytest: 67 passed.
 No APK assembled, installed or claimed as verified. Approved phone voice app unchanged.
 Exact build commands are in EVIDENCE.md; raw logs retained outside Git under /mnt/data/Companion/recovery/backend_30/android_build_logs/.
+
+Completion 2026-11-30: previous dependency blocker resolved. Full Java build and all 12 unit tests passed. Complete Python 3.12 APK and instrumentation APK built successfully. Corrected instrumentation passed both physical Motorola cases, temporary packages removed, approved voice APK unchanged. See COMPLETION_EVIDENCE.md and motorola_reminders.json. Earlier lines above are the preserved initial snapshot.

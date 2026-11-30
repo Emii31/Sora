@@ -1,0 +1,32 @@
+{
+  "java_integration_build": "passed",
+  "java_unit_suites": [
+    {
+      "suite": "com.miru.companion.MiruProfileStoreTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.miru.companion.ReminderDeliveryTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0
+    },
+    {
+      "suite": "com.miru.companion.ScreenCaptureServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0
+    }
+  ],
+  "java_unit_test_count": 12,
+  "full_python_apk_build": "passed",
+  "instrumentation_apk_build": "passed",
+  "installed_to_phone": false,
+  "app_apk_sha256": "ea655c5409132c2b7e41f641466f6c7e5b10e0636254f73d7ac8ae45062044ee",
+  "test_apk_sha256": "0e5db08d470d4612844baf46b1507b710a7552dcb5396ba57d43923def35d3a1",
+  "physical_qualification": "passed",
+  "qualified_test_apk_sha256": "c49edf8679c7b932814c49d1711954a2e7b84ee1fb7f87895766cc00c8457650",
+  "temporary_test_packages_removed": true
+}

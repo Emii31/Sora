@@ -2,5 +2,5 @@
 
 - **Project**: Sora (Companion)
 - **Phase**: Backend phase 30 — Android-local reminder notification consumer
-- **Current status**: Native consumer implemented in the existing user-enabled connection service. Selected regression: 67 passed; Java delivery policy: 8/8 passed; Android 35 SDK adapter compilation passed. Native implementation awaiting full integration verification: Java build blocked by uncached existing push-plugin dependencies; physical phone notification verification pending. Prior pending history and Phase 30 implementation published to origin/main after preserving the remote README deletion.
-- **Next action**: Finish Phase 30 native verification without replacing the approved voice prototype or starting app redesign. See [Phase 30](phases/PHASE_BACKEND_30.md).
+- **Current status**: Verified on Motorola in disposable app/test packages: permission-aware background notification delivery, cancellation, persisted receipts and no repeat after an actual app-process restart. Full Java build/12 unit tests and Python 3.12 APK builds passed; 40 focused backend/harness tests passed. Temporary apps removed; approved voice APK fingerprint unchanged and its private data untouched.
+- **Next action**: Phase 30 verified. Stop here before another phase. Final combined-app/voice packaging, app design and OS wake/alarm behavior remain deferred. See [Phase 30](phases/PHASE_BACKEND_30.md).

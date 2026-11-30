@@ -68,3 +68,7 @@ Persistent one-shot reminder schedules, explicit timezone handling, revision-che
 ## Backend phase 30 checkpoint — 2026-11-30
 
 Implemented the phone-local native notification consumer using the existing companion service, account-scoped receipt deduplication and permission-aware claim/post/ack. Source/API tests and Android SDK adapter compilation passed; physical phone delivery and final APK/voice packaging remain pending. No final UI design or voice changes. All previously pending Git history was published after preserving the owner's remote README deletion with a normal merge.
+
+## Backend phase 30 completed — 2026-11-30
+
+The remaining Android build dependency was resolved; full Java/unit tests and Python 3.12 APK/instrumentation builds passed. Real Motorola tests verified permission-aware reminder delivery, cancellation and no repeat after app-process restart. Temporary test packages were removed and the approved voice app remained unchanged. The reminder implementation is qualified; final combined app/voice packaging and design remain deferred. No further phase started.

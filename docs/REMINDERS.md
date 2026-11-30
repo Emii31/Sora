@@ -55,3 +55,9 @@ Reminder schedules/leases are local to this account store and are not added to i
 The Android source now contains a reminder consumer in the existing user-enabled companion connection service. It checks every 15 seconds for local embedded accounts while the service is alive, checks notification/channel permission, posts an account/delivery-tagged notification, persists a private receipt and acknowledges the backend. Receipts suppress ordinary lost-ack repeats. Logout/account changes stop prior work. Connection enablement can request notification permission without enabling screen observation.
 
 This source has Java policy tests and real Android SDK adapter compilation. Actual device notification behavior and the replacement APK remain pending; the installed voice prototype was not replaced. It is not an Android exact-alarm or force-stop/reboot guarantee. Future native packaging must preserve the approved voice libraries/models and verify notification permissions, background operation and service restart on the Motorola.
+
+## Phase 30 device qualification completed
+
+The native consumer has now passed actual Motorola tests in a temporary complete Python 3.12 app build: denied notification permission left due work pending; granting permission produced the expected notification through the background service; cancellation suppressed the other reminder; the receipt and delivered state survived app-process restart without posting again. The harness then removed both test packages and verified the approved voice app's APK fingerprint was unchanged, without accessing its private data.
+
+This validates the implementation; it does not install a replacement daily-use voice app. Final combined-app packaging remains deferred. The existing-service/15-second polling limits above still apply; no force-stop/reboot wake or deep-Doze guarantee was added. Reproduction and safety guards: docs/verification/backend_30/COMPLETION_EVIDENCE.md.

@@ -1036,3 +1036,9 @@ Native consumer implementation is complete; full integration status is **impleme
 ### Phase 30 publication checkpoint
 
 Implementation checkpoint e3f4f2bf7b18ef2cc791cf37f3c453b5291dc885 was pushed successfully to origin/main and matched live remote HEAD. Prior pending history is published. Native implementation remains awaiting complete APK/device verification for the documented dependency-resolution reason. The Java test evidence retained an extra blank EOF line at initial checkpoint; normalized that whitespace only, with raw output preserved outside Git, then reran whitespace/history checks. No test results or historical log entries removed.
+
+## 2026-11-30 — Phase 30 completion on Motorola
+
+Resolved the remaining declared Maven dependency with normal online resolution. Full Java compilation and all 12 Android unit tests passed. Reused the existing isolated Python 3.12.16 toolchain to build the standard-package APK and an instrumentation APK; the cold assembly timed out at native merging, and cached completion built both successfully. Added a fresh-package/explicit-marker qualification harness that refuses existing apps or an occupied backend port. Forty focused backend/harness tests passed.
+
+After owner readiness, the initial device case found IllegalAccessError in instrumentation access to an app-internal class. Temporary packages were removed. Fixed test-side classloader access via reflection, rebuilt only the test APK and reran. Both device cases passed: denied permission retained scheduled work; permission grant delivered an actual background notification and acknowledgement; cancellation suppressed delivery; app process changed across restart; receipt and delivered revision persisted without another notification. Temporary packages removed, approved voice APK hash unchanged, no private voice data accessed or ADB forwarding created. Saved sanitized evidence and left app design/voice settings unchanged.
