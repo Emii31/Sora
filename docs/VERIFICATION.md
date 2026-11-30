@@ -911,3 +911,7 @@ GIT_TERMINAL_PROMPT=0 git push origin main exited 128: missing HTTPS username/cr
 Final selected isolated pytest exit 0: 115 passed, 1 optional live-model skip. Coverage includes timezone/DST correctness, account-day rollover, persisted UTC after timezone preference changes, concurrent claims/edits, stale mutations, cancellation, completed-task suppression, paired-phone consumer binding/revocation, API validation, no-model commands and same-store agent tool calls. Real HTTP qualifier exit 0 with separate backend processes and a fixture-only clock: missed due work survived restart, expired lease reclaimed with stable ID/new token, stale ack rejected, matching ack idempotent, delivered work stayed terminal after another restart. Exact commands and sanitized evidence in docs/verification/backend_29. No actual phone alarm, native notification, physical LAN or reminder replica sync verified. Compilation/help/whitespace checked; append-only history checked before checkpoint.
 
 Phase 29 final routing refinement: ordinary memory-recall questions remain normal chat. Final reminder API suite rerun: 15 passed, exit 0; evidence in docs/verification/backend_29/final_chat_results.txt.
+
+### Phase 29 publication result
+
+Implementation checkpoint 2fd03ee is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main exited 128 because GitHub HTTPS authentication is unavailable with terminal prompts disabled. No successful publication or matching remote hash claimed. Upstream untouched; no exposed conversation token used.

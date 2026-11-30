@@ -25,3 +25,7 @@ Next relevant work: connect due reminders to a phone notification consumer durin
 ### Final results
 
 Selected regression: 115 passed, 1 optional live-model test skipped, exit 0. Real HTTP/process qualifier exited 0. Python compilation, CLI help, whitespace and targeted credential checks passed. Publication is pending normal origin authentication.
+
+### Phase 29 publication result
+
+Implementation checkpoint 2fd03ee is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main exited 128 because GitHub HTTPS authentication is unavailable with terminal prompts disabled. No successful publication or matching remote hash claimed. Upstream untouched; no exposed conversation token used.

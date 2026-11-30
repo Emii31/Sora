@@ -1020,3 +1020,7 @@ Implementation checkpoint 4871822 committed locally. Authorized normal origin/ma
 Implemented persistent account-local reminders, explicit IANA/DST handling, revision-checked CRUD, deterministic chat commands, agent tool integration and optional unfinished-commitment links. Added consumer-bound delivery leases, stable IDs, restart recovery and idempotent acknowledgements. Selected regression: 115 passed, 1 optional skip, exit 0. Real disposable HTTP child processes verified natural relative-date creation, restart before due delivery, reclaim after process loss, stale-ack rejection, matching ack retry and no terminal repeat. An initial new test assumed a nonexistent POST commitment-complete route; corrected it to the existing PUT/action=complete contract without modifying commitment behavior. No installed app, voice, production account, external inference or background alarm changes. Phase/evidence/owner-contract Markdown saved; native notification delivery remains pending.
 
 Phase 29 final routing refinement: ordinary memory-recall questions remain normal chat. Final reminder API suite rerun: 15 passed, exit 0; evidence in docs/verification/backend_29/final_chat_results.txt.
+
+### Phase 29 publication result
+
+Implementation checkpoint 2fd03ee is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main exited 128 because GitHub HTTPS authentication is unavailable with terminal prompts disabled. No successful publication or matching remote hash claimed. Upstream untouched; no exposed conversation token used.
