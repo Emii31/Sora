@@ -26,3 +26,7 @@ This is a POSIX backend CLI flow, not native Android enrollment or a background 
 If the redemption response is lost before the private pending record is saved, the one-use invitation cannot recover the unknown credential. Request a new invitation and revoke an unused paired-device entry if needed. Disk failure before any pending-state persistence has the same limitation. No automatic credential replacement or destructive cleanup occurs.
 
 All prior sync dataset limits/exclusions, explicit conflicts and revocation behavior remain. Next backend phase: bounded reconnect/synchronization control and status, before final native/app integration and hardware qualification. Publication remains pending usable GitHub HTTPS authentication.
+
+## Publication result
+
+Implementation checkpoint 4a57d6e is committed locally. GIT_TERMINAL_PROMPT=0 git push origin main reached GitHub and exited 128: HTTPS authentication unavailable, terminal prompts disabled. No successful publication or remote HEAD match claimed; upstream untouched.

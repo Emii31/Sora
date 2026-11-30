@@ -1002,3 +1002,7 @@ Committed implementation as 8758fbc. Origin-only push exited 128 because HTTPS a
 ## 2026-11-30 — Backend phase 27
 
 Added bound one-use invitations, atomic scoped redemption, transport-only enrollment credentials, public CA fingerprint helper and private profile creation/resume CLI. Verified preserved credentials, no legacy-route scope bypass, no early memory transfer and no repeated redemption on resume. Selected isolated tests: 251 passed, 1 optional skip, exit 0. Real disposable TLS qualifier passed, including fresh-process recovery after simulated verification failure and subsequent four-dataset sync. No production data, phone, app or voice changes. Phase/evidence records saved; next is bounded reconnect control/status. Publication pending HTTPS authentication.
+
+### Backend phase 27 publication
+
+Implementation committed as 4a57d6e. Authorized origin-only push exited 128 because HTTPS authentication is unavailable. No force push or upstream activity. Source tree was clean at the implementation checkpoint.
