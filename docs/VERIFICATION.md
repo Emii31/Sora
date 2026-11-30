@@ -901,3 +901,7 @@ Local implementation checkpoint 4a57d6e. Origin push exit 128: missing GitHub HT
 ## 2026-11-30 — Backend phase 28 verification
 
 Selected isolated pytest exit 0: 284 passed, 1 optional live-model skip. After tightening malformed HTTP handling and validating status counts, final targeted pytest exit 0: 74 passed. Real disposable TLS qualifier exit 0: three offline attempts exhausted with private status, restart/retry converged, retained conflicts reported needs_review, revoked credential stopped at attempt one of five, wrong certificate/hostname rejected, four datasets transferred. Cancellation, status without network, safe control-file permissions and concurrent-run exclusion covered in tests. Commands/results: docs/verification/backend_28/EVIDENCE.md. No physical phone/LAN/native integration claimed; compilation/help and whitespace passed, append-only history checked before checkpoint.
+
+### Backend phase 28 publication status
+
+GIT_TERMINAL_PROMPT=0 git push origin main exited 128: missing HTTPS username/credential with terminal prompts disabled. Implementation checkpoint 4871822 retained locally. No successful remote publication claimed.

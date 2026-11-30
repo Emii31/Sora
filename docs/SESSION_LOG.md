@@ -1010,3 +1010,7 @@ Implementation committed as 4a57d6e. Authorized origin-only push exited 128 beca
 ## 2026-11-30 — Backend phase 28
 
 Implemented bounded explicit foreground reconnect attempts, private atomic status snapshots, read-only status, per-profile overlap prevention and Ctrl+C cancellation. Temporary peer failures retry; TLS/authentication/identity/protocol failures stop. Verified accepted-write/lost-response retry without duplicate notes and grant revocation between attempts. Selected isolated regression: 284 passed, 1 optional skip; final targeted refinement tests: 74 passed. Real TLS/process qualifier passed offline exhaustion, restart/retry, conflict review and immediate revoked-access stop. One new test initially expected HTTP 200 for device deletion; corrected to the existing 204 contract, then reran successfully. Preserved all earlier tests/history. No phone, UI, voice, production data or autostart changes. Exact commands and limits in phase/evidence records.
+
+### Backend phase 28 publication
+
+Implementation checkpoint 4871822 committed locally. Authorized normal origin/main push exited 128 because GitHub HTTPS authentication is unavailable. No upstream activity, force push or exposed-token use. Phase 28 complete locally; publication pending.
