@@ -1062,3 +1062,9 @@ Phase 32 checkpoint b091973ee83d1329c16a90b2f720c54a01a8a9d2 was pushed and matc
 ### Backend phases 31–33 publication checkpoint
 
 Implementation checkpoints 9c81594bec592bd3fc38be1effe6a31ec5a1ef2f (note-writing skills), b091973ee83d1329c16a90b2f720c54a01a8a9d2 (explicit owner chat) and 23afe9c4ff55fd9f5b1f7d958fbf1771592fc93a (agent discovery/proposals) were pushed successfully to origin/main, each with matching live remote/local hashes. Relevant regression runs passed 58, 68 and 80 tests respectively; the last run skipped one optional live-model test. Three real disposable HTTP qualifiers passed. Historical logs preserved, secrets scanner clean, upstream untouched and no force push. Phase records and canonical evidence are in docs/phases/PHASE_BACKEND_31.md through PHASE_BACKEND_33.md and docs/verification/backend_31 through backend_33. No claim of autonomous code learning, live model tool-selection quality or combined final app completion.
+
+## 2026-12-01 — Backend phase 34 findings
+
+Started temporary installed Ollama on numeric loopback with cloud disabled and existing qwen2.5:1.5b-instruct weights. Added a disposable real-system-prompt/agent-loop qualification exposing only inspect_skills/propose_skill, with persisted-effect assertions rather than prose success. The live baseline exposed Ollama input truncation: 4,442 input tokens reduced to 2,050. This does not establish correct whole-agent skill selection. Qualifier assertion regressions and existing skill/permission/chat tests passed; canonical results and final live outcome are recorded in docs/verification/backend_34. Next is a compact explicit skill-drafting path; final app design and approved voice unchanged.
+
+Phase 34 final outcome: 30 selected tests passed; real first-case baseline timed out at 240 seconds, exit 124, with no verified proposal. Recorded honest failure summary and removed only that run's synthetic temporary account directory. No live model success claimed.

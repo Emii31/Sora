@@ -951,3 +951,9 @@ Selected regression exit 0: 80 passed, 1 optional live-model skip. Real disposab
 ### Backend phases 31–33 publication checkpoint
 
 Implementation checkpoints 9c81594bec592bd3fc38be1effe6a31ec5a1ef2f (note-writing skills), b091973ee83d1329c16a90b2f720c54a01a8a9d2 (explicit owner chat) and 23afe9c4ff55fd9f5b1f7d958fbf1771592fc93a (agent discovery/proposals) were pushed successfully to origin/main, each with matching live remote/local hashes. Relevant regression runs passed 58, 68 and 80 tests respectively; the last run skipped one optional live-model test. Three real disposable HTTP qualifiers passed. Historical logs preserved, secrets scanner clean, upstream untouched and no force push. Phase records and canonical evidence are in docs/phases/PHASE_BACKEND_31.md through PHASE_BACKEND_33.md and docs/verification/backend_31 through backend_33. No claim of autonomous code learning, live model tool-selection quality or combined final app completion.
+
+## 2026-12-01 — Phase 34 qualification scope and failure
+
+Real model baseline uses Sora system prompt and actual agent loop with only the two skill tools, disposable full-owner authentication/data and existing local Ollama. Observed server warning: input 4,442 tokens truncated to 2,050; no whole-app or phone qualification claimed. Added tests that reject model success prose without persisted proposal/tool success, wrong capability/approval/title, duplicate changes and casual side effects. Canonical commands/results: docs/verification/backend_34/EVIDENCE.md. Full agent model quality remains unverified; compact drafting follows.
+
+Phase 34 final outcome: 30 selected tests passed; real first-case baseline timed out at 240 seconds, exit 124, with no verified proposal. Recorded honest failure summary and removed only that run's synthetic temporary account directory. No live model success claimed.

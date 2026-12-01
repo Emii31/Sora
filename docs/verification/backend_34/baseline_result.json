@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "process_exit_code": 124,
+  "time_budget_seconds": 240,
+  "reply_or_proposal_verified": false,
+  "model": "qwen2.5:1.5b-instruct",
+  "observed_ollama_warning": {
+    "input_tokens": 4442,
+    "retained_tokens": 2050
+  },
+  "scope": "actual system prompt and agent loop; only two skill tools",
+  "note": "Outcome summary recorded after external timeout; buffered process log was empty.",
+  "production_data_touched": false
+}
