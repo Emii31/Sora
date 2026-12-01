@@ -49,6 +49,8 @@ def payload(kind, number, message=''):
 def checksum(row):
     value = {'id': row['id'], 'expires_at': row['expires_at'],
              **payload(row['kind'], row['number'], row['message'])}
+    if 'recipient_label' in row.keys() and row['recipient_label']:
+        value['recipient_label'] = row['recipient_label']
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
                                      ensure_ascii=False).encode('utf-8')).hexdigest()
 
@@ -57,7 +59,7 @@ def public(row):
     if checksum(row) != row['digest']:
         raise PhoneActionError('Phone request integrity check failed; nothing was released.', 409)
     return {key: row[key] for key in ('id', 'kind', 'number', 'message', 'digest', 'state',
-                                     'revision', 'created_at', 'expires_at', 'released_at')}
+                                     'revision', 'created_at', 'expires_at', 'released_at', 'recipient_label')}
 
 
 class PhoneActionStore:
@@ -83,6 +85,8 @@ class PhoneActionStore:
                 message TEXT NOT NULL, digest TEXT NOT NULL, state TEXT NOT NULL,
                 revision INTEGER NOT NULL, created_at INTEGER NOT NULL,
                 expires_at INTEGER NOT NULL, released_at INTEGER)''')
+            if 'recipient_label' not in {row['name'] for row in conn.execute('PRAGMA table_info(phone_actions)')}:
+                conn.execute("ALTER TABLE phone_actions ADD COLUMN recipient_label TEXT NOT NULL DEFAULT ''")
             conn.execute('CREATE INDEX IF NOT EXISTS phone_action_expiry ON phone_actions(state,expires_at)')
             conn.execute("UPDATE phone_actions SET state='expired',revision=revision+1 "
                          "WHERE state IN ('draft','confirmed') AND expires_at<=?", (int(self.clock()),))
@@ -96,9 +100,12 @@ class PhoneActionStore:
         public(row)  # Refuse corrupted payloads rather than handing out an old digest.
         return row
 
-    def create(self, request_id, kind, number, message=''):
+    def create(self, request_id, kind, number, message='', *, recipient_label=''):
         identity = uuid_value(request_id)
         details = payload(kind, number, message)
+        if not isinstance(recipient_label,str) or len(recipient_label)>80 or (recipient_label and not recipient_label.isprintable()):
+            raise PhoneActionError('Use a printable recipient label of up to 80 characters.')
+        details['recipient_label'] = recipient_label
         with self.db() as conn:
             row = conn.execute('SELECT * FROM phone_actions WHERE id=?', (identity,)).fetchone()
             if row:
@@ -110,8 +117,10 @@ class PhoneActionStore:
             now = int(self.clock())
             expires = now + LIFETIME_SECONDS
             digest = checksum({'id': identity, 'expires_at': expires, **details})
-            conn.execute("INSERT INTO phone_actions VALUES (?,?,?,?,?,'draft',1,?,?,NULL)",
-                         (identity, kind, number, message, digest, now, expires))
+            conn.execute("""INSERT INTO phone_actions
+                (id,kind,number,message,digest,state,revision,created_at,expires_at,released_at,recipient_label)
+                VALUES (?,?,?,?,?,'draft',1,?,?,NULL,?)""",
+                         (identity, kind, number, message, digest, now, expires, recipient_label))
             return public(self._find(conn, identity)), True
 
     def read(self, identity):

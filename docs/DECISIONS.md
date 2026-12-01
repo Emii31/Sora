@@ -193,3 +193,7 @@ Keep legacy paired-laptop drafts compatible, but use a separate account-local du
 ## 2026-12-02 — Native review without final app redesign
 
 Use a small notification-only system dialog for functional confirmation, not a new final web/app design. Do not add automatic communication permissions or a second background service. Keep recipient/body out of notification extras and use the phone-local account at tap time. Intercept all outgoing dialer/SMS intents in the disposable physical test so qualification cannot call or message a real person. Preserve the approved voice package and test only fresh disposable app installations.
+
+## 2026-12-02 — Selected contacts before address-book integration
+
+Keep a small owner-selected contact subset with explicit confirmation rather than automatically reading/synchronizing a full phone address book. Use exact Unicode-normalized names and explicit aliases, not fuzzy guessing; agent preparation requires one current match and its exact ID/revision. Ambiguity requires explicit owner selection. Contacts and their full target numbers are not automatically injected into memory or replicated. Additive phone-preview labels preserve old digests when empty and are immutable snapshots; later directory edits do not silently retarget pending requests. Native contact selection and label rendering are a later integration phase, with no real contact access authorized by this implementation.

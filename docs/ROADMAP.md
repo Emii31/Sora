@@ -96,3 +96,7 @@ Durable local call/SMS previews are implemented with 71 passing tests and real H
 ## Native phase 37 checkpoint — 2026-12-02
 
 Phone-local call/SMS requests now have a compiled and physically qualified Android review/handoff adapter through the existing owner-enabled service. Verified with 79 backend/harness tests, 15 Android unit tests and two actual Motorola instrumentation cases. Outgoing intents were intercepted; no real calls/texts or external app rendering were tested. Fresh test packages removed, approved voice unchanged. Next useful task capability: explicit opt-in contact/name resolution with synthetic qualification and exact-number review, before final combined app/voice packaging and final design. No access to the owner's real contacts is authorized merely by this roadmap item.
+
+## Backend phase 38 checkpoint — 2026-12-02
+
+Explicit owner-selected contacts, exact alias lookup and named call/SMS previews are implemented and verified with 106 tests, real HTTP/restart qualification and Python 3.12 smoke. Android contacts and real user data were not accessed. Next phase 39 is native selected-contact import/name-aware review, using synthetic provider fixtures before any optional owner-selected real contact. Final app design, approved voice changes and combined daily-use packaging remain deferred. Full companion-agent model selection remains outside this deterministic backend qualification.

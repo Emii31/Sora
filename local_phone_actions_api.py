@@ -67,6 +67,16 @@ def listing():
     return jsonify(store().list(int(offset)))
 
 
+@local_phone_actions_bp.post('/from-contact')
+def from_contact():
+    from local_contacts import prepare_contact_request
+    data = body({'request_id','kind','message','contact_id','contact_revision','confirm_selection'})
+    if data.pop('confirm_selection') is not True:
+        raise PhoneActionError('Choose the exact saved contact explicitly.')
+    row,created = prepare_contact_request(storage.get_data_dir(),**data)
+    return jsonify(request=row,created=created,communication_sent=False),201 if created else 200
+
+
 @local_phone_actions_bp.get('/<uuid:identity>')
 def read(identity):
     return jsonify(request=store().read(str(identity)), communication_sent=False)

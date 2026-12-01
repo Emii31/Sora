@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "real_http_and_process_restart": true,
+  "explicit_import_confirmation_required": true,
+  "exact_unicode_alias_lookup": true,
+  "lookup_omits_full_numbers": true,
+  "ambiguous_names_visible": true,
+  "stale_contact_revision_rejected": true,
+  "existing_phone_preview_never_retargeted": true,
+  "import_retry_preserves_edits_and_tombstones": true,
+  "android_contact_provider_accessed": false,
+  "real_contacts_read": false,
+  "phone_ui_tested": false,
+  "calls_or_messages_sent": false,
+  "production_data_touched": false
+}
