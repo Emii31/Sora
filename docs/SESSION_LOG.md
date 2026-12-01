@@ -1076,3 +1076,7 @@ Phase 34 checkpoint a280c1f70ce53a908f92d42e6e00f62b2bba0edc was pushed and matc
 Initial live note/unsupported cases passed; text-only malformed output was rejected with 502 and no proposal. Retained the initial evidence. Added capability-specific constrained generation rather than relaxing validation. The corrected three-case real model/authenticated-route run passed: note 23.01s, text 18.02s, unsupported 9.61s. Selected regression: 88 passed. These are occasional skill-drafting measurements on the laptop, not live voice timings or full-agent qualification. App design, phone installation and approved voice unchanged.
 
 Phase 35 final targeted real-model text case passed in 18.79s (exit 0), confirming the previous failure against the final actual-client destination guard. Secret scanner clean; append-only history and whitespace checks passed.
+
+### Backend phases 34–35 publication and cleanup — 2026-12-02
+
+Phase 34 qualification/findings checkpoint a280c1f70ce53a908f92d42e6e00f62b2bba0edc and Phase 35 implementation checkpoint c9095c88e73e06eb638d2c2a578eb479a45c78e9 were pushed successfully to origin/main with matching live local/remote hashes. The full-prompt failure remains documented; the compact local-model path passed all three real cases and the final targeted text case. 88 selected regressions passed; secret/whitespace/history checks clean. Temporary local Ollama was shut down, restoring its initial stopped state. Approved phone voice, app design and production data untouched. No upstream changes, force push or stored Git credential.
