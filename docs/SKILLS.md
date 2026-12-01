@@ -24,3 +24,9 @@ The run command reads checklist lines from standard input. Use a new canonical U
 API: submit the existing six proposal fields with capability notes.checklist and settings containing title/heading. Approve through the existing explicit digest/confirm endpoint. POST /api/skill-proposals/ID/VERSION/run takes digest, text and request_id for note skills. Execution remains local-owner bearer only and refuses disabled/unselected/unapproved versions. Personal note content is available through the existing notes API.
 
 A retry does not overwrite subsequent edits or resurrect a deleted note. The response reports existing_note or note_deleted. The invocation ledger stores a request fingerprint and note identity, not another copy of source text. Note plus execution record commit atomically in the existing DELETE-journal SQLite stores; changing to WAL requires a different durability design and currently returns a conflict. This is a fixed built-in capability, not arbitrary code execution, downloaded plugins or autonomous code modification.
+
+## Explicit chat commands
+
+The local device owner can use /skill list [OFFSET], /skill read ID VERSION, /skill preview ID VERSION, and /skill run ID VERSION REVIEWED_DIGEST [REQUEST_UUID] followed by a newline and input lines. Note skills require the UUID; identical retry across chat and the owner API uses the same invocation ledger. Deleted-note replay explicitly reports that no new note was created. These are backend commands; final app controls can supply identifiers automatically.
+
+Commands do not approve/disable/select skills; existing explicit owner review remains authoritative. They do not enter the model or append to chat history. Paired phone credentials, guest accounts, query-only credentials, attachments and remote-launcher forwarding cannot use this path. A phone-local owner account retains the same loopback authority.

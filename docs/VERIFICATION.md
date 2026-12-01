@@ -939,3 +939,7 @@ Checkpoint 13c8eb4b91da37febb7481b234d1e2b5fb7116e8 was committed and pushed suc
 ## 2026-12-01 — Phase 31 verification
 
 58 selected tests passed, exit 0. Includes rollback after injected ledger failure, concurrency, disablement between validation and write, malformed request IDs, WAL refusal, exact-version policy and legacy API/CLI compatibility. Real disposable HTTP processes and owner CLI verified reviewed note creation, restart/retry without duplicates, preserved owner edits, disable/restore and no deleted-note resurrection. See docs/verification/backend_31/EVIDENCE.md. Compilation/help/whitespace and append-only history checked before checkpoint.
+
+## 2026-12-01 — Phase 32 verification
+
+68 selected tests passed; real disposable HTTP chat qualifier passed pending block, fixture-owner review/approval, real note creation, restart replay and disablement. No model configured or chat history pollution. Unit coverage includes guest/paired/query-token denial, attachment and forwarding refusal, deleted-note feedback and ordinary chat preservation. Commands/evidence: docs/verification/backend_32/EVIDENCE.md. Phase 31 origin publication matched 9c81594.

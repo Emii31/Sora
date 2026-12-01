@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "real_http_chat": true,
+  "pending_skill_blocked": true,
+  "reviewed_note_created": true,
+  "chat_retry_after_restart_has_no_duplicate": true,
+  "disabled_skill_blocked": true,
+  "model_configuration_required": false,
+  "chat_history_polluted": false,
+  "production_data_touched": false
+}

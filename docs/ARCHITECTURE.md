@@ -162,3 +162,7 @@ The current reminder path is qualified in the embedded Python 3.12 backend and e
 ## Backend phase 31 — Note-writing skills
 
 notes.checklist reuses immutable approved proposal records and existing personal_notes.sqlite3. note_skill.py attaches that store to skill_proposals.sqlite3, rechecks current control under BEGIN IMMEDIATE and atomically inserts note plus UUID-bound invocation ledger. Requires account-local DELETE journals and FULL synchronization. Existing note CRUD/replication remains unchanged.
+
+## Backend phase 32 — Owner skill chat adapter
+
+skill_chat.py dispatches explicit /skill commands before model/remote routing. It enforces the same owner guard, then uses shared preview/execution functions in skill_proposals_api.py. Notes use Phase 31 atomic invocation receipts unchanged. No dynamic Python registry entries or approval routes were added.

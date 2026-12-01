@@ -99,6 +99,11 @@ def approve(skill_id, version):
 def run(skill_id, version):
     version = _version_number(version)
     body = _read_body(64 * 1024)
+    return jsonify(execute_reviewed_skill(skill_id, version, body))
+
+
+def execute_reviewed_skill(skill_id, version, body):
+    """Shared executor; callers must first enforce the local owner guard."""
     if not isinstance(body, dict) or body.keys() not in ({"digest", "text"}, {"digest", "text", "request_id"}):
         abort(400, description="Supply the approved proposal digest and the text to format.")
     try:
@@ -107,8 +112,8 @@ def run(skill_id, version):
             abort(404)
         if proposal["capability"] == "notes.checklist":
             from note_skill import save_checklist
-            return jsonify(save_checklist(storage.get_data_dir(), skill_id, version, body["digest"],
-                                          body["text"], body.get("request_id")))
+            return save_checklist(storage.get_data_dir(), skill_id, version, body["digest"],
+                                  body["text"], body.get("request_id"))
         if proposal["capability"] != "text.checklist" or "request_id" in body:
             abort(409, description="The approved capability is unavailable.")
         markdown = format_checklist(body["text"], proposal["settings"]["heading"])
@@ -116,12 +121,16 @@ def run(skill_id, version):
         abort(409, description=str(error))
     except ValueError as error:
         abort(400, description=str(error))
-    return jsonify({"skill_id": skill_id, "version": version, "digest": proposal["digest"], "markdown": markdown})
+    return {"skill_id": skill_id, "version": version, "digest": proposal["digest"], "markdown": markdown}
 
 
 @skill_proposals_bp.get("/<skill_id>/<version>/preview")
 def preview(skill_id, version):
     version = _version_number(version)
+    return jsonify(preview_reviewed_skill(skill_id, version))
+
+
+def preview_reviewed_skill(skill_id, version):
     try:
         proposal = skill_proposals.read_proposal_for_preview(storage.get_data_dir(), skill_id, version)
     except skill_proposals.ApprovalConflict as error:
@@ -130,14 +139,14 @@ def preview(skill_id, version):
         abort(404)
     if proposal["capability"] not in {"text.checklist", "notes.checklist"}:
         abort(409, description="The proposed capability is unavailable.")
-    return jsonify({
+    return {
         "skill_id": skill_id, "version": version, "digest": proposal["digest"],
         "status": proposal["status"], "capability": proposal["capability"], "synthetic": True,
         "sample_text": CHECKLIST_EXAMPLE,
         "markdown": format_checklist(CHECKLIST_EXAMPLE, proposal["settings"]["heading"]),
         "side_effects": ["personal_note.create"] if proposal["capability"] == "notes.checklist" else [],
         **({"note_title": proposal["settings"]["title"]} if proposal["capability"] == "notes.checklist" else {}),
-    })
+    }
 
 
 @skill_proposals_bp.get("/<skill_id>/control")

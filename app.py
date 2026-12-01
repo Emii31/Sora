@@ -58,6 +58,7 @@ from pairing_api import pairing_bp as _pairing_bp
 from phone_drafts_api import phone_drafts_bp as _phone_drafts_bp
 from phone_drafts_api import is_phone_command, phone_draft_chat_response
 from skill_proposals_api import skill_proposals_bp as _skill_proposals_bp
+from skill_chat import is_skill_command, skill_chat_response
 from memory_sync_api import sync_bp as _memory_sync_bp
 from replica_transport_api import transport_bp as _replica_transport_bp
 app.register_blueprint(_admin_bp)
@@ -1767,6 +1768,9 @@ def api_chat():
     if is_reminder_command(text):
         return reminder_chat_response(text, has_attachment=image_file is not None,
                                       remote_launcher=_is_client_mode and not _is_local_single_device_mode())
+    if is_skill_command(text):
+        return skill_chat_response(raw_text, has_attachment=image_file is not None,
+                                   remote_launcher=_is_client_mode and not _is_local_single_device_mode())
     if is_note_command(text):
         return note_chat_response(raw_text, has_attachment=image_file is not None,
                                   remote_launcher=_is_client_mode and not _is_local_single_device_mode())

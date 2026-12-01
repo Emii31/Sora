@@ -76,3 +76,7 @@ The remaining Android build dependency was resolved; full Java/unit tests and Py
 ## Backend phase 31 — 2026-12-01
 
 Approved reusable skills now perform a real note-writing action with explicit preview, UUID retry protection, transactional approval checks and preserved owner edits. Verified with 58 tests and real HTTP/CLI restart qualification. Next: owner-local explicit chat invocation; final app design/voice unchanged.
+
+## Backend phase 32 — 2026-12-01
+
+Local-owner chat can inspect/preview and explicitly run reviewed skills without model inference. Verified 68 tests and real HTTP restart qualification. Next: bounded tool-enabled agent discovery/proposal; approval remains owner-controlled.

@@ -1050,3 +1050,7 @@ Checkpoint 13c8eb4b91da37febb7481b234d1e2b5fb7116e8 was committed and pushed suc
 ## 2026-12-01 — Backend phase 31
 
 Added owner-approved notes.checklist skills, explicit note side-effect previews and CLI support. Attached SQLite transaction commits note and invocation record together; exact approval/control rechecked under lock. Stable UUID retry preserves edits and never recreates deleted notes. Selected regression: 58 passed; real disposable HTTP/CLI restart qualification passed. No production data, phone, app design or voice changes. Next is explicit owner chat invocation, with no conversational auto-approval.
+
+## 2026-12-01 — Backend phase 32
+
+Phase 31 checkpoint 9c81594 was pushed and verified against live origin/main. Added explicit owner skill chat with shared execution/preview helpers. No approval command or authority expansion. Verified 68 tests and real HTTP chat across process restart, actual note persistence, pending/disabled denial, no duplicates and no model/history use. Next: bounded agent discovery/proposal tools only. No app design or voice changes.

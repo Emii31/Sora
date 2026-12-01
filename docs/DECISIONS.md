@@ -173,3 +173,7 @@ Reuse the existing owner-enabled Android companion service instead of adding a s
 ## 2026-12-01 — Bounded useful skill capability
 
 Extend the existing reviewed declarative skill framework with saving a checklist as a personal note. Exact version/digest, owner-local authority and disable/selection controls remain required. Commit note and invocation together; replay never overwrites owner changes. Keep code import, automatic approval and arbitrary execution outside this capability.
+
+## 2026-12-01 — Explicit skill invocation before UI integration
+
+Share execution logic between the owner API and explicit chat commands. Require the same local owner authority even though ordinary chat accepts paired credentials. Keep approval/control in the existing owner review path and never interpret a conversational request as approval.
