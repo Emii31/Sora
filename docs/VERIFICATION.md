@@ -967,3 +967,7 @@ Phase 35 final targeted real-model text case passed in 18.79s (exit 0), confirmi
 ### Backend phases 34–35 publication and cleanup — 2026-12-02
 
 Phase 34 qualification/findings checkpoint a280c1f70ce53a908f92d42e6e00f62b2bba0edc and Phase 35 implementation checkpoint c9095c88e73e06eb638d2c2a578eb479a45c78e9 were pushed successfully to origin/main with matching live local/remote hashes. The full-prompt failure remains documented; the compact local-model path passed all three real cases and the final targeted text case. 88 selected regressions passed; secret/whitespace/history checks clean. Temporary local Ollama was shut down, restoring its initial stopped state. Approved phone voice, app design and production data untouched. No upstream changes, force push or stored Git credential.
+
+## 2026-12-02 — Phase 36 verification
+
+71 selected pytest tests passed, exit 0; real disposable HTTP/process-restart qualifier passed, exit 0. Verified exact preview persistence, UUID/content binding, unconfirmed release denial, confirmation/digest/revision rules, one descriptor across concurrent releases/restart, cancellation/expiry, payload corruption refusal, symlink refusal, bounded active work, pending feed unaffected by finished-history paging, owner/guest/paired/query/remote access controls, model-free chat and prepare-only tool. Legacy paired draft and reminder suites passed. No phone UI launch, call or SMS test occurred. Commands/evidence: docs/verification/backend_36/EVIDENCE.md.

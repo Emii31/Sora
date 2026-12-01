@@ -88,3 +88,7 @@ Supported declarative skills can now be discovered/proposed by tool-enabled chat
 ## Backend phases 34–35 checkpoint — 2026-12-02
 
 Real full-companion-prompt skill qualification exposed input truncation (4,442 to 2,050 tokens) and a 240-second budget failure; full-agent proposal quality remains unverified. A compact explicit owner drafting path now succeeds with actual local model/authenticated chat for supported note/text proposals and unsupported-action rejection, while preserving strict pending-only review. Regression: 88 passed. This reaches a usable backend draft/review/run lifecycle, not autonomous code learning. Continue useful phone task capability/integration work; final native review UI/combined packaging and app design remain deferred. Keep the approved voice unchanged.
+
+## Backend phase 36 checkpoint — 2026-12-02
+
+Durable local call/SMS previews are implemented with 71 passing tests and real HTTP/restart qualification. The primary phone can prepare these without a laptop pairing or LLM. One-time release is only a native handoff boundary, not sent communication. Next phase 37 adds native notification review and dialer/composer opening; final app design and approved voice remain unchanged.

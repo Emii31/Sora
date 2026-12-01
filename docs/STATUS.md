@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phase 35 — Compact local skill drafting
-- **Current status**: 88 regression tests passed. Real local model drafts through authenticated chat passed for note/text checklist proposals and unsupported-action rejection. New versions remain pending; no skill execution or approval occurs. Full companion-agent skill selection remains unverified after Phase 34 truncation/time-budget failure.
-- **Next action**: Continue useful phone task capability/integration work from the roadmap. Native skill review controls and combined app packaging remain deferred; do not repeat voice tuning or treat compact drafting as full-agent qualification.
+- **Phase**: Backend phase 36 — Durable phone-local call/SMS requests
+- **Current status**: 71 tests and real HTTP/process-restart qualification passed. Phone-local previews, exact confirmation, expiry/cancel and one-time descriptor release implemented. Existing laptop-paired drafts preserved. No call or text was sent; native handoff is next.
+- **Next action**: Phase 37 — Android notification review and dialer/SMS-composer handoff, preserving final app design and the approved voice.

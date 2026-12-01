@@ -185,3 +185,7 @@ Expose fixed declarative discovery/proposal tools without execution or approval 
 ## 2026-12-02 — Compact drafting instead of weakening contracts
 
 Keep the Phase 34 full-agent context/time-budget failure visible. Add an explicit owner-only skill draft command using the existing selected local chat model and a short dedicated prompt. Owner chooses one supported capability; capability-specific JSON constraints and the existing proposal validator both enforce it. Never silently substitute checklists for unsupported actions, relax approval or install code. Validate the actual cached client's loopback destination before sending request text. Ordinary conversation/fast mode remain unchanged.
+
+## 2026-12-02 — Phone-local communication handoff
+
+Keep legacy paired-laptop drafts compatible, but use a separate account-local durable store for the primary phone. Require an exact international number and exact SMS text, immutable preview digest, explicit owner confirmation and a short expiry. Release the descriptor at most once; if the response or native launch is lost, require a fresh reviewed request rather than repeat a potentially opened composer. Never label release as communication sent. Native handling will open only the dialer or SMS composer after visible owner review, without automatic calling/sending.

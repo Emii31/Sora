@@ -174,3 +174,7 @@ Trusted built-in tools inspect_skills/propose_skill call skill_agent.py against 
 ## Backend phase 35 — Compact skill drafting
 
 skill_chat.py dispatches /skill draft text.checklist or notes.checklist before model conversation/forwarding. skill_draft.py uses a dedicated small prompt, constrained JSON response and current local chat-model connection, timeout 45s with no request retries, at most 256 output tokens, 600 characters/1,200 UTF-8 input bytes. It checks actual client loopback destination and owner authority before/after inference, validates generated data and submits through immutable proposal storage. No tools, approval, code import or execution. Ordinary inspect/preview/run commands retain their model-free path.
+
+## Backend phase 36 — Local communication requests
+
+local_phone_actions.py owns per-account local_phone_actions.sqlite3: draft → confirmed → released, plus cancelled/expired terminal states. Payload is immutable and digest checked before release; request UUID retries retain state and cannot change recipient/content. BEGIN IMMEDIATE serializes confirmation/release. local_phone_actions_api.py serves /api/phone-drafts/local with direct-loopback full local-owner authentication and no-store responses. A pending-only feed avoids history paging starvation. /phone local commands and prepare_phone_action create/read previews only. Existing phone_drafts.py and paired-device contracts remain unchanged.
