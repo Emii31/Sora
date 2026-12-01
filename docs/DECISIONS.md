@@ -181,3 +181,7 @@ Share execution logic between the owner API and explicit chat commands. Require 
 ## 2026-12-01 — Agent proposals retain transport authority and owner review
 
 Expose fixed declarative discovery/proposal tools without execution or approval tools. A local account ID alone is insufficient authority: capture verified direct-loopback full-owner bearer provenance at request entry and require every batched message to share it. Clear worker authority on context restoration and recheck active account status at invocation. Duplicate proposals preserve owner decisions; unsupported capabilities require future implementation rather than invented downloads or self-modifying code.
+
+## 2026-12-02 — Compact drafting instead of weakening contracts
+
+Keep the Phase 34 full-agent context/time-budget failure visible. Add an explicit owner-only skill draft command using the existing selected local chat model and a short dedicated prompt. Owner chooses one supported capability; capability-specific JSON constraints and the existing proposal validator both enforce it. Never silently substitute checklists for unsupported actions, relax approval or install code. Validate the actual cached client's loopback destination before sending request text. Ordinary conversation/fast mode remain unchanged.

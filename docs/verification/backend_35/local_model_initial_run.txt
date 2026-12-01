@@ -1,0 +1,3 @@
+Case note: PASS (50.28s)
+Case text: FAIL (15.2s)
+Case unsupported: PASS (9.34s)

@@ -957,3 +957,9 @@ Implementation checkpoints 9c81594bec592bd3fc38be1effe6a31ec5a1ef2f (note-writin
 Real model baseline uses Sora system prompt and actual agent loop with only the two skill tools, disposable full-owner authentication/data and existing local Ollama. Observed server warning: input 4,442 tokens truncated to 2,050; no whole-app or phone qualification claimed. Added tests that reject model success prose without persisted proposal/tool success, wrong capability/approval/title, duplicate changes and casual side effects. Canonical commands/results: docs/verification/backend_34/EVIDENCE.md. Full agent model quality remains unverified; compact drafting follows.
 
 Phase 34 final outcome: 30 selected tests passed; real first-case baseline timed out at 240 seconds, exit 124, with no verified proposal. Recorded honest failure summary and removed only that run's synthetic temporary account directory. No live model success claimed.
+
+## 2026-12-02 — Phase 35 verification
+
+88 selected tests passed, exit 0. Covers pending-only drafts, duplicate/approval/disable preservation, exact field/capability validation, unsupported and malformed output, no model call for invalid requests, guest/query-only/attachment denial, owner-authority recheck after inference, local-only actual client destination check and non-leaking model errors/timeouts. Actual Ollama qwen2.5:1.5b-instruct through authenticated POST /api/chat passed note/text/unsupported cases, producing no personal notes or chat history. Initial text malformed draft failed safely and is retained separately. Commands/evidence: docs/verification/backend_35/EVIDENCE.md. No physical phone, full companion-agent quality or voice latency claim.
+
+Phase 35 final targeted real-model text case passed in 18.79s (exit 0), confirming the previous failure against the final actual-client destination guard. Secret scanner clean; append-only history and whitespace checks passed.

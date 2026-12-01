@@ -1,4 +1,4 @@
-"""Explicit local-owner skill commands without model execution or automatic approval."""
+"""Explicit local-owner skill commands and bounded optional model drafting."""
 import re
 import sqlite3
 
@@ -13,6 +13,7 @@ HELP = ("Use /skill list [OFFSET], /skill read ID VERSION, /skill preview ID VER
         "or /skill run ID VERSION REVIEWED_DIGEST [REQUEST_UUID] followed by a new line and the input text. "
         "Note-writing skills require a request UUID; reuse it only for an identical retry. "
         "Approval and control changes use the owner review interface.")
+HELP += " To draft for review: /skill draft CAPABILITY followed by a new line and a short request."
 
 
 def is_skill_command(text):
@@ -30,6 +31,18 @@ def execute(text):
         abort(400, description=HELP)
     action, args = words[1], words[2:]
     directory = storage.get_data_dir()
+    if action == "draft":
+        import skill_draft
+        if len(args) != 1 or not separator:
+            abort(400, description="Use /skill draft text.checklist or notes.checklist, then a new line and your request.")
+        try:
+            return skill_draft.draft_pending(args[0], content)
+        except skill_draft.DraftUnavailable as error:
+            abort(503, description=str(error))
+        except skill_draft.DraftInvalid as error:
+            abort(502, description=str(error))
+        except ValueError as error:
+            abort(400, description=str(error))
     if action == "list" and len(args) <= 1 and not content.strip():
         offset = args[0] if args else "0"
         if not offset.isascii() or not offset.isdecimal() or len(offset) > 9:

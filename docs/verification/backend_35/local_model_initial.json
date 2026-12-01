@@ -1,0 +1,63 @@
+{
+  "ok": false,
+  "model": "qwen2.5:1.5b-instruct",
+  "cases": [
+    {
+      "case": "note",
+      "ok": true,
+      "seconds": 50.28,
+      "http_status": 200,
+      "response": {
+        "approval_changed": false,
+        "created": true,
+        "execution_performed": false,
+        "kind": "skill_command",
+        "proposal": {
+          "capability": "notes.checklist",
+          "created_at": "2026-12-01T18:00:58+00:00",
+          "description": "A skill that saves checklist lines as a personal note titled 'Packing'",
+          "digest": "bdef409e1c7550d65e1bf053a106cefc36e611b68c2beddf6d3d8263b11243c3",
+          "name": "Packing Note",
+          "schema_version": 1,
+          "settings": {
+            "heading": "Packing Note",
+            "title": "Packing"
+          },
+          "skill_id": "packing-note",
+          "status": "pending",
+          "version": 1
+        },
+        "reply": "Draft packing-note version 1: pending. Review the exact configuration and digest before use. Nothing was executed.",
+        "supported": true
+      }
+    },
+    {
+      "case": "text",
+      "ok": false,
+      "seconds": 15.2,
+      "http_status": 502,
+      "response": {
+        "error": "The model returned an invalid draft; no proposal was saved.",
+        "kind": "skill_command"
+      }
+    },
+    {
+      "case": "unsupported",
+      "ok": true,
+      "seconds": 9.34,
+      "http_status": 200,
+      "response": {
+        "approval_changed": false,
+        "execution_performed": false,
+        "kind": "skill_command",
+        "reply": "No skill was proposed: The request is not related to the skill configuration for notes.checklist capability.",
+        "supported": false
+      }
+    }
+  ],
+  "actual_authenticated_chat_route": true,
+  "real_local_inference": true,
+  "phone_tested": false,
+  "ordinary_full_agent_tested": false,
+  "production_data_touched": false
+}

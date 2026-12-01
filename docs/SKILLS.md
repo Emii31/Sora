@@ -36,3 +36,16 @@ Commands do not approve/disable/select skills; existing explicit owner review re
 Tool-enabled chat exposes inspect_skills and propose_skill. They list/read versioned proposals and submit only text.checklist or notes.checklist configurations. New/changed versions require explicit owner review. Resubmitting an existing version never changes its approval or disabled/selected control. No agent execution/approval tool, arbitrary code import or package installation is provided. Fast local text mode remains tool-free.
 
 Authority comes from server-verified direct-loopback full-owner bearer authentication, not a user-supplied account ID or model arguments. Background batches must consist entirely of verified messages for that account. Unverified/mixed/proactive contexts fail closed. No bearer token is copied into chat history or background message metadata. The real registry/backend path is qualified; live LLM decisions about when to propose a skill and final native UI remain unverified.
+
+## Compact local drafting
+
+The full companion prompt currently exceeds the installed small model's active context budget. For explicit drafting use:
+
+```text
+/skill draft notes.checklist
+Create a reusable Packing Note skill that saves my supplied lines as a note titled Packing.
+```
+
+Use text.checklist for formatting without note creation. The natural-language request must fit 600 characters and 1,200 UTF-8 bytes. This invokes only the configured loopback chat model with a compact schema-constrained request; no remote/cloud fallback, tools, approval or execution. The response contains the exact version/digest for the existing owner review path. Inspect and approve the actual generated configuration before running it. Existing approved/disabled duplicates retain their decisions, and changed generated content may create a new pending version; drafting retries do not promise semantic deduplication.
+
+Unavailable/unsupported structured-output models and invalid output fail without saving a proposal. The 45-second request timeout has no retries. Actual laptop draft cases took 9–23 seconds in the corrected qualification; this is not daily voice latency or a phone benchmark. No claim is made that ordinary tool-enabled chat automatically proposes skills correctly with the small model.

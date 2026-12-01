@@ -170,3 +170,7 @@ skill_chat.py dispatches explicit /skill commands before model/remote routing. I
 ## Backend phase 33 — Agent skill proposal boundary
 
 Trusted built-in tools inspect_skills/propose_skill call skill_agent.py against the account-private proposal store. They cannot approve or run skills. core.py captures a server-derived authority boolean only in transient pending-message metadata, then resets/revalidates batch authority when entering the background reply worker. Local owner bearer/loopback, active account type and verified same-account batches are required. No token or authority flag is persisted in chat. Existing synchronous tool handlers retain that Flask worker context; fast text mode remains tool-free.
+
+## Backend phase 35 — Compact skill drafting
+
+skill_chat.py dispatches /skill draft text.checklist or notes.checklist before model conversation/forwarding. skill_draft.py uses a dedicated small prompt, constrained JSON response and current local chat-model connection, timeout 45s with no request retries, at most 256 output tokens, 600 characters/1,200 UTF-8 input bytes. It checks actual client loopback destination and owner authority before/after inference, validates generated data and submits through immutable proposal storage. No tools, approval, code import or execution. Ordinary inspect/preview/run commands retain their model-free path.
