@@ -935,3 +935,7 @@ Full native Java build exit 0: 12 unit tests, zero failures/errors. Complete Pyt
 ### Phase 30 completed-verification publication
 
 Checkpoint 13c8eb4b91da37febb7481b234d1e2b5fb7116e8 was committed and pushed successfully to origin/main. Live remote HEAD matched local HEAD. The Motorola qualification, safety harness, test-side classloader fix and sanitized evidence are published. Upstream untouched; no force push or persisted Git credential.
+
+## 2026-12-01 — Phase 31 verification
+
+58 selected tests passed, exit 0. Includes rollback after injected ledger failure, concurrency, disablement between validation and write, malformed request IDs, WAL refusal, exact-version policy and legacy API/CLI compatibility. Real disposable HTTP processes and owner CLI verified reviewed note creation, restart/retry without duplicates, preserved owner edits, disable/restore and no deleted-note resurrection. See docs/verification/backend_31/EVIDENCE.md. Compilation/help/whitespace and append-only history checked before checkpoint.

@@ -1,6 +1,7 @@
 """Read and submit pending skills with the laptop owner's account."""
 
 import json
+import sqlite3
 
 from flask import Blueprint, abort, g, jsonify, request
 
@@ -19,10 +20,15 @@ CHECKLIST_EXAMPLE = "Pack a charger\nBring a notebook"
 def require_laptop_owner():
     header = request.headers.get("Authorization", "")
     if not direct_loopback(request) or not header.startswith("Bearer "):
-        abort(403, description="Manage skill proposals from the laptop with its local account credential.")
+        abort(403, description="Manage skill proposals on this device with its local owner credential.")
     user_id, account = auth.get_user_by_token(header[7:].strip())
     if not user_id or user_id != g.user_id or account.get("account_type") != auth.LOCAL_SINGLE_DEVICE_ACCOUNT_TYPE:
-        abort(403, description="Manage skill proposals with the existing local laptop account.")
+        abort(403, description="Manage skill proposals with the existing local owner account.")
+
+
+@skill_proposals_bp.errorhandler(sqlite3.Error)
+def database_unavailable(error):
+    return jsonify({"error": "Skill storage is unavailable; retry the same request when ready."}), 503
 
 
 def _read_body(max_bytes=MAX_BODY_BYTES):
@@ -93,13 +99,17 @@ def approve(skill_id, version):
 def run(skill_id, version):
     version = _version_number(version)
     body = _read_body(64 * 1024)
-    if not isinstance(body, dict) or body.keys() != {"digest", "text"}:
+    if not isinstance(body, dict) or body.keys() not in ({"digest", "text"}, {"digest", "text", "request_id"}):
         abort(400, description="Supply the approved proposal digest and the text to format.")
     try:
         proposal = skill_proposals.read_approved_proposal(storage.get_data_dir(), skill_id, version, body["digest"])
         if proposal is None:
             abort(404)
-        if proposal["capability"] != "text.checklist":
+        if proposal["capability"] == "notes.checklist":
+            from note_skill import save_checklist
+            return jsonify(save_checklist(storage.get_data_dir(), skill_id, version, body["digest"],
+                                          body["text"], body.get("request_id")))
+        if proposal["capability"] != "text.checklist" or "request_id" in body:
             abort(409, description="The approved capability is unavailable.")
         markdown = format_checklist(body["text"], proposal["settings"]["heading"])
     except skill_proposals.ApprovalConflict as error:
@@ -118,14 +128,15 @@ def preview(skill_id, version):
         abort(409, description=str(error))
     if proposal is None:
         abort(404)
-    if proposal["capability"] != "text.checklist":
+    if proposal["capability"] not in {"text.checklist", "notes.checklist"}:
         abort(409, description="The proposed capability is unavailable.")
     return jsonify({
         "skill_id": skill_id, "version": version, "digest": proposal["digest"],
         "status": proposal["status"], "capability": proposal["capability"], "synthetic": True,
         "sample_text": CHECKLIST_EXAMPLE,
         "markdown": format_checklist(CHECKLIST_EXAMPLE, proposal["settings"]["heading"]),
-        "side_effects": [],
+        "side_effects": ["personal_note.create"] if proposal["capability"] == "notes.checklist" else [],
+        **({"note_title": proposal["settings"]["title"]} if proposal["capability"] == "notes.checklist" else {}),
     })
 
 

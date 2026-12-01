@@ -158,3 +158,7 @@ ReminderDelivery separates the claim/post/receipt/ack order from Android APIs. S
 ## Phase 30 device qualification
 
 The current reminder path is qualified in the embedded Python 3.12 backend and existing Android companion service on the Motorola. Instrumentation uses a newly installed disposable package plus explicit opt-in/marker, preserves the separate approved voice package and exercises native permission, notification, receipt and process-restart behavior. Test-side reflection accommodates separate instrumentation/app DEX loaders without widening runtime APIs. No OS alarm/reboot scheduler or final UI changes.
+
+## Backend phase 31 — Note-writing skills
+
+notes.checklist reuses immutable approved proposal records and existing personal_notes.sqlite3. note_skill.py attaches that store to skill_proposals.sqlite3, rechecks current control under BEGIN IMMEDIATE and atomically inserts note plus UUID-bound invocation ledger. Requires account-local DELETE journals and FULL synchronization. Existing note CRUD/replication remains unchanged.

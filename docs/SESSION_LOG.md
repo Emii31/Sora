@@ -1046,3 +1046,7 @@ After owner readiness, the initial device case found IllegalAccessError in instr
 ### Phase 30 completed-verification publication
 
 Checkpoint 13c8eb4b91da37febb7481b234d1e2b5fb7116e8 was committed and pushed successfully to origin/main. Live remote HEAD matched local HEAD. The Motorola qualification, safety harness, test-side classloader fix and sanitized evidence are published. Upstream untouched; no force push or persisted Git credential.
+
+## 2026-12-01 — Backend phase 31
+
+Added owner-approved notes.checklist skills, explicit note side-effect previews and CLI support. Attached SQLite transaction commits note and invocation record together; exact approval/control rechecked under lock. Stable UUID retry preserves edits and never recreates deleted notes. Selected regression: 58 passed; real disposable HTTP/CLI restart qualification passed. No production data, phone, app design or voice changes. Next is explicit owner chat invocation, with no conversational auto-approval.

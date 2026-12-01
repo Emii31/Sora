@@ -36,18 +36,22 @@ def validate_proposal(body):
     skill_id = body["skill_id"]
     if not isinstance(skill_id, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,47}", skill_id):
         raise ValueError("Use a skill ID with up to 48 lowercase letters, digits and hyphens.")
-    if body["capability"] != "text.checklist":
+    if not isinstance(body["capability"], str) or body["capability"] not in {"text.checklist", "notes.checklist"}:
         raise ValueError("Unsupported skill capability.")
     settings = body["settings"]
-    if not isinstance(settings, dict) or settings.keys() - {"heading"}:
-        raise ValueError("Checklist settings may include only a heading.")
+    allowed = {"heading", "title"} if body["capability"] == "notes.checklist" else {"heading"}
+    if not isinstance(settings, dict) or settings.keys() - allowed:
+        raise ValueError("Use only the settings supported by this checklist capability.")
+    normalized = {"heading": _text(settings.get("heading", ""), "Heading", 80, allow_empty=True)}
+    if body["capability"] == "notes.checklist":
+        normalized["title"] = _text(settings.get("title"), "Note title", 120)
     return {
         "schema_version": 1,
         "skill_id": skill_id,
         "name": _text(body["name"], "Name", 80),
         "description": _text(body["description"], "Description", 500),
-        "capability": "text.checklist",
-        "settings": {"heading": _text(settings.get("heading", ""), "Heading", 80, allow_empty=True)},
+        "capability": body["capability"],
+        "settings": normalized,
     }
 
 

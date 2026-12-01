@@ -39,6 +39,7 @@ def _parser():
     propose.add_argument("--name", required=True)
     propose.add_argument("--description", required=True)
     propose.add_argument("--heading", default="")
+    propose.add_argument("--save-note-title", help="Propose a skill that saves the checklist as a personal note")
     listing = subcommands.add_parser("list", help="List a page of proposals and decisions")
     listing.add_argument("--offset", type=int, default=0)
     for name, help_text in (
@@ -52,6 +53,8 @@ def _parser():
     ):
         command = subcommands.add_parser(name, help=help_text)
         command.add_argument("skill_id", type=_skill_id)
+        if name == "run":
+            command.add_argument("--request-id", help="Stable invocation UUID required for a note-saving skill")
         if name in {"review", "preview", "approve", "run", "restore"}:
             command.add_argument("version", type=int)
         if name in {"approve", "run", "restore"}:
@@ -93,8 +96,8 @@ def _command_request(args):
     if command == "propose":
         return "POST", "", {
             "schema_version": 1, "skill_id": args.skill_id, "name": args.name,
-            "description": args.description, "capability": "text.checklist",
-            "settings": {"heading": args.heading},
+            "description": args.description, "capability": "notes.checklist" if args.save_note_title is not None else "text.checklist",
+            "settings": {"heading": args.heading, **({"title": args.save_note_title} if args.save_note_title is not None else {})},
         }
     if command == "list":
         return "GET", f"?offset={args.offset}", None
@@ -116,7 +119,8 @@ def _command_request(args):
     text = sys.stdin.read(MAX_INPUT_CHARACTERS + 1)
     if len(text) > MAX_INPUT_CHARACTERS:
         raise ValueError(f"Enter at most {MAX_INPUT_CHARACTERS} characters of checklist text.")
-    return "POST", path + "/run", {"digest": args.digest, "text": text}
+    return "POST", path + "/run", {"digest": args.digest, "text": text,
+                                  **({"request_id": args.request_id} if args.request_id else {})}
 
 
 def main(argv=None):
@@ -139,7 +143,7 @@ def main(argv=None):
             raise ValueError("Unable to read the local launcher config. Check --config.") from None
         method, route, body = _command_request(args)
         result = _request(args.port, token, method, route, body)
-        if args.command == "run":
+        if args.command == "run" and "note_id" not in result:
             sys.stdout.write(result["markdown"])
         else:
             print(json.dumps(result, ensure_ascii=False, indent=2))

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "real_http_and_owner_cli": true,
+  "pending_has_no_note_write": true,
+  "approved_skill_saves_note": true,
+  "retry_after_process_restart_has_no_duplicate": true,
+  "owner_edit_preserved": true,
+  "disablement_blocks_replay": true,
+  "restored_version_does_not_resurrect_deleted_note": true,
+  "production_data_touched": false
+}

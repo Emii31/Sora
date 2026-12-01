@@ -169,3 +169,7 @@ Use explicit IANA timezones and reject nonexistent or ambiguous local times with
 ## 2026-11-30 — Phone-local reminder consumption
 
 Reuse the existing owner-enabled Android companion service instead of adding a second service. Restrict this consumer to the embedded numeric-loopback backend so it does not depend on the laptop or send credentials to remote hosts. Persist receipt IDs per account, post before acknowledging and keep denied-permission work pending. Use the existing notification permission independently of screen capture. Keep force-stop/reboot wake behavior, physical Motorola notification verification and final app design separate. Preserve the approved voice installation.
+
+## 2026-12-01 — Bounded useful skill capability
+
+Extend the existing reviewed declarative skill framework with saving a checklist as a personal note. Exact version/digest, owner-local authority and disable/selection controls remain required. Commit note and invocation together; replay never overwrites owner changes. Keep code import, automatic approval and arbitrary execution outside this capability.
