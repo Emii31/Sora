@@ -971,3 +971,11 @@ Phase 34 qualification/findings checkpoint a280c1f70ce53a908f92d42e6e00f62b2bba0
 ## 2026-12-02 — Phase 36 verification
 
 71 selected pytest tests passed, exit 0; real disposable HTTP/process-restart qualifier passed, exit 0. Verified exact preview persistence, UUID/content binding, unconfirmed release denial, confirmation/digest/revision rules, one descriptor across concurrent releases/restart, cancellation/expiry, payload corruption refusal, symlink refusal, bounded active work, pending feed unaffected by finished-history paging, owner/guest/paired/query/remote access controls, model-free chat and prepare-only tool. Legacy paired draft and reminder suites passed. No phone UI launch, call or SMS test occurred. Commands/evidence: docs/verification/backend_36/EVIDENCE.md.
+
+## 2026-12-02 — Phase 37 build verified, device check pending
+
+Final offline APK/instrumentation build exited 0 (2m 36s). All 15 Android unit tests passed; packaged the new backend modules and verified no CALL_PHONE/SEND_SMS permission in the APK. Selected backend/harness tests: 79 passed. Frozen test artifacts and raw build logs stay in recovery/backend_37; canonical build_results.json and test_results.txt are under docs/verification/backend_37. Owner readiness for foreground device test is pending; no phone installation, external app launch or sent communication is claimed.
+
+## 2026-12-02 — Phase 37 device verification
+
+Physical harness exit 0 after owner readiness; each selected Android instrumentation method reported OK (1 test). Sanitized motorola_phone_actions.json records actual notification, exact native review, cancellation, stale notice blocking, profile invalidation, intercepted dial/SMS intents, no communication sent, released-state persistence/no repost after changed app process, fresh test-package cleanup and unchanged approved voice APK. Real external dialer/SMS rendering and daily voice-prototype integration remain unverified. Final APK build and 15 Android unit tests passed; 79 backend/harness tests passed. Source/packaging, secret, whitespace and append-only history checks passed. Raw logs and frozen APKs remain outside Git in recovery/backend_37.

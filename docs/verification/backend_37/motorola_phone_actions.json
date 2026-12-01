@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "physical_android": true,
+  "permission_denial_kept_draft": true,
+  "generic_actual_notification": true,
+  "exact_native_review": true,
+  "native_cancel_persisted": true,
+  "stale_notice_blocked": true,
+  "profile_switch_invalidates_native_client": true,
+  "dial_and_sms_intents_intercepted": true,
+  "messages_or_calls_sent": false,
+  "released_request_survives_app_restart_without_repost": true,
+  "test_packages_removed": true,
+  "approved_voice_apk_unchanged": true,
+  "approved_voice_data_accessed": false,
+  "real_dialer_or_sms_app_opened": false,
+  "adb_forward_or_reverse_created": false,
+  "app_apk_sha256": "8b550e649716a5ebfa339b9047a39d11cfe22310f2f94fd5149d5df4985d6d05",
+  "test_apk_sha256": "75fc105c92a4452b21d50c0dc5da6077f0bd8590792d96b69cb58da715f4ac27"
+}

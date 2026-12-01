@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Backend phase 36 — Durable phone-local call/SMS requests
-- **Current status**: 71 tests and real HTTP/process-restart qualification passed. Phone-local previews, exact confirmation, expiry/cancel and one-time descriptor release implemented. Existing laptop-paired drafts preserved. No call or text was sent; native handoff is next.
-- **Next action**: Phase 37 — Android notification review and dialer/SMS-composer handoff, preserving final app design and the approved voice.
+- **Phase**: Backend/native phase 37 — Phone-local review and dialer/SMS handoff
+- **Current status**: Verified on the Motorola with actual native notifications/review/cancel and intercepted dialer/SMS starts; restart did not repost released work. 79 backend/harness tests and 15 Android unit tests passed. Temporary packages removed; approved voice APK unchanged. No calls or texts sent.
+- **Next action**: Continue phone task usability, including explicit opt-in contact/name resolution before exact-number previews. Final combined voice/backend app packaging and final design remain deferred. This phase did not install the new features into the approved daily voice prototype.

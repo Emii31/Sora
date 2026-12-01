@@ -65,6 +65,7 @@ public class MiruConnectionService extends Service {
     private String authToken;
     private String deviceId;
     private SoraReminderClient reminderClient;
+    private SoraPhoneActionNotifications phoneActions;
 
     private HandlerThread workerThread;
     private Handler workerHandler;
@@ -156,6 +157,7 @@ public class MiruConnectionService extends Service {
             startForeground(NOTIF_ONGOING, buildOngoingNotification("Connecting..."));
         }
         startReminders();
+        startPhoneActions();
 
         if (workerThread == null || !workerThread.isAlive()) {
             stopped = false;
@@ -208,10 +210,24 @@ public class MiruConnectionService extends Service {
     }
 
     private synchronized void stopReminders(boolean clearVisible) {
+        if (phoneActions != null) {
+            phoneActions.close(clearVisible);
+            phoneActions = null;
+        }
         if (reminderClient != null) {
             reminderClient.close(clearVisible);
             reminderClient = null;
         }
+    }
+
+    private synchronized void startPhoneActions() {
+        String profile = MiruProfileStore.activeProfileKey(this);
+        if (phoneActions != null && phoneActions.matches(serverUrl, authToken, profile)) return;
+        if (phoneActions != null) phoneActions.close(true);
+        try {
+            phoneActions = new SoraPhoneActionNotifications(this, serverUrl, authToken, profile);
+            phoneActions.start();
+        } catch (IllegalArgumentException ignored) { phoneActions = null; }
     }
 
     @Override

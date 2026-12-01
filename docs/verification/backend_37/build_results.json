@@ -1,0 +1,45 @@
+{
+  "java_compile_exit": 0,
+  "final_apk_build_exit": 0,
+  "final_apk_build_seconds": 156,
+  "offline_cached_build": true,
+  "live2d_enabled": false,
+  "android_unit_tests": [
+    {
+      "name": "com.miru.companion.MiruProfileStoreTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.PhoneActionPolicyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.ReminderDeliveryTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.ScreenCaptureServiceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "packaged_python_modules": {
+    "local_phone_actions": true,
+    "local_phone_actions_api": true
+  },
+  "automatic_call_or_sms_permissions": false,
+  "app_apk_sha256": "8b550e649716a5ebfa339b9047a39d11cfe22310f2f94fd5149d5df4985d6d05",
+  "test_apk_sha256": "75fc105c92a4452b21d50c0dc5da6077f0bd8590792d96b69cb58da715f4ac27",
+  "physical_test_status": "verified non-sending Motorola instrumentation; external intents intercepted"
+}
