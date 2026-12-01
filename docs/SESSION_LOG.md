@@ -1054,3 +1054,7 @@ Added owner-approved notes.checklist skills, explicit note side-effect previews 
 ## 2026-12-01 — Backend phase 32
 
 Phase 31 checkpoint 9c81594 was pushed and verified against live origin/main. Added explicit owner skill chat with shared execution/preview helpers. No approval command or authority expansion. Verified 68 tests and real HTTP chat across process restart, actual note persistence, pending/disabled denial, no duplicates and no model/history use. Next: bounded agent discovery/proposal tools only. No app design or voice changes.
+
+## 2026-12-01 — Backend phase 33
+
+Phase 32 checkpoint b091973ee83d1329c16a90b2f720c54a01a8a9d2 was pushed and matched live origin/main. Added registered bounded inspection/proposal tools. New/changed versions stay pending; duplicate versions preserve approval and disabled controls. Captured server-verified local owner authority after chat persistence, propagated only verified same-account batches into worker context and cleared authority on context restoration. No credentials enter internal message metadata. Verified 80 tests with one optional live-model skip and real disposable HTTP/background-worker/restart qualification. No production data, phone, voice or app design changes. This completes backend phases 31–33; owner review/use is the next meaningful boundary.

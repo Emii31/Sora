@@ -80,3 +80,7 @@ Approved reusable skills now perform a real note-writing action with explicit pr
 ## Backend phase 32 — 2026-12-01
 
 Local-owner chat can inspect/preview and explicitly run reviewed skills without model inference. Verified 68 tests and real HTTP restart qualification. Next: bounded tool-enabled agent discovery/proposal; approval remains owner-controlled.
+
+## Backend phase 33 checkpoint — 2026-12-01
+
+Supported declarative skills can now be discovered/proposed by tool-enabled chat and explicitly reviewed/run through owner backend controls. Selected regression: 80 passed, 1 optional live-model skip; real disposable HTTP/background-worker/restart qualification passed. Phases 31–33 establish a bounded useful skill lifecycle, not arbitrary self-improvement. Next meaningful boundary: owner review/use and selection of the next supported phone task capability. Live model proposal quality and final native review controls are pending; combined app design/voice integration remains deferred.

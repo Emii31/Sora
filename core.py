@@ -2390,6 +2390,7 @@ def _csm_set_thread_context(user_id, user_data_dir=None):
             import app as _app_mod
             ctx = _app_mod.app.app_context()
             ctx.push()
+        g.skill_owner_authorized = False
         g.user_id = user_id
         if user_data_dir:
             g.user_data_dir = user_data_dir
@@ -2549,6 +2550,8 @@ def receive_chat_message(text, image=None, device_id=None, *, turn_complete=Fals
         user_msg["_user_id"] = user_id
         user_msg["_user_data_dir"] = user_data_dir
         user_msg["_device_id"] = device_id or ""
+        from skill_agent import request_is_owner
+        user_msg["_skill_owner_authorized"] = request_is_owner()
         if turn_complete:
             user_msg["_turn_complete"] = True
             if voice_reply:
@@ -2630,6 +2633,9 @@ def _csm_do_full_reply(batch, user_id):
     # Restore Flask-like context so storage.get_data_dir() resolves correctly
     user_data_dir = batch[0].get("_user_data_dir") if batch else None
     _csm_set_thread_context(user_id, user_data_dir)
+
+    from skill_agent import set_background_authority
+    set_background_authority(batch, user_id)
 
     _csm_typing[user_id] = True
     last_msg_id = batch[-1].get("id", "") if batch else ""

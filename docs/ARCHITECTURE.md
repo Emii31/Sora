@@ -166,3 +166,7 @@ notes.checklist reuses immutable approved proposal records and existing personal
 ## Backend phase 32 — Owner skill chat adapter
 
 skill_chat.py dispatches explicit /skill commands before model/remote routing. It enforces the same owner guard, then uses shared preview/execution functions in skill_proposals_api.py. Notes use Phase 31 atomic invocation receipts unchanged. No dynamic Python registry entries or approval routes were added.
+
+## Backend phase 33 — Agent skill proposal boundary
+
+Trusted built-in tools inspect_skills/propose_skill call skill_agent.py against the account-private proposal store. They cannot approve or run skills. core.py captures a server-derived authority boolean only in transient pending-message metadata, then resets/revalidates batch authority when entering the background reply worker. Local owner bearer/loopback, active account type and verified same-account batches are required. No token or authority flag is persisted in chat. Existing synchronous tool handlers retain that Flask worker context; fast text mode remains tool-free.

@@ -30,3 +30,9 @@ A retry does not overwrite subsequent edits or resurrect a deleted note. The res
 The local device owner can use /skill list [OFFSET], /skill read ID VERSION, /skill preview ID VERSION, and /skill run ID VERSION REVIEWED_DIGEST [REQUEST_UUID] followed by a newline and input lines. Note skills require the UUID; identical retry across chat and the owner API uses the same invocation ledger. Deleted-note replay explicitly reports that no new note was created. These are backend commands; final app controls can supply identifiers automatically.
 
 Commands do not approve/disable/select skills; existing explicit owner review remains authoritative. They do not enter the model or append to chat history. Paired phone credentials, guest accounts, query-only credentials, attachments and remote-launcher forwarding cannot use this path. A phone-local owner account retains the same loopback authority.
+
+## Agent discovery and proposals
+
+Tool-enabled chat exposes inspect_skills and propose_skill. They list/read versioned proposals and submit only text.checklist or notes.checklist configurations. New/changed versions require explicit owner review. Resubmitting an existing version never changes its approval or disabled/selected control. No agent execution/approval tool, arbitrary code import or package installation is provided. Fast local text mode remains tool-free.
+
+Authority comes from server-verified direct-loopback full-owner bearer authentication, not a user-supplied account ID or model arguments. Background batches must consist entirely of verified messages for that account. Unverified/mixed/proactive contexts fail closed. No bearer token is copied into chat history or background message metadata. The real registry/backend path is qualified; live LLM decisions about when to propose a skill and final native UI remain unverified.

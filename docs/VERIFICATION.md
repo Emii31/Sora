@@ -943,3 +943,7 @@ Checkpoint 13c8eb4b91da37febb7481b234d1e2b5fb7116e8 was committed and pushed suc
 ## 2026-12-01 — Phase 32 verification
 
 68 selected tests passed; real disposable HTTP chat qualifier passed pending block, fixture-owner review/approval, real note creation, restart replay and disablement. No model configured or chat history pollution. Unit coverage includes guest/paired/query-token denial, attachment and forwarding refusal, deleted-note feedback and ordinary chat preservation. Commands/evidence: docs/verification/backend_32/EVIDENCE.md. Phase 31 origin publication matched 9c81594.
+
+## 2026-12-01 — Phase 33 verification
+
+Selected regression exit 0: 80 passed, 1 optional live-model skip. Real disposable HTTP/background-worker qualifier exit 0: actual registry handlers inspect/create pending proposals, reject extra approval fields and mixed-origin batches, preserve owner disablement across duplicate/restart, keep changed versions pending and create no notes. Unit coverage includes actual chat authority capture after persistence, direct owner/paired-invalid/remote transport checks and context reset. Live model tool selection, phone/native integration and UI rendering were not tested. Canonical commands/results: docs/verification/backend_33/EVIDENCE.md. Phase 32 origin publication matched b091973ee83d1329c16a90b2f720c54a01a8a9d2.

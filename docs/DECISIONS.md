@@ -177,3 +177,7 @@ Extend the existing reviewed declarative skill framework with saving a checklist
 ## 2026-12-01 — Explicit skill invocation before UI integration
 
 Share execution logic between the owner API and explicit chat commands. Require the same local owner authority even though ordinary chat accepts paired credentials. Keep approval/control in the existing owner review path and never interpret a conversational request as approval.
+
+## 2026-12-01 — Agent proposals retain transport authority and owner review
+
+Expose fixed declarative discovery/proposal tools without execution or approval tools. A local account ID alone is insufficient authority: capture verified direct-loopback full-owner bearer provenance at request entry and require every batched message to share it. Clear worker authority on context restoration and recheck active account status at invocation. Duplicate proposals preserve owner decisions; unsupported capabilities require future implementation rather than invented downloads or self-modifying code.

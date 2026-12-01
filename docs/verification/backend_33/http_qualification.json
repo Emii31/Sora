@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "real_http_and_background_worker": true,
+  "real_registry_tools": true,
+  "new_versions_pending": true,
+  "agent_cannot_approve": true,
+  "mixed_authority_batch_denied": true,
+  "owner_disablement_survives_restart_and_duplicate": true,
+  "notes_created": 0,
+  "model_inference_tested": false,
+  "production_app_route_added": false,
+  "production_data_touched": false
+}
