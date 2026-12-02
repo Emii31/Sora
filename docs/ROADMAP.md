@@ -120,3 +120,7 @@ Complete native memory-sync adapter passed actual Motorola enrollment, all four 
 ## Native phase 43 checkpoint — 2026-12-02
 
 Full native adapter qualified directly over private Wi-Fi with observed phone source and no USB tunnel. 52 selected tests/four device cases passed using unchanged phase 42 APKs. UFW initially blocked TCP; owner approved/added a narrow temporary rule, then reported removing it; post-removal probe is blocked again. No permanent listener, real memory or approved voice change. USB stayed attached for test control. Next phase 44 provides functional owner consent/connection controls; final visual design and combined daily-use packaging remain deferred.
+
+## Owner priority override — 2026-12-02
+
+This supersedes earlier next-step suggestions: deliver the standalone Motorola companion first. Wi-Fi pairing, memory synchronization, multi-device and desktop work are deferred. Unfinished phase 44 controls are preserved separately at deferred/memory-sync-controls (0707de4); active main excludes them. Next Phase 45 connects safe existing core-memory edits to the read-only phone memory view. Then prioritize useful phone-local tasks and daily reliability. Preserve the approved emotional voice; keep final visual design at the end. Do not require laptop/network setup for phone use.

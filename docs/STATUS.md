@@ -1,6 +1,7 @@
 # STATUS
 
-- **Project**: Sora (Companion)
-- **Phase**: Phase 43 — Direct private-Wi-Fi native memory sync
-- **Current status**: Verified full native Wi-Fi enrollment, four-dataset transfer/read-back, encrypted restart/reconnect and refusal checks. 52 selected tests and four physical instrumentation cases passed. TLS peer saw phone Wi-Fi source; no USB tunnel. Test apps/listener removed; owner removed temporary UFW rule, consistent with follow-up blocked probe. Approved voice unchanged.
-- **Next action**: Publish phase 43 and implement functional native owner consent/connection controls. USB stayed connected for test control; fully unplugged operation, daily-use combined packaging and final visual design remain separate.
+- **Active scope**: Standalone Motorola phone only, per owner instruction on 2026-12-02.
+- **Next milestone**: Phase 45 — Phone-only saved-memory correction (planned).
+- **Current finding**: The phone debug screen can review conversation/core memory; safe revision-checked backend edits already exist. The next useful phone feature is editing and clearing a selected saved core block with explicit confirmation, stale-edit refusal and restart persistence.
+- **Deferred**: Wi-Fi pairing, cross-device sync and desktop integration. Phase 44 controls are preserved as incomplete checkpoint 0707de4 on deferred/memory-sync-controls; they are not part of active main. Prior qualified optional sync adapters stay inactive.
+- **Preserve**: Approved voice/settings, installed voice app and personal data. Final visual design stays at the end. No network/firewall tests or cable changes required for the deferred sync work.
