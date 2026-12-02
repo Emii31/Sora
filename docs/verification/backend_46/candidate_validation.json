@@ -1,0 +1,11 @@
+{
+  "same_package": true,
+  "same_signer": true,
+  "all_approved_native_libraries_byte_identical": true,
+  "approved_native_library_count": 28,
+  "voice_model_manifest_identical": true,
+  "candidate_contains_memory_editor": true,
+  "candidate_sha256": "4c71a1b6ee7208ac422a0fd2da4a5e96ce06a18a451ae0bda93bba3f8c02feff",
+  "previous_sha256": "1103ef6478a0c871e5395eede7dfd5c16de68c092a3c5257cf20787aebe4b331",
+  "installed": false
+}

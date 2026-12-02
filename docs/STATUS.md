@@ -1,6 +1,7 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 45 — saved-memory correction verified in disposable phone build.
-- **Results**: 32 backend tests, 6 qualifier tests, 26 Android unit tests and 3 real Motorola cases passed. Exact edits, conflict/error drafts, explicit latest review/clear and restart behavior verified. No real owner data/voice settings changed; test apps removed.
-- **Next action**: Phase 46 — prepare a controlled installed phone-app update with same package/signing identity, unchanged approved voice binaries/models/settings and private data backup. No uninstall/data clearing. Wi-Fi/multi-device/desktop/final visual design remain deferred.
+- **Phase**: Phase 46 — daily phone app updated and preservation verified.
+- **Results**: Same package/signer, 28 approved native libraries and model manifest unchanged. Full private backup verified before in-place install; private data identical immediately after install and history/core memory match after startup. Local voice bridge ready. Both Memory edit controls verified in installed app without editing owner data. Eight preflight tests pass.
+- **Limitations**: No new microphone/voice-quality audition. Android debug 16 KB library-alignment warning recorded; this Motorola uses 4 KB pages. Final release packaging must resolve alignment without silently changing the approved voice.
+- **Next action**: Phase 47 — connect useful phone-local tasks to the approved conversation path, starting with explicit notes/reminders commands and existing backend contracts. No final visual redesign. Wi-Fi/multi-device/desktop remain deferred.
