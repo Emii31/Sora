@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "real_http_and_process_restart": true,
+  "exact_alias_lookup": true,
+  "masked_lookup": true,
+  "exact_multiline_sms_preserved": true,
+  "draft_only": true,
+  "retry_after_restart_reuses_request": true,
+  "ambiguous_name_refused": true,
+  "no_chat_history_writes": true,
+  "real_contacts_read": false,
+  "calls_or_messages_sent": false,
+  "android_device_tested": false,
+  "production_data_touched": false
+}

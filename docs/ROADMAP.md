@@ -104,3 +104,7 @@ Explicit owner-selected contacts, exact alias lookup and named call/SMS previews
 ## Native phase 39 checkpoint — 2026-12-02
 
 Explicit selected-row import and name-aware exact-number review are implemented and functionally verified on the Motorola using synthetic contacts, intercepted external intents and disposable APKs. 97 earlier/74 final selected tests, 21 Android units and two physical functional cases passed. A separate strict secure-window diagnostic failed; no screenshot protection is claimed. No real contacts or communications were accessed, test apps removed, approved voice unchanged. Next useful task integration is a deterministic owner-local path from a saved contact name to a pending reviewed phone request, with ambiguity/staleness refusal; final app design and combined voice packaging stay deferred.
+
+## Backend phase 40 checkpoint — 2026-12-02
+
+Saved contact names now feed deterministic pending call/SMS drafts through the authenticated owner chat route. 70 tests and real HTTP/restart checks passed; no model, real contacts or communication. Native review was qualified in phase 39; source changes still need later combined app packaging. Next reassess remaining phone/backend gaps rather than repeat local contact/voice tuning. Encrypted native memory-sync enrollment/reconnect and final daily-use voice/backend packaging remain open; final visual app design stays deferred.

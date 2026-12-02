@@ -100,6 +100,8 @@ def transition(identity, action):
 
 HELP = ('Use /phone local list, /phone local read REQUEST_UUID, or /phone local '
         'call|sms REQUEST_UUID +INTERNATIONAL_NUMBER. SMS text follows on a new line. '
+        'For saved contacts use /phone local lookup EXACT_NAME or /phone local contact '
+        'call|sms REQUEST_UUID EXACT_NAME. Only one exact saved name or alias is accepted. '
         'Review/confirm and Android handoff use the owner action interface; this only prepares a draft.')
 
 
@@ -123,6 +125,23 @@ def chat_response(text, *, has_attachment, remote_launcher):
             result = {'reply': 'Phone requests for this local account.', **current.list()}
         elif len(words)==4 and words[2]=='read' and not message.strip():
             result = {'request': current.read(words[3]), 'reply': 'Review this exact phone request.'}
+        elif len(words)>=4 and words[2]=='lookup' and not message.strip():
+            from local_contacts import ContactStore
+            query = header.split(maxsplit=3)[3]
+            result = {**ContactStore(storage.get_data_dir()).lookup(query),
+                      'reply': 'Saved contact matches only. No phone request was prepared.'}
+        elif len(words)>=6 and words[2]=='contact' and words[3] in ('call','sms'):
+            from local_contacts import ContactStore, prepare_contact_request
+            query = header.split(maxsplit=5)[5]
+            matches = ContactStore(storage.get_data_dir()).lookup(query)
+            if matches['resolution']!='single':
+                raise PhoneActionError('The name must identify exactly one saved contact. '
+                                       'Use lookup and review your saved entries; no request was prepared.',409)
+            selected = matches['candidates'][0]
+            row, created = prepare_contact_request(storage.get_data_dir(),words[4],words[3],message,
+                    selected['id'],selected['revision'],query=query)
+            result = {'request': row, 'created': created,
+                      'reply': f"Phone request is {row['state']}. Review the name and exact number before opening your phone app. No call was placed or message sent."}
         elif len(words)==5 and words[2] in ('call','sms'):
             row, created = current.create(words[3], words[2], words[4], message)
             result = {'request': row, 'created': created,
