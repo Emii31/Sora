@@ -61,6 +61,10 @@ public final class PhoneMemorySync implements AutoCloseable {
         return run("enroll_json",invitation,origin,pem,fingerprint,name);
     }
     public JSONObject resume() throws Exception { return run("resume_json"); }
+    public JSONObject status() throws Exception { return run("status_json"); }
+    public JSONObject previewEnrollment(String bundle,String fingerprint,String name) throws Exception {
+        return run("preview_enrollment_json",bundle,fingerprint,name);
+    }
     public JSONObject syncOnce(String datasets) throws Exception { return run("sync_once_json",datasets); }
     public JSONObject forgetLocalProfile() throws Exception { return run("forget_local_profile_json"); }
     @Override public void close() { client.close(); }

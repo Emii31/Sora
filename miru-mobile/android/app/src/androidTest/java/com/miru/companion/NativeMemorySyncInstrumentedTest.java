@@ -1,6 +1,14 @@
 package com.miru.companion;
 
 import android.content.Context;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Instrumentation;
+import android.content.Intent;
+import android.widget.CheckBox;
+import android.widget.TextView;
+import android.view.View;
+import android.view.ViewGroup;
 import android.os.SystemClock;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -77,6 +85,116 @@ public class NativeMemorySyncInstrumentedTest {
     private Object adapter()throws Exception {
         return type("PhoneMemorySync").getConstructor(Context.class,String.class).newInstance(context(),profile("activeProfileKey"));
     }
+    interface Check { boolean ready()throws Exception; }
+    private void await(Check check)throws Exception {
+        long end=SystemClock.elapsedRealtime()+20000;
+        while(SystemClock.elapsedRealtime()<end){if(check.ready())return;SystemClock.sleep(100);}
+        fail("Owner control timeout");
+    }
+    private Object field(Activity activity,String name)throws Exception {
+        Field f=activity.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(activity);
+    }
+    private AlertDialog dialog(Activity a,String name)throws Exception{return (AlertDialog)field(a,name);}
+    private Activity controls()throws Exception {
+        return InstrumentationRegistry.getInstrumentation().startActivitySync(new Intent().setClassName(context(),"com.miru.companion.SoraMemorySyncActivity")
+            .putExtra("profile",profile("activeProfileKey")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+    private void ui(Runnable run){InstrumentationRegistry.getInstrumentation().runOnMainSync(run);}
+    private boolean readyDialog(Activity a)throws Exception {
+        AlertDialog d=dialog(a,"statusDialog");return d!=null && d.isShowing() && d.getButton(AlertDialog.BUTTON_POSITIVE)!=null
+            && "Choose memories".contentEquals(d.getButton(AlertDialog.BUTTON_POSITIVE).getText());
+    }
+    private View find(View view,String text) {
+        if(view instanceof TextView && text.contentEquals(((TextView)view).getText()))return view;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++){
+            View result=find(((ViewGroup)view).getChildAt(i),text);if(result!=null)return result;
+        }
+        return null;
+    }
+    @Test public void emptyOwnerControlsDoNotImportOrConnect()throws Exception {
+        String token=start();java.util.concurrent.atomic.AtomicInteger picks=new java.util.concurrent.atomic.AtomicInteger();
+        Instrumentation.ActivityMonitor monitor=new Instrumentation.ActivityMonitor(){
+            @Override public Instrumentation.ActivityResult onStartActivity(Intent intent){
+                if(Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())){assertEquals("application/json",intent.getType());picks.incrementAndGet();
+                    return new Instrumentation.ActivityResult(Activity.RESULT_CANCELED,null);}return null;
+            }};
+        InstrumentationRegistry.getInstrumentation().addMonitor(monitor);Activity a=controls();
+        try {
+            await(()->dialog(a,"formDialog")!=null && dialog(a,"formDialog").isShowing());
+            AlertDialog form=dialog(a,"formDialog");
+            ui(()->{View pick=find(form.getWindow().getDecorView(),"Choose enrollment file");assertNotNull(pick);pick.performClick();});
+            assertEquals(1,picks.get());assertNull(field(a,"bundle"));
+            assertEquals(0,local("GET","/api/memory-sync/identity",null,token,null,200).getJSONArray("peers").length());
+            write("native-sync-controls.json",new JSONObject().put("empty_view_read_only",true).put("file_picker_cancel_no_import",true));
+        }finally{ui(a::finish);InstrumentationRegistry.getInstrumentation().removeMonitor(monitor);}
+    }
+    @Test public void ownerControlsReviewAndExplicitSync()throws Exception {
+        String token=start();Activity a=controls();
+        try {
+            await(()->readyDialog(a));
+            String body=((TextView)dialog(a,"statusDialog").findViewById(android.R.id.message)).getText().toString();
+            JSONObject state=new JSONObject((String)call(field(a,"sync"),"load",new Class<?>[0]));
+            assertTrue(body.contains("CA fingerprint"));assertFalse(body.contains(state.getJSONObject("profile").getString("token")));
+            for(boolean confirm:new boolean[]{false,true}) {
+                AlertDialog status=dialog(a,"statusDialog");ui(()->status.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+                await(()->dialog(a,"choiceDialog")!=null && dialog(a,"choiceDialog").isShowing());
+                @SuppressWarnings("unchecked") java.util.Map<String,CheckBox> boxes=(java.util.Map<String,CheckBox>)field(a,"selected");
+                for(CheckBox box:boxes.values())assertFalse(box.isChecked());
+                AlertDialog choice=dialog(a,"choiceDialog");ui(()->{boxes.get("notes").performClick();choice.getButton(AlertDialog.BUTTON_POSITIVE).performClick();});
+                await(()->dialog(a,"confirmDialog")!=null && dialog(a,"confirmDialog").isShowing());
+                AlertDialog review=dialog(a,"confirmDialog");
+                assertTrue(((TextView)review.findViewById(android.R.id.message)).getText().toString().contains("Notes"));
+                ui(()->review.getButton(confirm?AlertDialog.BUTTON_POSITIVE:AlertDialog.BUTTON_NEGATIVE).performClick());
+                if(confirm){await(()->dialog(a,"resultDialog")!=null && dialog(a,"resultDialog").isShowing());
+                    AlertDialog result=dialog(a,"resultDialog");ui(()->result.getButton(AlertDialog.BUTTON_POSITIVE).performClick());}
+                await(()->readyDialog(a));
+            }
+            AlertDialog status=dialog(a,"statusDialog");ui(()->status.getButton(AlertDialog.BUTTON_NEUTRAL).performClick());
+            await(()->dialog(a,"confirmDialog")!=null && dialog(a,"confirmDialog").isShowing());
+            AlertDialog forget=dialog(a,"confirmDialog");ui(()->forget.getButton(AlertDialog.BUTTON_NEGATIVE).performClick());
+            await(()->readyDialog(a));assertNotNull(call(field(a,"sync"),"load",new Class<?>[0]));
+            assertEquals(7,local("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            JSONObject report=read("native-sync-controls.json");report.put("ready_view_redacts_credential",true)
+                .put("dataset_selection_starts_empty",true).put("sync_requires_review_and_confirmation",true)
+                .put("explicit_ui_sync_succeeds",true).put("forget_cancel_preserves_profile",true);
+            write("native-sync-controls.json",report);
+        }finally{ui(a::finish);}
+    }
+    @Test public void enrollViaOwnerReview()throws Exception {
+        start();JSONObject fixture=read("native-sync-fixture.json");
+        Instrumentation.ActivityMonitor monitor=new Instrumentation.ActivityMonitor(){
+            @Override public Instrumentation.ActivityResult onStartActivity(Intent intent){
+                if(Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction()))return new Instrumentation.ActivityResult(Activity.RESULT_OK,
+                    new Intent().setData(android.net.Uri.parse("content://com.miru.companion.test.memoryinvite/bundle"))
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));return null;
+            }};
+        InstrumentationRegistry.getInstrumentation().addMonitor(monitor);Activity a=controls();
+        try {
+            await(()->dialog(a,"formDialog")!=null && dialog(a,"formDialog").isShowing());
+            AlertDialog form=dialog(a,"formDialog");
+            ui(()->{View pick=find(form.getWindow().getDecorView(),"Choose enrollment file");assertNotNull(pick);pick.performClick();});
+            await(()->field(a,"bundle")!=null && dialog(a,"formDialog").isShowing());
+            android.widget.EditText fp=(android.widget.EditText)field(a,"fingerprintInput");AlertDialog badForm=dialog(a,"formDialog");
+            ui(()->{fp.setText(new String(new char[64]).replace('\0','0'));badForm.getButton(AlertDialog.BUTTON_POSITIVE).performClick();});
+            await(()->dialog(a,"statusDialog")!=null && dialog(a,"statusDialog").isShowing()
+                && dialog(a,"statusDialog").getButton(AlertDialog.BUTTON_POSITIVE)!=null
+                && dialog(a,"statusDialog").getButton(AlertDialog.BUTTON_POSITIVE).isShown()
+                && "Try again".contentEquals(dialog(a,"statusDialog").getButton(AlertDialog.BUTTON_POSITIVE).getText()));
+            assertNull(call(field(a,"sync"),"load",new Class<?>[0]));
+            AlertDialog error=dialog(a,"statusDialog");ui(()->error.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+            await(()->dialog(a,"formDialog")!=null && dialog(a,"formDialog").isShowing());
+            android.widget.EditText correct=(android.widget.EditText)field(a,"fingerprintInput");AlertDialog goodForm=dialog(a,"formDialog");
+            ui(()->{correct.setText(fixture.optString("ca_sha256"));goodForm.getButton(AlertDialog.BUTTON_POSITIVE).performClick();});
+            await(()->dialog(a,"confirmDialog")!=null && dialog(a,"confirmDialog").isShowing());
+            assertNull(call(field(a,"sync"),"load",new Class<?>[0]));
+            AlertDialog review=dialog(a,"confirmDialog");
+            assertTrue(((TextView)review.findViewById(android.R.id.message)).getText().toString().contains(fixture.getString("origin")));
+            ui(()->review.getButton(AlertDialog.BUTTON_POSITIVE).performClick());await(()->readyDialog(a));
+            assertEquals("ready",new JSONObject((String)call(field(a,"sync"),"load",new Class<?>[0])).getString("phase"));
+            JSONObject report=read("native-sync-controls.json");report.put("enrollment_fingerprint_checked",true)
+                .put("selected_bundle_import_verified",true).put("enrollment_requires_confirmation",true);write("native-sync-controls.json",report);
+        }finally{ui(a::finish);InstrumentationRegistry.getInstrumentation().removeMonitor(monitor);}
+    }
     private JSONObject sync(Object a,String datasets)throws Exception {return (JSONObject)call(a,"syncOnce",new Class<?>[]{String.class},datasets);}
     private void rejected(Object a,String method,Class<?>[] types,Object...args)throws Exception {
         try{call(a,method,types,args);fail("Operation should have been refused: "+method);}
@@ -93,10 +211,15 @@ public class NativeMemorySyncInstrumentedTest {
             Class<?>[] types={String.class,String.class,String.class,String.class,String.class};
             Object[] args={fixture.getJSONObject("invitation").toString(),fixture.getString("origin"),fixture.getString("ca_pem"),
                 fixture.getString("ca_sha256"),"Synthetic native Motorola"};
-            args[3]=new String(new char[64]).replace('\0','0');rejected(a,"enroll",types,args);
-            assertNull(call(a,"load",new Class<?>[0]));args[3]=fixture.getString("ca_sha256");
-            JSONObject result=(JSONObject)call(a,"enroll",types,args);
-            assertTrue(result.getBoolean("ok"));assertEquals(4,result.getJSONArray("datasets").length());
+            JSONObject result;
+            if(fixture.optBoolean("ui_enrolled",false)) {
+                assertEquals("ready",new JSONObject((String)call(a,"load",new Class<?>[0])).getString("phase"));
+            } else {
+                args[3]=new String(new char[64]).replace('\0','0');rejected(a,"enroll",types,args);
+                assertNull(call(a,"load",new Class<?>[0]));args[3]=fixture.getString("ca_sha256");
+                result=(JSONObject)call(a,"enroll",types,args);
+                assertTrue(result.getBoolean("ok"));assertEquals(4,result.getJSONArray("datasets").length());
+            }
             JSONObject stored=new JSONObject((String)call(a,"load",new Class<?>[0]));assertEquals("ready",stored.getString("phase"));
             JSONObject block=local("GET","/api/core-memory",null,token,null,200).getJSONObject("blocks").getJSONObject("human");
             local("PATCH","/api/core-memory/human",new JSONObject().put("content","Synthetic native phone preference")

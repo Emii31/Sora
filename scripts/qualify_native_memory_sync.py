@@ -30,10 +30,12 @@ CHECKS={'wrong_fingerprint_refused','actual_native_enrollment','four_dataset_tra
 def mappings():return set(adb('reverse','--list').splitlines())
 
 
-def install_fixture(value):
-    path='files/native-sync-fixture.json'
-    adb('shell','run-as',TARGET,'touch',path);adb('shell','run-as',TARGET,'chmod','600',path)
-    result=subprocess.run(['adb','-d','shell','-T','run-as',TARGET,'tee',path],input=json.dumps(value).encode(),
+def install_fixture(value,package=TARGET,path='files/native-sync-fixture.json'):
+    if package not in (TARGET,TEST) or path not in ('files/native-sync-fixture.json','files/native-enrollment-bundle.json'):
+        raise ValueError('Use only the fixed synthetic fixture destination')
+    adb('shell','run-as',package,'mkdir','-p','files')
+    adb('shell','run-as',package,'touch',path);adb('shell','run-as',package,'chmod','600',path)
+    result=subprocess.run(['adb','-d','shell','-T','run-as',package,'tee',path],input=json.dumps(value).encode(),
                           capture_output=True,timeout=15)
     if result.returncode:raise RuntimeError('Private synthetic fixture transfer failed')
 
@@ -62,7 +64,7 @@ def lan_certificate(root,ca,address):
     return certificate
 
 
-def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=0):
+def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=0,controls_ui=False):
     if (lan_host is None)!=(phone_wifi is None):raise ValueError('Supply both LAN endpoints')
     if type(lan_port) is not int or not 0<=lan_port<=65535 or (lan_host is None and lan_port!=0):
         raise ValueError('Use a valid explicit LAN test port')
@@ -83,6 +85,7 @@ def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=
             adb('install',apk,timeout=120);adb('install',test_apk,timeout=90)
             adb('shell','run-as',TARGET,'mkdir','-p','files');adb('shell','run-as',TARGET,'touch','files/sora-native-sync-test-only')
             case('initializeIndependentReplica',raw_logs)
+            if controls_ui:case('emptyOwnerControlsDoNotImportOrConnect',raw_logs)
             identity=json.loads(adb('shell','run-as',TARGET,'cat','files/native-sync-identity.json'))
             invite=root/'invite.json'
             command('manage_private_pairing.py',['--config',owner.config,'--port',owner.port,'issue-replica',identity['replica_id'],
@@ -101,12 +104,24 @@ def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=
                 reverse=fields[1];port=int(reverse.split(':')[1])
                 if not 1024<=port<=65535:raise RuntimeError('Invalid allocated phone test port')
             pem,fingerprint=certificate_data(ca)
-            install_fixture({'invitation':json.loads(invite.read_text()),'origin':f'https://{lan_host or "127.0.0.1"}:{port}',
-                             'ca_pem':pem,'ca_sha256':fingerprint})
+            fixture={'invitation':json.loads(invite.read_text()),'origin':f'https://{lan_host or "127.0.0.1"}:{port}',
+                     'ca_pem':pem,'ca_sha256':fingerprint,'ui_enrolled':controls_ui}
+            install_fixture(fixture)
+            if controls_ui:
+                install_fixture({'version':1,'origin':fixture['origin'],'invitation':fixture['invitation'],'ca_pem':pem},
+                    TEST,'files/native-enrollment-bundle.json')
+                case('enrollViaOwnerReview',raw_logs)
             case('enrollAndSynchronizeFourDatasets',raw_logs)
             assert owner.core()['content']=='Synthetic native phone preference'
             assert len(owner.request('GET','/api/notes')['notes'])==7
             assert len(owner.request('GET','/api/pairing/devices')['devices'])==1
+            if controls_ui:
+                previous_log=(owner.directory/'server.log').read_text(errors='replace')
+                case('ownerControlsReviewAndExplicitSync',raw_logs)
+                new_log=(owner.directory/'server.log').read_text(errors='replace')[len(previous_log):]
+                transfers=[line for line in new_log.splitlines() if '"POST /api/replica-transport/' in line]
+                if not transfers or any('/status ' not in line and '/notes/' not in line for line in transfers):
+                    raise RuntimeError('Owner UI synchronized an unselected dataset')
             adb('shell','am','force-stop',TARGET)
             case('resumeAndReconnectAfterProcessRestart',raw_logs)
             assert len(owner.request('GET','/api/notes')['notes'])==8
@@ -117,6 +132,14 @@ def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=
             report=json.loads(adb('shell','run-as',TARGET,'cat','files/native-sync-qualification.json'))
             if set(report)!=CHECKS|{'real_memory_accessed'} or any(report[k] is not True for k in CHECKS) or report['real_memory_accessed'] is not False:
                 raise RuntimeError('Native sync report incomplete')
+            if controls_ui:
+                controls=json.loads(adb('shell','run-as',TARGET,'cat','files/native-sync-controls.json'))
+                expected={'empty_view_read_only','file_picker_cancel_no_import','ready_view_redacts_credential',
+                    'dataset_selection_starts_empty','sync_requires_review_and_confirmation','explicit_ui_sync_succeeds','forget_cancel_preserves_profile',
+                    'enrollment_fingerprint_checked','selected_bundle_import_verified','enrollment_requires_confirmation'}
+                if set(controls)!=expected or any(v is not True for v in controls.values()):
+                    raise RuntimeError('Owner controls report incomplete')
+                report['owner_controls']=controls
             if lan_host is not None:
                 lines=(owner.directory/'server.log').read_text(errors='replace').splitlines()
                 transfers=[line for line in lines if '"POST /api/replica-transport/' in line]
@@ -139,7 +162,7 @@ def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=
         'laptop_verified_phone_core_and_notes':True,'same_credential_resume_single_server_device':True,
         'temporary_adb_reverse_removed':lan_host is None,'adb_reverse_created':lan_host is None,
         'previous_adb_mappings_preserved':True,'test_packages_removed':True,
-        'approved_voice_apk_unchanged':True,'approved_voice_data_accessed':False,'foreground_activity_opened':False,
+        'approved_voice_apk_unchanged':True,'approved_voice_data_accessed':False,'foreground_activity_opened':controls_ui,
         'transport':'private Wi-Fi pinned TLS' if lan_host else 'USB-assisted loopback pinned TLS',
         'wifi_data_path_verified':lan_host is not None,'expected_phone_wifi_source_observed':lan_host is not None,
         'usb_connected_for_test_control':True,'fully_unplugged_tested':False,
@@ -151,8 +174,9 @@ def main():
     for key in ('apk','test-apk','aapt','raw-logs','output'):parser.add_argument('--'+key,type=Path,required=True)
     parser.add_argument('--lan-host');parser.add_argument('--phone-wifi')
     parser.add_argument('--lan-port',type=int,default=0)
+    parser.add_argument('--controls-ui',action='store_true',help='Requires owner foreground test readiness')
     args=parser.parse_args();text=json.dumps(qualify(args.apk,args.test_apk,args.aapt,args.raw_logs,
-        lan_host=args.lan_host,phone_wifi=args.phone_wifi,lan_port=args.lan_port),indent=2)+'\n'
+        lan_host=args.lan_host,phone_wifi=args.phone_wifi,lan_port=args.lan_port,controls_ui=args.controls_ui),indent=2)+'\n'
     args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(text);print(text,end='')
 
 

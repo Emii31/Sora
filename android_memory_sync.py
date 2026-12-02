@@ -107,8 +107,7 @@ def _finish(bridge, state):
     return {'ok':True,'phase':'ready','datasets':allowed}
 
 
-def enroll(bridge, invitation_json, origin, ca_pem, expected_sha256, name='Sora phone'):
-    """Called only after native owner review; save resumable state before trust."""
+def _enrollment_input(bridge, invitation_json, origin, ca_pem, expected_sha256, name):
     if _load(bridge) is not None:
         raise EnrollmentError('An encrypted enrollment already exists; resume it instead')
     pem, fingerprint = _certificate_text(ca_pem)
@@ -123,6 +122,12 @@ def enroll(bridge, invitation_json, origin, ca_pem, expected_sha256, name='Sora 
     identity = _identity(local, invite['replica_id'])
     if invite['owner_replica_id'] not in identity['peers'] and len(identity['peers'])>=32:
         raise EnrollmentError('Review existing peers before enrolling another')
+    return invite, pem, fingerprint
+
+
+def enroll(bridge, invitation_json, origin, ca_pem, expected_sha256, name='Sora phone'):
+    """Called only after native owner review; save resumable state before trust."""
+    invite, pem, fingerprint = _enrollment_input(bridge,invitation_json,origin,ca_pem,expected_sha256,name)
     bridge.check()
     response = redeem(origin,pem,invite['code'],name.strip(),invite['replica_id'])
     if (not isinstance(response,dict) or response.get('replica_id') != invite['replica_id']
@@ -182,3 +187,25 @@ def forget_local_profile_json(bridge):
     bridge.check()
     bridge.erase()
     return json.dumps({'ok':True,'remote_credential_revoked':False,'peer_trust_removed':False})
+
+
+def status_json(bridge):
+    identity = _local(bridge)('GET','identity')
+    state = _load(bridge)
+    if state is None:
+        return json.dumps({'phase':'none','local_replica_id':identity['replica_id']})
+    _identity(_local(bridge),state['profile']['local_replica_id'])
+    return json.dumps({'phase':state['phase'],'origin':state['profile']['origin'],
+        'ca_sha256':state['ca_sha256'],'datasets':state['datasets'],
+        'local_replica_id':state['profile']['local_replica_id'],
+        'remote_replica_id':state['profile']['remote_replica_id']})
+
+
+def preview_enrollment_json(bridge,bundle_json,fingerprint,name):
+    bundle = _json(bundle_json,192*1024)
+    if (set(bundle)!={'version','origin','invitation','ca_pem'}
+            or type(bundle['version']) is not int or bundle['version']!=1):
+        raise EnrollmentError('Invalid native enrollment bundle')
+    invite, _, actual = _enrollment_input(bridge,json.dumps(bundle['invitation']),bundle['origin'],bundle['ca_pem'],fingerprint,name)
+    return json.dumps({'origin':bundle['origin'],'ca_sha256':actual,'datasets':invite['datasets'],
+        'local_replica_id':invite['replica_id'],'remote_replica_id':invite['owner_replica_id']})

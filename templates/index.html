@@ -10918,6 +10918,19 @@ function _syncTypingFromBackend() {
 async function sendCompanionMessage() {
   const text = textInput.value.trim();
   if (!text) return;
+  if (text === '/memory sync') {
+    textInput.value = ''; textInput.style.height = '44px';
+    if (window.MiruAndroid && typeof window.MiruAndroid.memorySyncControls === 'function') {
+      try { window.MiruAndroid.memorySyncControls(); } catch (e) {
+        addCompanionReplyBubble("Memory connection controls could not open. Try Sora's phone-local account.", []);
+        scrollCompanionChatToBottom();
+      }
+    } else {
+      addCompanionReplyBubble('Memory connection controls require the phone-local Android app.', []);
+      scrollCompanionChatToBottom();
+    }
+    return;
+  }
   if (text === '/contacts add') {
     textInput.value = ''; textInput.style.height = '44px';
     if (window.MiruAndroid && typeof window.MiruAndroid.selectContact === 'function') {

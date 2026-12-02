@@ -39,6 +39,7 @@ public class MainActivity extends BridgeActivity {
     // Prevent multiple concurrent MediaProjection permission requests
     private boolean pendingProjectionRequest = false;
     private boolean contactSelectionPending = false;
+    private boolean memorySyncPending = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -100,6 +101,7 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         contactSelectionPending = false;
+        memorySyncPending = false;
         // Auto-resume screen capture if preference is ON but service died
         if (!autoResumeAttempted) {
             autoResumeAttempted = true;
@@ -249,6 +251,25 @@ public class MainActivity extends BridgeActivity {
     // ===== JavaScript Interface =====
 
     private class MiruJSInterface {
+
+        @JavascriptInterface
+        public void memorySyncControls() {
+            runOnUiThread(() -> {
+                if (memorySyncPending || isFinishing()) return;
+                try {
+                    WebView view = getBridge().getWebView();
+                    String origin = MiruProfileStore.globals(MainActivity.this).getString("miru_server_url", "");
+                    if (view == null || !ContactSelectionPolicy.localAppPage(view.getUrl(), origin)) throw new IllegalArgumentException();
+                    String profile = MiruProfileStore.activeProfileKey(MainActivity.this);
+                    LocalPhoneActionClient check = LocalPhoneActionClient.current(MainActivity.this, profile);
+                    check.close();memorySyncPending = true;
+                    startActivity(new Intent(MainActivity.this, SoraMemorySyncActivity.class).putExtra("profile", profile));
+                } catch (Exception ignored) {
+                    memorySyncPending = false;
+                    android.widget.Toast.makeText(MainActivity.this, "Open Sora's phone-local account first.", android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
 
         @JavascriptInterface
         public void selectContact() {

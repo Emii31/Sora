@@ -4,5 +4,8 @@
         <provider android:name="com.miru.companion.SelectedContactFixtureProvider"
             android:authorities="com.miru.companion.test.selectedcontacts"
             android:exported="true" android:grantUriPermissions="true" />
+        <provider android:name="com.miru.companion.MemoryInviteFixtureProvider"
+            android:authorities="com.miru.companion.test.memoryinvite"
+            android:exported="true" android:grantUriPermissions="true" />
     </application>
 </manifest>

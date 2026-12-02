@@ -36,6 +36,8 @@
             android:excludeFromRecents="true" android:taskAffinity="" />
         <activity android:name=".SoraContactSelectionActivity" android:exported="false"
             android:excludeFromRecents="true" />
+        <activity android:name=".SoraMemorySyncActivity" android:exported="false"
+            android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
