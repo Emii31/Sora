@@ -1182,3 +1182,15 @@ Evidence: docs/verification/backend_43/motorola_wifi_sync.json, firewall_cleanup
 Owner explicitly deferred Wi-Fi connection, multi-device and desktop until the phone-only companion is ready. Preserved unfinished phase 44 source/records on deferred/memory-sync-controls at 0707de4, with physical UI verification clearly incomplete. Returned active main to the phase 43 baseline so unfinished sync controls are excluded. No completed source/data was deleted and no installed app or voice configuration changed.
 
 Updated project brief/current status/roadmap. Next identified useful milestone is Phase 45 phone-only saved-memory correction: the phone view is read-only while the revision-checked backend already exists. Start from that foundation rather than repeat voice or sync tests. Final visual design remains deferred. The old sync cable/foreground question is no longer required. This checkpoint changes project direction/documentation, not runtime behavior.
+
+## 2026-12-03 — Phase 45 phone-only memory correction implementation
+
+Owner said the phone is connected and asked for continuous progress. Baseline 1d7cfaf. Added CoreMemoryEditor/CoreMemoryEdit and a fixed core-memory extension to the existing account-bound local client. Exact text/revision saves, conflict/error draft retention, explicit latest-version review, empty-save/per-block-clear confirmation and account/lifecycle invalidation. Existing phone Memory button delegates to the editor; conversation rendering and approved voice runtime/settings unchanged. Explicit Proxy.NO_PROXY keeps owner requests on local transport.
+
+32 backend tests, 6 safety/detached-control tests and 26 Android units passed. First cached full APK build passed in 2m 7s. Physical qualifier uses fresh app/test packages, a marker-guarded debug host, synthetic account/history/archive and a separate dummy loopback error fixture. Detached bounded instrumentation avoids coupling test completion to a briefly resetting USB shell; no Wi-Fi/ADB tunnel or peer server. Test running; no device pass or installed daily-app update claimed yet.
+
+## 2026-12-03 — Phase 45 phone-local memory editor verified
+
+32 backend tests, six qualifier safety/control tests, 26 Android units and three Motorola instrumentation cases passed. Verified exact Unicode/whitespace edits, real 409/draft preservation, cancel/review/rebase/save, empty-save/per-block clear confirmation, seeded history/archive unchanged, synthetic failed-HTTP draft retention, account-change closure and fresh-process corrected/cleared read-back. Native source changed only memory integration and the local client extension/proxy refusal; approved voice runtime/settings untouched. No Wi-Fi, peer, tunnel, microphone/model test or real owner-data access. Disposable app/test packages and detached shell logs removed; approved voice APK unchanged. Evidence: docs/verification/backend_45.
+
+Daily voice app has not yet received the editor. Next phase 46 prepares a controlled same-package/signer update with approved voice binary preservation and private data backup; never uninstall or clear the owner app. Publication pending.

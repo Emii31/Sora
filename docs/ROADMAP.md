@@ -124,3 +124,7 @@ Full native adapter qualified directly over private Wi-Fi with observed phone so
 ## Owner priority override — 2026-12-02
 
 This supersedes earlier next-step suggestions: deliver the standalone Motorola companion first. Wi-Fi pairing, memory synchronization, multi-device and desktop work are deferred. Unfinished phase 44 controls are preserved separately at deferred/memory-sync-controls (0707de4); active main excludes them. Next Phase 45 connects safe existing core-memory edits to the read-only phone memory view. Then prioritize useful phone-local tasks and daily reliability. Preserve the approved emotional voice; keep final visual design at the end. Do not require laptop/network setup for phone use.
+
+## Phone-only phase 45 — 2026-12-03
+
+Saved-memory editor qualified on Motorola: 32 backend tests, 6 qualifier tests, 26 Android units and 3 physical cases passed. Exact correction/selected clear, conflict/error preservation and restart persistence work in a disposable build. Approved installed voice app unchanged. Next phase 46 promotes the tested editor through a controlled same-package/signer update, preserving voice binaries, models and account data. No more sync/Wi-Fi or voice auditions; final visual design remains deferred.

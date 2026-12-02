@@ -1,7 +1,6 @@
 # STATUS
 
-- **Active scope**: Standalone Motorola phone only, per owner instruction on 2026-12-02.
-- **Next milestone**: Phase 45 — Phone-only saved-memory correction (planned).
-- **Current finding**: The phone debug screen can review conversation/core memory; safe revision-checked backend edits already exist. The next useful phone feature is editing and clearing a selected saved core block with explicit confirmation, stale-edit refusal and restart persistence.
-- **Deferred**: Wi-Fi pairing, cross-device sync and desktop integration. Phase 44 controls are preserved as incomplete checkpoint 0707de4 on deferred/memory-sync-controls; they are not part of active main. Prior qualified optional sync adapters stay inactive.
-- **Preserve**: Approved voice/settings, installed voice app and personal data. Final visual design stays at the end. No network/firewall tests or cable changes required for the deferred sync work.
+- **Active scope**: Standalone Motorola phone only.
+- **Phase**: Phase 45 — saved-memory correction verified in disposable phone build.
+- **Results**: 32 backend tests, 6 qualifier tests, 26 Android unit tests and 3 real Motorola cases passed. Exact edits, conflict/error drafts, explicit latest review/clear and restart behavior verified. No real owner data/voice settings changed; test apps removed.
+- **Next action**: Phase 46 — prepare a controlled installed phone-app update with same package/signing identity, unchanged approved voice binaries/models/settings and private data backup. No uninstall/data clearing. Wi-Fi/multi-device/desktop/final visual design remain deferred.

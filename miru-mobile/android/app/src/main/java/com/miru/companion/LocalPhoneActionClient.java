@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -128,6 +129,23 @@ final class LocalPhoneActionClient {
     private JSONObject request(String method, String suffix, JSONObject body) throws Exception {
         return requestAt(method,PATH+suffix,body);
     }
+    static final class Rejected extends IOException {
+        final int status;
+        Rejected(int status){super("Local request rejected");this.status=status;}
+    }
+    JSONObject coreMemorySnapshot() throws Exception {
+        return requestAt("GET","/api/core-memory",null);
+    }
+    JSONObject saveCoreMemory(CoreMemoryEdit snapshot,String draft) throws Exception {
+        snapshot.validate(draft);
+        JSONObject result=requestAt("PATCH","/api/core-memory/"+snapshot.block,
+            new JSONObject().put("content",draft).put("expected_revision",snapshot.revision));
+        if(!Boolean.TRUE.equals(result.get("ok")) || integer(result,"revision")!=snapshot.revision+1
+                || integer(result,"chars")!=draft.codePointCount(0,draft.length())) {
+            throw new IOException("Memory save response unavailable");
+        }
+        return result;
+    }
     JSONObject memorySyncRequest(String method,String route,JSONObject body) throws Exception {
         boolean read="GET".equals(method) && "identity".equals(route);
         boolean write="POST".equals(method) && ("peers".equals(route) || "import".equals(route)
@@ -146,7 +164,7 @@ final class LocalPhoneActionClient {
     }
     private JSONObject requestAt(String method, String path, JSONObject body,int limit) throws Exception {
         if (!active()) throw new IOException("Account session ended");
-        HttpURLConnection connection=(HttpURLConnection) URI.create(origin+path).toURL().openConnection();
+        HttpURLConnection connection=(HttpURLConnection) URI.create(origin+path).toURL().openConnection(Proxy.NO_PROXY);
         inFlight=connection;
         try {
             connection.setInstanceFollowRedirects(false);
@@ -161,7 +179,7 @@ final class LocalPhoneActionClient {
             }
             int status=connection.getResponseCode();
             if (status==401 || status==403) closed=true;
-            if (!acceptsStatus(method,path,status)) throw new IOException("Phone request rejected");
+            if (!acceptsStatus(method,path,status)) throw new Rejected(status);
             try (InputStream input=connection.getInputStream(); ByteArrayOutputStream output=new ByteArrayOutputStream()) {
                 byte[] bytes=new byte[4096]; int size;
                 while ((size=input.read(bytes))!=-1) {

@@ -209,3 +209,7 @@ Preserve existing CLI enrollment/profile workflows and the original native pairi
 ## 2026-12-02 — Phone-only delivery takes precedence
 
 The owner does not need Wi-Fi, multiple devices or desktop integration now. Defer those tracks until standalone phone use is ready. Preserve phase 44 as an incomplete separate branch instead of discarding work or promoting its new controls to active main. Existing optional sync code remains inactive. Prioritize durable/reviewable phone memory, local tasks and daily reliability using the approved voice unchanged. Do not resume the old sync foreground/cable request on a later connection message. USB is needed only for development when applicable. Final app visual design remains at the end.
+
+## 2026-12-03 — Exact phone memory edits before daily-app promotion
+
+Reuse the existing revision-checked core API and phone Memory entry. Preserve text without trimming; count Unicode codepoints as Python does. On conflict/error retain draft and revision; only explicit review of current saved content can update its baseline. Empty Save and Clear both require selected-block confirmation. Closing/leaving discards unsaved edits; account changes invalidate the view/client. Do not conflate core clearing with global forgetting. Qualify in fresh test apps first, then prepare the daily phone update with same identity/signing and preserved approved voice/model/data; no uninstall or silent voice replacement.

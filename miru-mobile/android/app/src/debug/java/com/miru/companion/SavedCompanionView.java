@@ -21,6 +21,10 @@ final class SavedCompanionView {
     private SavedCompanionView() {}
 
     static void show(Activity activity, ExecutorService executor, boolean memory) {
+        if (memory) {
+            showMemory(activity, executor);
+            return;
+        }
         TextView content = new TextView(activity);
         int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
         content.setPadding(padding, padding, padding, padding);
@@ -57,6 +61,10 @@ final class SavedCompanionView {
                 }
             });
         });
+    }
+
+    static CoreMemoryEditor showMemory(Activity activity, ExecutorService executor) {
+        return CoreMemoryEditor.show(activity, executor);
     }
 
     private static String fetch(String path, String token) throws Exception {
