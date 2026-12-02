@@ -1,0 +1,9 @@
+{
+  "offline_cached_build_exit": 0,
+  "offline_cached_build_seconds": 129,
+  "app_apk_sha256": "5cc001f17a4c754585eff92c841c18b1cef362c647f17d5d1bab84e73f4fa238",
+  "test_apk_sha256": "ab5ec6a311c094efceb18ed238fac3a3f00f1206236b5fdef1cd43cb38f3a890",
+  "production_source_changed_in_phase_42": false,
+  "device_status": "four native instrumentation cases passed",
+  "production_apk_identical_to_phase_41": true
+}

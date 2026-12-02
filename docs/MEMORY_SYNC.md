@@ -160,3 +160,9 @@ An internal Android adapter now supports reviewed enrollment, pending resume, on
 If verification/trust fails after encrypted pending save, explicit resume uses that same credential. A lost redemption response or encryption failure before save can leave a server credential requiring owner review; resume cannot invent a missing credential. Explicitly forgetting the local profile does not revoke the server credential or remove replica trust. One sync attempt may retain already accepted pages if later work fails, and conflicts remain explicit.
 
 Verification: 100 Python tests, 23 Android units, real disposable TLS protocol transfer and three physical Keystore/restart/Java-Python callback cases passed. The TLS qualifier used a memory-backed bridge; the phone tests did not perform full native enrollment or memory transfer. Phase 42 must qualify that combined path before claiming phone/laptop synchronization ready for daily use. No final app design or approved voice changes.
+
+## Phase 42 — Full native interoperability
+
+The actual PhoneMemorySync adapter now passed physical Motorola enrollment, four-dataset transfer/read-back, restart resume, explicit reconnect and revoked/removed-trust refusal against a disposable pinned TLS peer. Account/token changes, ungranted datasets and UI-thread execution were refused. Host observations confirmed real synthetic data transfer and no repeat credential issuance. All temporary APKs/tunnel removed; approved voice unchanged.
+
+This qualification used a temporary ADB reverse mapping to peer loopback. It establishes native/embedded/Keystore/Python TLS interoperability, not direct Wi-Fi or cable-free operation. Phase 43 must check direct private-LAN transport. No real user memories were synchronized and no final UI/daily-use app was installed.

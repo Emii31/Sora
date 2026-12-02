@@ -112,3 +112,7 @@ Saved contact names now feed deterministic pending call/SMS drafts through the a
 ## Native phase 41 checkpoint — 2026-12-02
 
 Encrypted account-bound memory-sync adapter implemented. 100 Python tests, 23 Android units, real TLS enrollment/resume/four-dataset/revocation qualifier and three physical Motorola Keystore/restart/callback cases passed. Protocol and encrypted storage were qualified separately; full native enrollment/sync still needs phase 42 with a synthetic pinned-TLS peer and session-change/refusal checks. No final UI, recurring service, real memory transfer or approved voice change. Daily-use combined packaging stays deferred.
+
+## Native phase 42 checkpoint — 2026-12-02
+
+Complete native memory-sync adapter passed actual Motorola enrollment, all four datasets, encrypted process-restart reconnect and revocation/trust/account refusal. 50 focused tests and four device methods passed; no production code change. USB-assisted pinned TLS only; test tunnel/apps removed and approved voice unchanged. Next phase 43 qualifies direct private-Wi-Fi transport rather than repeat adapter unit tests. Final enrollment UI and daily-use combined packaging remain deferred.
