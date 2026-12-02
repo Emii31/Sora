@@ -27,19 +27,28 @@ final class PrivatePairingStore {
     private static final byte VERSION = 1;
     private static final int NONCE_BYTES = 12;
     private final AtomicFile file;
+    private final String alias;
 
     PrivatePairingStore(Context context) {
-        file = new AtomicFile(new File(context.getNoBackupFilesDir(), "sora-private-pairing.bin"));
+        this(context, ALIAS, "sora-private-pairing.bin");
+    }
+
+    PrivatePairingStore(Context context, String alias, String filename) {
+        if (!alias.matches("[a-z0-9.-]{1,128}") || !filename.matches("[a-z0-9.-]{1,128}")) {
+            throw new IllegalArgumentException("Invalid private profile namespace");
+        }
+        this.alias = alias;
+        file = new AtomicFile(new File(context.getNoBackupFilesDir(), filename));
     }
 
     private SecretKey key(boolean create) throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");
         store.load(null);
-        SecretKey existing = (SecretKey) store.getKey(ALIAS, null);
+        SecretKey existing = (SecretKey) store.getKey(alias, null);
         if (existing != null) return existing;
         if (!create) throw new IOException("Paired profile key is missing. Pair again on this phone.");
         KeyGenerator generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore");
-        generator.init(new KeyGenParameterSpec.Builder(ALIAS,
+        generator.init(new KeyGenParameterSpec.Builder(alias,
                 KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)

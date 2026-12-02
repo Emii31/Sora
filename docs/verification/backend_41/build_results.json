@@ -1,0 +1,64 @@
+{
+  "offline_cached_build": true,
+  "initial_compile_unit_build_exit": 0,
+  "initial_compile_unit_build_seconds": 130,
+  "full_apk_build_exit": 0,
+  "full_apk_build_seconds": 159,
+  "final_repackage_exit": 0,
+  "final_repackage_seconds": 141,
+  "android_unit_tests": [
+    {
+      "name": "com.miru.companion.ContactSelectionPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.LocalPhoneActionClientProtocolTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.MiruProfileStoreTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.PhoneActionPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.PhoneMemorySyncTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.ReminderDeliveryTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.ScreenCaptureServiceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "android_unit_test_count": 23,
+  "app_apk_sha256": "5cc001f17a4c754585eff92c841c18b1cef362c647f17d5d1bab84e73f4fa238",
+  "test_apk_sha256": "b3de93353c088ae89d13db58c635767e38e212c56b7a189769607605429b3119",
+  "reviewed_python_trust_check_in_generated_runtime": true
+}

@@ -128,10 +128,23 @@ final class LocalPhoneActionClient {
     private JSONObject request(String method, String suffix, JSONObject body) throws Exception {
         return requestAt(method,PATH+suffix,body);
     }
+    JSONObject memorySyncRequest(String method,String route,JSONObject body) throws Exception {
+        boolean read="GET".equals(method) && "identity".equals(route);
+        boolean write="POST".equals(method) && ("peers".equals(route) || "import".equals(route)
+                || "export".equals(route) || route.matches("datasets/(notes|archive|journals)/(import|export)"));
+        if (!read && !write) throw new IOException("Unsupported local sync operation");
+        if (body!=null && body.toString().getBytes(StandardCharsets.UTF_8).length>2*1024*1024) {
+            throw new IOException("Local sync request too large");
+        }
+        return requestAt(method,"/api/memory-sync/"+route,body,8*1024*1024);
+    }
     static boolean acceptsStatus(String method,String path,int status) {
         return status==200 || (status==201 && "POST".equals(method) && "/api/local-contacts".equals(path));
     }
     private JSONObject requestAt(String method, String path, JSONObject body) throws Exception {
+        return requestAt(method,path,body,1048576);
+    }
+    private JSONObject requestAt(String method, String path, JSONObject body,int limit) throws Exception {
         if (!active()) throw new IOException("Account session ended");
         HttpURLConnection connection=(HttpURLConnection) URI.create(origin+path).toURL().openConnection();
         inFlight=connection;
@@ -152,7 +165,7 @@ final class LocalPhoneActionClient {
             try (InputStream input=connection.getInputStream(); ByteArrayOutputStream output=new ByteArrayOutputStream()) {
                 byte[] bytes=new byte[4096]; int size;
                 while ((size=input.read(bytes))!=-1) {
-                    if (output.size()+size>1048576) throw new IOException("Response too large");
+                    if (output.size()+size>limit) throw new IOException("Response too large");
                     output.write(bytes,0,size);
                 }
                 if (!active()) throw new IOException("Account session changed");

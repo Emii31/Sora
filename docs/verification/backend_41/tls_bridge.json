@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "real_tls_loopback": true,
+  "separate_disposable_accounts": true,
+  "wrong_fingerprint_prevents_redemption": true,
+  "pending_state_resume_without_redeeming_again": true,
+  "four_dataset_sync": true,
+  "revoked_grant_refused": true,
+  "profile_ca_and_pending_state_kept_in_memory": true,
+  "native_keystore_tested": false,
+  "physical_phone_tested": false,
+  "production_data_touched": false
+}

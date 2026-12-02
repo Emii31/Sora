@@ -108,3 +108,7 @@ Explicit selected-row import and name-aware exact-number review are implemented 
 ## Backend phase 40 checkpoint — 2026-12-02
 
 Saved contact names now feed deterministic pending call/SMS drafts through the authenticated owner chat route. 70 tests and real HTTP/restart checks passed; no model, real contacts or communication. Native review was qualified in phase 39; source changes still need later combined app packaging. Next reassess remaining phone/backend gaps rather than repeat local contact/voice tuning. Encrypted native memory-sync enrollment/reconnect and final daily-use voice/backend packaging remain open; final visual app design stays deferred.
+
+## Native phase 41 checkpoint — 2026-12-02
+
+Encrypted account-bound memory-sync adapter implemented. 100 Python tests, 23 Android units, real TLS enrollment/resume/four-dataset/revocation qualifier and three physical Motorola Keystore/restart/callback cases passed. Protocol and encrypted storage were qualified separately; full native enrollment/sync still needs phase 42 with a synthetic pinned-TLS peer and session-change/refusal checks. No final UI, recurring service, real memory transfer or approved voice change. Daily-use combined packaging stays deferred.
