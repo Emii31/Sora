@@ -15,3 +15,7 @@ No Android rebuild/device run is claimed for phase 40; phase 39 already qualifie
 ## Next boundary
 
 Assess remaining backend-to-phone capability gaps against the project brief before more UI work. Native encrypted memory-sync enrollment/foreground reconnect and final combined voice/backend packaging remain open; no extra voice tuning or final design authorized by this phase. Real contact/provider behavior requires an explicit owner-selected test rather than bulk address-book access.
+
+## Publication
+
+638a0c818972df03388b56f2a418441c8b91b8be pushed to origin/main and matched live remote. No upstream activity.
