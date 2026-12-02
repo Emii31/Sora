@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "real_android_embedded_routes": true,
+  "exact_bridge_reply_ids": true,
+  "note_saved_and_read": true,
+  "task_validation_error_preserved": true,
+  "natural_reminder_saved": true,
+  "separate_loopback_port": 15047,
+  "microphone_or_voice_model_used": false,
+  "real_owner_data_accessed": false,
+  "test_packages_removed": true,
+  "approved_voice_apk_unchanged": true,
+  "approved_app_not_stopped": true,
+  "wifi_or_peer_used": false,
+  "apk_hashes": {
+    "com.miru.companion": "dcf61e62e366f7d117be9fcf05030cccf3c01604c8b6a51f24464965a00127fe",
+    "com.miru.companion.test": "0d1b870dd9ad43df6c5cda40b8e80af385feded9bf748ae7a959146b2eb4aeb5"
+  }
+}

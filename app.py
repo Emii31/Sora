@@ -1770,6 +1770,12 @@ def api_chat():
                 or not _is_local_single_device_mode() or not auth.is_local_request(request)):
             return jsonify({"error": "Completed turns require asynchronous local Android text chat"}), 400
 
+    if voice_reply and (is_reminder_command(text) or is_note_command(text)):
+        from voice_task_commands import completed_task_reply
+        handler = reminder_chat_response if is_reminder_command(text) else note_chat_response
+        return completed_task_reply(raw_text, handler, has_attachment=image_file is not None,
+                                    remote_launcher=_is_client_mode and not _is_local_single_device_mode())
+
     if is_reminder_command(text):
         return reminder_chat_response(text, has_attachment=image_file is not None,
                                       remote_launcher=_is_client_mode and not _is_local_single_device_mode())
