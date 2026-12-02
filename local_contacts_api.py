@@ -45,6 +45,12 @@ def create():
     return jsonify(contact=row,created=created),201 if created else 200
 
 
+@local_contacts_bp.get('/access')
+def access():
+    # The blueprint guard checks local owner authority without reading contacts.
+    return jsonify(owner=True)
+
+
 @local_contacts_bp.get('')
 def listing():
     offset = request.args.get('offset','0')

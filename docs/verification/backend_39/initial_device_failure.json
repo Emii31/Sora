@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "stage": "first Motorola instrumentation case",
+  "assertion": "window protection check before Save",
+  "contacts_saved": false,
+  "real_contacts_accessed": false,
+  "calls_or_messages_sent": false,
+  "test_apps_removed_by_harness": true,
+  "followup_fixes": [
+    "Secure actual dialog windows before and after showing them",
+    "Accept HTTP 201 only for successful contact creation"
+  ],
+  "raw_log": "/mnt/data/Companion/recovery/backend_39/device_logs/selectedFixtureImportAndNamedReview.txt"
+}

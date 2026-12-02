@@ -41,10 +41,14 @@ final class PhoneActionPolicy {
     }
 
     static final class Preview {
-        final String id, kind, number, message, digest, state;
+        final String id, kind, number, message, digest, state, recipientLabel;
         final long revision, expiresAt;
         Preview(String id, String kind, String number, String message, String digest,
                 String state, long revision, long expiresAt) {
+            this(id,kind,number,message,digest,state,revision,expiresAt,"");
+        }
+        Preview(String id, String kind, String number, String message, String digest,
+                String state, long revision, long expiresAt, String recipientLabel) {
             this.id = uuid(id);
             payload(kind, number, message);
             if (digest == null || !digest.matches("[0-9a-f]{64}") || revision < 1
@@ -53,11 +57,20 @@ final class PhoneActionPolicy {
             }
             this.kind=kind; this.number=number; this.message=message; this.digest=digest;
             this.state=state; this.revision=revision; this.expiresAt=expiresAt;
+            if (recipientLabel==null || recipientLabel.codePointCount(0,recipientLabel.length())>80
+                    || !StandardCharsets.UTF_8.newEncoder().canEncode(recipientLabel)) {
+                throw new IllegalArgumentException("Invalid recipient label");
+            }
+            for (int i=0;i<recipientLabel.length();i++) {
+                if (Character.isISOControl(recipientLabel.charAt(i))) throw new IllegalArgumentException("Invalid recipient label");
+            }
+            this.recipientLabel=recipientLabel;
         }
         boolean live(long epochSeconds) { return epochSeconds < expiresAt; }
         boolean samePayload(Preview other) {
             return id.equals(other.id) && digest.equals(other.digest) && kind.equals(other.kind)
-                    && number.equals(other.number) && message.equals(other.message) && expiresAt == other.expiresAt;
+                    && number.equals(other.number) && message.equals(other.message) && expiresAt == other.expiresAt
+                    && recipientLabel.equals(other.recipientLabel);
         }
     }
 }

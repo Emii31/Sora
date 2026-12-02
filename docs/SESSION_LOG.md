@@ -1106,3 +1106,21 @@ Phone previews now include an immutable recipient label covered by their review 
 ### Backend phase 38 publication — 2026-12-02
 
 Implementation checkpoint ed63b4a1e2801816da852733412dde1b2f569484 was pushed successfully to origin/main and matched live local/remote HEAD. 106 selected tests, real disposable HTTP/process restart qualification and Python 3.12.16 smoke passed. No actual contacts, Android provider, phone UI, model inference or communication was accessed. Native selection/import and recipient-name rendering remain phase 39; approved voice and final app design unchanged. Secret/whitespace/history checks clean; upstream untouched and no force push or persisted Git credential.
+
+## 2026-12-02 — Phase 39 resumed after review-system interruption
+
+Recovered saved native selected-contact code and tests. Initial Java build had passed (1m 45s), and initial backend/frontend tests passed 67 cases. The prior full APK command was rejected before execution because automatic approval review could not run at a usage limit; subsequent batched harness edits were therefore not executed. Owner requested continuation, and the same APK build was accepted on retry. Completed the synthetic-device harness and resumed verification. No real contacts, test installation or communication is claimed yet.
+
+### Phase 39 first device attempt and corrections
+
+After owner readiness, the first physical case stopped on the Activity-window protection assertion before Save; test apps were removed. Secured the actual contact/phone dialog windows explicitly, and moved the assertion to the sensitive dialog windows. Code inspection also caught contact creation returning HTTP 201 while the new shared client only accepted 200; added endpoint-specific 201 handling and a protocol regression test. The failed attempt is preserved separately; corrected APK/unit rebuild is underway. No real contacts or communication accessed.
+
+### Phase 39 corrected build and physical retry
+
+Corrected offline APK/instrumentation build passed in 2m 12s; all 21 Android unit tests passed, including endpoint-specific HTTP 201 acceptance. The synthetic provider now also tests multirow refusal. Production APK has no READ_CONTACTS/WRITE_CONTACTS/CALL_PHONE/SEND_SMS permission and no test provider. Frozen corrected artifacts are in recovery/backend_39/artifacts_fixed. Owner's Ready now test window remains active; announced and started the corrected physical retry with picker/dialer intercepted. Final device result is pending.
+
+## 2026-12-02 — Phase 39 functional qualification completed
+
+Selected-contact consent/import and name-aware phone review passed two real Motorola functional instrumentation cases using only a synthetic test provider and intercepted picker/dialer. Verified cancelled/invalid/denied/multirow refusal, account change before row access, explicit-only save, named exact-number review, durable restart and no repeat of released requests. Earlier selected suite: 97 passed; final selected regression: 74 passed; Android units: 21 passed. Offline corrected production build passed; final instrumentation-only build passed in 2m 4s. Test apps removed; approved voice APK unchanged; no real contacts, outgoing communication or voice private-data access.
+
+The optional secure-window assertion failed on four preceding attempts and on the retained strict diagnostic. The phone did not retain the requested flag even in direct probes. Kept production flag requests, separated this extra diagnostic from required functional checks and explicitly recorded secure_window_diagnostic_passed:false. No screenshot protection is claimed and no phone settings were changed. Full evidence: docs/verification/backend_39/EVIDENCE.md. Publication pending reviewed checkpoint.

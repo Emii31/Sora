@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Synthetic data only; this provider is never included in the production APK. -->
+        <provider android:name="com.miru.companion.SelectedContactFixtureProvider"
+            android:authorities="com.miru.companion.test.selectedcontacts"
+            android:exported="true" android:grantUriPermissions="true" />
+    </application>
+</manifest>

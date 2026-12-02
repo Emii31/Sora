@@ -69,7 +69,7 @@ final class LocalPhoneActionClient {
     private PhoneActionPolicy.Preview preview(JSONObject row) throws Exception {
         PhoneActionPolicy.Preview value=new PhoneActionPolicy.Preview(text(row,"id"),text(row,"kind"),
                 text(row,"number"),text(row,"message"),text(row,"digest"),text(row,"state"),
-                integer(row,"revision"),integer(row,"expires_at"));
+                integer(row,"revision"),integer(row,"expires_at"),row.has("recipient_label")?text(row,"recipient_label"):"");
         if (!value.live(System.currentTimeMillis()/1000)) throw new IOException("Request expired");
         return value;
     }
@@ -86,6 +86,20 @@ final class LocalPhoneActionClient {
     void cancel(PhoneActionPolicy.Preview value) throws Exception {
         request("POST", "/"+value.id+"/cancel", new JSONObject().put("revision",value.revision));
     }
+    void verifyContactAccess() throws Exception {
+        if (!Boolean.TRUE.equals(requestAt("GET","/api/local-contacts/access",null).get("owner"))) {
+            throw new IOException("Local owner contact access required");
+        }
+    }
+    void saveSelectedContact(String id,String name,String number,String alias) throws Exception {
+        org.json.JSONArray aliases=new org.json.JSONArray();
+        if (!alias.isEmpty()) aliases.put(alias);
+        JSONObject result=requestAt("POST","/api/local-contacts",new JSONObject().put("request_id",PhoneActionPolicy.uuid(id))
+                .put("display_name",name).put("number",number).put("aliases",aliases).put("confirm",true));
+        JSONObject contact=result.getJSONObject("contact");
+        if (!Boolean.FALSE.equals(contact.get("deleted")) || !name.equals(text(contact,"display_name"))
+                || !number.equals(text(contact,"number"))) throw new IOException("Saved contact changed");
+    }
     void release(PhoneActionPolicy.Preview reviewed) throws Exception {
         PhoneActionPolicy.Preview current=read(reviewed.id);
         if (!reviewed.samePayload(current) || !active()) throw new IOException("Preview changed");
@@ -99,6 +113,10 @@ final class LocalPhoneActionClient {
             throw new IOException("Request was already released");
         }
         JSONObject descriptor=result.getJSONObject("descriptor");
+        JSONObject receipt=result.getJSONObject("request");
+        String label=receipt.has("recipient_label")?text(receipt,"recipient_label"):"";
+        if (!reviewed.id.equals(text(receipt,"id")) || !reviewed.digest.equals(text(receipt,"digest"))
+                || !reviewed.recipientLabel.equals(label)) throw new IOException("Released preview changed");
         if (!reviewed.kind.equals(text(descriptor,"kind")) || !reviewed.number.equals(text(descriptor,"number"))
                 || !reviewed.message.equals(text(descriptor,"message")) || !reviewed.live(System.currentTimeMillis()/1000)) {
             throw new IOException("Handoff changed");
@@ -108,8 +126,14 @@ final class LocalPhoneActionClient {
         return new JSONObject().put("revision",value.revision).put("digest",value.digest).put("confirm",true);
     }
     private JSONObject request(String method, String suffix, JSONObject body) throws Exception {
+        return requestAt(method,PATH+suffix,body);
+    }
+    static boolean acceptsStatus(String method,String path,int status) {
+        return status==200 || (status==201 && "POST".equals(method) && "/api/local-contacts".equals(path));
+    }
+    private JSONObject requestAt(String method, String path, JSONObject body) throws Exception {
         if (!active()) throw new IOException("Account session ended");
-        HttpURLConnection connection=(HttpURLConnection) URI.create(origin+PATH+suffix).toURL().openConnection();
+        HttpURLConnection connection=(HttpURLConnection) URI.create(origin+path).toURL().openConnection();
         inFlight=connection;
         try {
             connection.setInstanceFollowRedirects(false);
@@ -124,7 +148,7 @@ final class LocalPhoneActionClient {
             }
             int status=connection.getResponseCode();
             if (status==401 || status==403) closed=true;
-            if (status!=200) throw new IOException("Phone request rejected");
+            if (!acceptsStatus(method,path,status)) throw new IOException("Phone request rejected");
             try (InputStream input=connection.getInputStream(); ByteArrayOutputStream output=new ByteArrayOutputStream()) {
                 byte[] bytes=new byte[4096]; int size;
                 while ((size=input.read(bytes))!=-1) {

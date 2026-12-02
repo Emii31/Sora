@@ -18,6 +18,13 @@ public final class SoraPhoneActionActivity extends Activity {
     private AlertDialog feedbackDialog;
     private volatile boolean closed;
 
+    private AlertDialog secureShow(AlertDialog value) {
+        if (value.getWindow()!=null) value.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        value.show();
+        if (value.getWindow()!=null) value.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        return value;
+    }
+
     private void submit(Runnable action) {
         if (closed) return;
         try { worker.execute(action); }
@@ -45,14 +52,14 @@ public final class SoraPhoneActionActivity extends Activity {
     private void review(PhoneActionPolicy.Preview value) {
         if (isFinishing() || isDestroyed()) return;
         if (!client.active() || !value.live(System.currentTimeMillis()/1000)) { failed(); return; }
-        String details=value.number+("sms".equals(value.kind) ? "\n\n"+value.message : "")
+        String details=(value.recipientLabel.isEmpty()?"":value.recipientLabel+"\n")+value.number+("sms".equals(value.kind) ? "\n\n"+value.message : "")
                 +"\n\nThis only opens your phone app. You still choose Call or Send there.";
-        reviewDialog=new AlertDialog.Builder(this).setTitle("call".equals(value.kind) ? "Review call request" : "Review SMS request")
+        reviewDialog=secureShow(new AlertDialog.Builder(this).setTitle("call".equals(value.kind) ? "Review call request" : "Review SMS request")
                 .setMessage(details).setPositiveButton("call".equals(value.kind) ? "Open dialer" : "Open SMS composer", (dialog,which) -> handoff(value))
                 .setNegativeButton("Cancel request", (dialog,which) -> submit(() -> {
                     try { client.cancel(value); runOnUiThread(this::finish); }
                     catch (Exception error) { runOnUiThread(() -> failed()); }
-                })).setOnCancelListener(dialog -> finish()).show();
+                })).setOnCancelListener(dialog -> finish()).create());
     }
     static Intent externalIntent(PhoneActionPolicy.Preview value) {
         PhoneActionPolicy.payload(value.kind,value.number,value.message);
@@ -79,9 +86,9 @@ public final class SoraPhoneActionActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         if (reviewDialog!=null) reviewDialog.dismiss();
         if (feedbackDialog!=null && feedbackDialog.isShowing()) return;
-        feedbackDialog=new AlertDialog.Builder(this).setTitle("Phone request unavailable")
+        feedbackDialog=secureShow(new AlertDialog.Builder(this).setTitle("Phone request unavailable")
                 .setMessage("The request expired, changed, or could not be opened. Sora did not automatically call or send a message. Review its status before creating a fresh request.")
-                .setPositiveButton("Close",(dialog,which) -> finish()).setOnCancelListener(dialog -> finish()).show();
+                .setPositiveButton("Close",(dialog,which) -> finish()).setOnCancelListener(dialog -> finish()).create());
     }
     @Override public void onResume() {
         super.onResume();

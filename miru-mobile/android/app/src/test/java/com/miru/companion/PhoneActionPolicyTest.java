@@ -6,6 +6,13 @@ import org.junit.Test;
 public class PhoneActionPolicyTest {
     private static final String ID="00000000-0000-4000-8000-000000000001";
     private static final String DIGEST=new String(new char[64]).replace('\0','a');
+    @Test public void recipientNameIsPartOfTheReviewedSnapshot() {
+        PhoneActionPolicy.Preview named=new PhoneActionPolicy.Preview(ID,"call","+12025550100","",DIGEST,"draft",1,2000,"Amma");
+        PhoneActionPolicy.Preview changed=new PhoneActionPolicy.Preview(ID,"call","+12025550100","",DIGEST,"draft",1,2000,"Other");
+        PhoneActionPolicy.Preview legacy=new PhoneActionPolicy.Preview(ID,"call","+12025550100","",DIGEST,"draft",1,2000);
+        assertEquals("Amma",named.recipientLabel);assertEquals("",legacy.recipientLabel);
+        assertFalse(named.samePayload(changed));assertFalse(named.samePayload(legacy));
+    }
     @Test public void onlyDialAndComposerActionsExist() {
         assertEquals("android.intent.action.DIAL",PhoneActionPolicy.action("call"));
         assertEquals("android.intent.action.SENDTO",PhoneActionPolicy.action("sms"));

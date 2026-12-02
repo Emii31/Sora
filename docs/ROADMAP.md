@@ -100,3 +100,7 @@ Phone-local call/SMS requests now have a compiled and physically qualified Andro
 ## Backend phase 38 checkpoint — 2026-12-02
 
 Explicit owner-selected contacts, exact alias lookup and named call/SMS previews are implemented and verified with 106 tests, real HTTP/restart qualification and Python 3.12 smoke. Android contacts and real user data were not accessed. Next phase 39 is native selected-contact import/name-aware review, using synthetic provider fixtures before any optional owner-selected real contact. Final app design, approved voice changes and combined daily-use packaging remain deferred. Full companion-agent model selection remains outside this deterministic backend qualification.
+
+## Native phase 39 checkpoint — 2026-12-02
+
+Explicit selected-row import and name-aware exact-number review are implemented and functionally verified on the Motorola using synthetic contacts, intercepted external intents and disposable APKs. 97 earlier/74 final selected tests, 21 Android units and two physical functional cases passed. A separate strict secure-window diagnostic failed; no screenshot protection is claimed. No real contacts or communications were accessed, test apps removed, approved voice unchanged. Next useful task integration is a deterministic owner-local path from a saved contact name to a pending reviewed phone request, with ambiguity/staleness refusal; final app design and combined voice packaging stay deferred.

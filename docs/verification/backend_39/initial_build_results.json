@@ -1,0 +1,52 @@
+{
+  "final_apk_build_exit": 0,
+  "final_apk_build_seconds": 33,
+  "offline_cached_build": true,
+  "android_unit_tests": [
+    {
+      "name": "com.miru.companion.ContactSelectionPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.MiruProfileStoreTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.PhoneActionPolicyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.ReminderDeliveryTest",
+      "tests": "8",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.miru.companion.ScreenCaptureServiceTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "android_unit_test_count": 20,
+  "blanket_contact_or_automatic_call_sms_permissions": false,
+  "synthetic_provider_only_in_test_apk": true,
+  "template_before_lines": 12823,
+  "template_after_lines": 12836,
+  "template_only_authorized_function_changed": true,
+  "styles_and_ids_preserved": true,
+  "app_apk_sha256": "3615568ddf390618cd0f848156ef4c3d72c7712d92a9e0b035e3ea345b91bff5",
+  "test_apk_sha256": "1b1a4520b0d587401f9b52874039438c7193d8b83feaff0fbfd78a209b2fd7c8",
+  "physical_status": "awaiting readiness"
+}
