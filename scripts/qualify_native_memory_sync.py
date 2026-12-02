@@ -11,11 +11,12 @@ import re
 import subprocess
 import tempfile
 import hashlib
+import ipaddress
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from scripts.qualify_android_reminders import adb,packages,voice_fingerprint,apk_identity,TARGET,TEST
 from scripts.qualify_memory_sync import Backend
-from scripts.qualify_replica_transport import certificates
+from scripts.qualify_replica_transport import certificates, run_openssl
 from scripts.qualify_replica_enrollment import command
 from replica_enrollment import certificate_data
 
@@ -45,7 +46,27 @@ def case(method,raw_logs):
         raise RuntimeError('Native sync device case failed: '+method)
 
 
-def qualify(apk,test_apk,aapt,raw_logs):
+def lan_address(value):
+    address=ipaddress.IPv4Address(value)
+    if not any(address in ipaddress.IPv4Network(net) for net in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16')):
+        raise ValueError('Use a specific RFC1918 IPv4 LAN address')
+    return str(address)
+
+
+def lan_certificate(root,ca,address):
+    address=lan_address(address)
+    extensions=root/'lan.ext';certificate=root/'lan.pem'
+    extensions.write_text(f'subjectAltName=IP:{address}\nbasicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\n')
+    run_openssl('x509','-req','-in',root/'server.csr','-CA',ca,'-CAkey',root/'ca.key','-CAcreateserial',
+                '-days','1','-out',certificate,'-extfile',extensions)
+    return certificate
+
+
+def qualify(apk,test_apk,aapt,raw_logs,*,lan_host=None,phone_wifi=None,lan_port=0):
+    if (lan_host is None)!=(phone_wifi is None):raise ValueError('Supply both LAN endpoints')
+    if type(lan_port) is not int or not 0<=lan_port<=65535 or (lan_host is None and lan_port!=0):
+        raise ValueError('Use a valid explicit LAN test port')
+    if lan_host is not None:lan_host,phone_wifi=lan_address(lan_host),lan_address(phone_wifi)
     if apk_identity(aapt,apk)!=TARGET or apk_identity(aapt,test_apk)!=TEST:
         raise RuntimeError('Use only disposable standard app/test APKs')
     if {TARGET,TEST}&packages():raise RuntimeError('Refusing to replace existing app or test data')
@@ -55,7 +76,8 @@ def qualify(apk,test_apk,aapt,raw_logs):
     raw_logs.mkdir(parents=True,exist_ok=True);reverse=None;before=mappings()
     with tempfile.TemporaryDirectory(prefix='sora-native-sync-') as temporary:
         root=Path(temporary);ca,key,cert,_,_=certificates(root)
-        owner=Backend(root/'owner',seed_datasets=True,private_tls=(cert,key))
+        if lan_host is not None:cert=lan_certificate(root,ca,lan_host)
+        owner=Backend(root/'owner',seed_datasets=True,private_tls=(cert,key),private_bind=lan_host or '127.0.0.1',private_port=lan_port)
         try:
             owner.start()
             adb('install',apk,timeout=120);adb('install',test_apk,timeout=90)
@@ -66,18 +88,20 @@ def qualify(apk,test_apk,aapt,raw_logs):
             command('manage_private_pairing.py',['--config',owner.config,'--port',owner.port,'issue-replica',identity['replica_id'],
                     '--datasets','core','notes','archive','journals','--out',invite])
             # tcp:0 allocates an unused phone port; --no-rebind never replaces another mapping.
-            output=adb('reverse','--no-rebind','tcp:0','tcp:'+str(owner.tls_port))
-            if re.fullmatch('[0-9]+',output):reverse='tcp:'+output
-            added=mappings()-before
-            if len(added)!=1:raise RuntimeError('Unexpected reverse mapping change')
-            fields=next(iter(added)).split()
-            if len(fields)!=3 or fields[2]!='tcp:'+str(owner.tls_port) or not re.fullmatch('tcp:[0-9]+',fields[1]):
-                raise RuntimeError('Unexpected test reverse mapping')
-            if reverse is not None and reverse!=fields[1]:raise RuntimeError('Reverse mapping allocation mismatch')
-            reverse=fields[1];port=int(reverse.split(':')[1])
-            if not 1024<=port<=65535:raise RuntimeError('Invalid allocated phone test port')
+            port=owner.tls_port
+            if lan_host is None:
+                output=adb('reverse','--no-rebind','tcp:0','tcp:'+str(owner.tls_port))
+                if re.fullmatch('[0-9]+',output):reverse='tcp:'+output
+                added=mappings()-before
+                if len(added)!=1:raise RuntimeError('Unexpected reverse mapping change')
+                fields=next(iter(added)).split()
+                if len(fields)!=3 or fields[2]!='tcp:'+str(owner.tls_port) or not re.fullmatch('tcp:[0-9]+',fields[1]):
+                    raise RuntimeError('Unexpected test reverse mapping')
+                if reverse is not None and reverse!=fields[1]:raise RuntimeError('Reverse mapping allocation mismatch')
+                reverse=fields[1];port=int(reverse.split(':')[1])
+                if not 1024<=port<=65535:raise RuntimeError('Invalid allocated phone test port')
             pem,fingerprint=certificate_data(ca)
-            install_fixture({'invitation':json.loads(invite.read_text()),'origin':f'https://127.0.0.1:{port}',
+            install_fixture({'invitation':json.loads(invite.read_text()),'origin':f'https://{lan_host or "127.0.0.1"}:{port}',
                              'ca_pem':pem,'ca_sha256':fingerprint})
             case('enrollAndSynchronizeFourDatasets',raw_logs)
             assert owner.core()['content']=='Synthetic native phone preference'
@@ -93,6 +117,11 @@ def qualify(apk,test_apk,aapt,raw_logs):
             report=json.loads(adb('shell','run-as',TARGET,'cat','files/native-sync-qualification.json'))
             if set(report)!=CHECKS|{'real_memory_accessed'} or any(report[k] is not True for k in CHECKS) or report['real_memory_accessed'] is not False:
                 raise RuntimeError('Native sync report incomplete')
+            if lan_host is not None:
+                lines=(owner.directory/'server.log').read_text(errors='replace').splitlines()
+                transfers=[line for line in lines if '"POST /api/replica-transport/' in line]
+                if not transfers or any(not line.startswith(phone_wifi+' ') for line in transfers):
+                    raise RuntimeError('TLS peer did not observe the expected phone Wi-Fi source')
         finally:
             try:
                 owner.stop()
@@ -108,16 +137,22 @@ def qualify(apk,test_apk,aapt,raw_logs):
     if voice_fingerprint()!=voice:raise RuntimeError('Approved voice APK changed')
     return {'ok':True,'physical_native_enrollment_and_sync':True,**report,
         'laptop_verified_phone_core_and_notes':True,'same_credential_resume_single_server_device':True,
-        'temporary_adb_reverse_removed':True,'previous_adb_mappings_preserved':True,'test_packages_removed':True,
+        'temporary_adb_reverse_removed':lan_host is None,'adb_reverse_created':lan_host is None,
+        'previous_adb_mappings_preserved':True,'test_packages_removed':True,
         'approved_voice_apk_unchanged':True,'approved_voice_data_accessed':False,'foreground_activity_opened':False,
-        'transport':'USB-assisted loopback pinned TLS','wifi_or_cable_free_sync_tested':False,
+        'transport':'private Wi-Fi pinned TLS' if lan_host else 'USB-assisted loopback pinned TLS',
+        'wifi_data_path_verified':lan_host is not None,'expected_phone_wifi_source_observed':lan_host is not None,
+        'usb_connected_for_test_control':True,'fully_unplugged_tested':False,
         'app_apk_sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(test_apk.read_bytes()).hexdigest()}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for key in ('apk','test-apk','aapt','raw-logs','output'):parser.add_argument('--'+key,type=Path,required=True)
-    args=parser.parse_args();text=json.dumps(qualify(args.apk,args.test_apk,args.aapt,args.raw_logs),indent=2)+'\n'
+    parser.add_argument('--lan-host');parser.add_argument('--phone-wifi')
+    parser.add_argument('--lan-port',type=int,default=0)
+    args=parser.parse_args();text=json.dumps(qualify(args.apk,args.test_apk,args.aapt,args.raw_logs,
+        lan_host=args.lan_host,phone_wifi=args.phone_wifi,lan_port=args.lan_port),indent=2)+'\n'
     args.output.parent.mkdir(parents=True,exist_ok=True);args.output.write_text(text);print(text,end='')
 
 

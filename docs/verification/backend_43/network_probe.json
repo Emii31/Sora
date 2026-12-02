@@ -1,0 +1,6 @@
+{
+  "specific_private_listener_works_locally": true,
+  "phone_tcp_reached_listener": false,
+  "phone_source_observed": false,
+  "probe_had_no_credentials": true
+}

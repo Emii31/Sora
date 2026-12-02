@@ -4,6 +4,7 @@ Uses synthetic memory, separate processes/account directories, real authenticati
 and the owner CLI. No production config, models, phone, database service or cloud.
 """
 import argparse
+import ipaddress
 from contextlib import closing
 from http.client import HTTPConnection
 import json
@@ -42,7 +43,8 @@ if os.environ.get('SORA_SYNC_QUALIFY_CERT'):
     import threading
     from scripts.serve_private_pairing import wifi_app, tls_context
     context = tls_context(os.environ['SORA_SYNC_QUALIFY_CERT'], os.environ['SORA_SYNC_QUALIFY_KEY'])
-    private = make_server('127.0.0.1', 0, wifi_app(app.app), ssl_context=context)
+    private = make_server(os.environ.get('SORA_SYNC_QUALIFY_BIND', '127.0.0.1'),
+                          int(os.environ.get('SORA_SYNC_QUALIFY_TLS_PORT', '0')), wifi_app(app.app), ssl_context=context)
     threading.Thread(target=private.serve_forever, daemon=True).start()
     tls_port = private.server_port
 path = Path(sys.argv[1])
@@ -54,7 +56,15 @@ server.serve_forever()
 
 
 class Backend:
-    def __init__(self, directory, seed_datasets=False, private_tls=None):
+    def __init__(self, directory, seed_datasets=False, private_tls=None, private_bind='127.0.0.1', private_port=0):
+        address = ipaddress.IPv4Address(private_bind)
+        private_ranges = ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')
+        if not (address.is_loopback or any(address in ipaddress.IPv4Network(net) for net in private_ranges)):
+            raise ValueError('Test TLS listener requires a specific private address')
+        if type(private_port) is not int or not 0<=private_port<=65535:
+            raise ValueError('Use a valid test TLS port')
+        self.private_bind = str(address)
+        self.private_port = private_port
         self.directory = directory
         directory.mkdir()
         self.process = None
@@ -65,6 +75,8 @@ class Backend:
         ready = self.directory / "ready.json"
         ready.unlink(missing_ok=True)
         env = dict(os.environ, DATA_DIR=str(self.directory / "data"), PYTHONPATH=str(ROOT))
+        env['SORA_SYNC_QUALIFY_BIND'] = self.private_bind
+        env['SORA_SYNC_QUALIFY_TLS_PORT'] = str(self.private_port)
         env["SORA_SYNC_QUALIFY_DATASETS"] = "1" if self.seed_datasets else "0"
         env.pop("SORA_SYNC_QUALIFY_CERT", None)
         env.pop("SORA_SYNC_QUALIFY_KEY", None)

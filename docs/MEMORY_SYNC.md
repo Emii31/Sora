@@ -166,3 +166,9 @@ Verification: 100 Python tests, 23 Android units, real disposable TLS protocol t
 The actual PhoneMemorySync adapter now passed physical Motorola enrollment, four-dataset transfer/read-back, restart resume, explicit reconnect and revoked/removed-trust refusal against a disposable pinned TLS peer. Account/token changes, ungranted datasets and UI-thread execution were refused. Host observations confirmed real synthetic data transfer and no repeat credential issuance. All temporary APKs/tunnel removed; approved voice unchanged.
 
 This qualification used a temporary ADB reverse mapping to peer loopback. It establishes native/embedded/Keystore/Python TLS interoperability, not direct Wi-Fi or cable-free operation. Phase 43 must check direct private-LAN transport. No real user memories were synchronized and no final UI/daily-use app was installed.
+
+## Phase 43 — Direct Wi-Fi data path
+
+The complete native adapter passed private-Wi-Fi TLS enrollment, four-dataset transfer/read-back, restart/reconnect and revocation/trust/account refusal on the Motorola. The peer observed the expected phone Wi-Fi source; no ADB tunnel was created. USB was attached only for instrumentation control; physically unplugged operation is not established by this run.
+
+The laptop's default-drop UFW blocked the initial TCP connection. The owner explicitly approved and manually added a phone-only temporary rule, then removed it after the test. Post-removal TCP probe is blocked again; no privileged firewall diff was available. This does not silently configure a permanent sync listener or permanent firewall opening. Final owner consent/connection controls and daily-use packaging remain separate.

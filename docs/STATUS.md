@@ -1,6 +1,6 @@
 # STATUS
 
 - **Project**: Sora (Companion)
-- **Phase**: Phase 42 — Full native phone memory-sync qualification
-- **Current status**: Verified actual native enrollment/four-dataset synchronization, encrypted restart/reconnect, account/token/UI-thread/subset refusal, revoked credential and removed-trust refusal. 50 Python tests and four physical Motorola instrumentation cases passed. Production APK unchanged from phase 41; approved voice unchanged; test apps and tunnel removed.
-- **Next action**: Publish phase 42, then phase 43 direct private-Wi-Fi qualification. Current result is USB-assisted pinned TLS, not cable-free sync. No real memory transfer or final app design/daily-use packaging changes.
+- **Phase**: Phase 43 — Direct private-Wi-Fi native memory sync
+- **Current status**: Verified full native Wi-Fi enrollment, four-dataset transfer/read-back, encrypted restart/reconnect and refusal checks. 52 selected tests and four physical instrumentation cases passed. TLS peer saw phone Wi-Fi source; no USB tunnel. Test apps/listener removed; owner removed temporary UFW rule, consistent with follow-up blocked probe. Approved voice unchanged.
+- **Next action**: Publish phase 43 and implement functional native owner consent/connection controls. USB stayed connected for test control; fully unplugged operation, daily-use combined packaging and final visual design remain separate.

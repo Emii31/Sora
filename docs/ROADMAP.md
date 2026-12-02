@@ -116,3 +116,7 @@ Encrypted account-bound memory-sync adapter implemented. 100 Python tests, 23 An
 ## Native phase 42 checkpoint — 2026-12-02
 
 Complete native memory-sync adapter passed actual Motorola enrollment, all four datasets, encrypted process-restart reconnect and revocation/trust/account refusal. 50 focused tests and four device methods passed; no production code change. USB-assisted pinned TLS only; test tunnel/apps removed and approved voice unchanged. Next phase 43 qualifies direct private-Wi-Fi transport rather than repeat adapter unit tests. Final enrollment UI and daily-use combined packaging remain deferred.
+
+## Native phase 43 checkpoint — 2026-12-02
+
+Full native adapter qualified directly over private Wi-Fi with observed phone source and no USB tunnel. 52 selected tests/four device cases passed using unchanged phase 42 APKs. UFW initially blocked TCP; owner approved/added a narrow temporary rule, then reported removing it; post-removal probe is blocked again. No permanent listener, real memory or approved voice change. USB stayed attached for test control. Next phase 44 provides functional owner consent/connection controls; final visual design and combined daily-use packaging remain deferred.

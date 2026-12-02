@@ -1,0 +1,16 @@
+{
+  "phase_42_usb_native_passed": true,
+  "phase_43_direct_wifi_verified": true,
+  "first_attempt": "USB disconnected before fixture/enrollment; owner reconnected; marked/hash-verified orphan test apps removed",
+  "second_attempt": "TCP connection timed out before TLS handshake during enrollment; temporary server and apps removed",
+  "ufw_enabled": true,
+  "ufw_default_input_policy": "DROP",
+  "sudo_root_unavailable_due_to_no_new_privileges": true,
+  "owner_authorized_temporary_phone_only_rule": true,
+  "temporary_rule_added_by_agent": false,
+  "awaiting_owner_terminal_step": false,
+  "production_source_changed": false,
+  "approved_voice_modified": false,
+  "owner_reported_rule_added_then_removed": true,
+  "after_removal_phone_tcp_probe_blocked": true
+}
