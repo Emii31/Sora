@@ -1,7 +1,7 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 47 — explicit note/reminder results match the phone voice protocol.
-- **Results**: 36 backend/qualifier tests, 26 Android units and one real Motorola embedded-route case passed. Task success/errors persist exact reply IDs for the unchanged native bridge. Typed commands unchanged; no model inference. Synthetic test packages removed without stopping the approved app.
+- **Phase**: Phase 48 — spoken task phrases installed; owner live dictation acceptance pending.
+- **Results**: 76 focused tests and real Motorola embedded-route qualification passed for note save/read/list, explicit timezone setup and relative reminders. Combined Phase 47/48 update installed with verified private backup, same package/signer, all 28 native voice libraries/model manifest unchanged and exact data/history/core preservation checks passing. Long speech is an announced preview; full notes remain intact.
 - **Limitations**: No new microphone/voice-quality audition. Android debug 16 KB library-alignment warning recorded; this Motorola uses 4 KB pages. Final release packaging must resolve alignment without silently changing the approved voice.
-- **Next action**: Phase 48 — speech-friendly explicit note/reminder phrases, then controlled promotion. Phase 47 is source/device-qualified in disposable apps, not yet installed in daily phone app. Phase 46 memory editor is installed. No final visual redesign. Wi-Fi/multi-device/desktop remain deferred.
+- **Next action**: Owner hold-to-talk note save/read check (question pending). Phone was being used in another app after installation; do not keep taking foreground or start its microphone automatically. After acceptance, Phase 49 integrates explicit native background-reminder controls/delivery in the daily voice app. Phase 46 memory editor is installed. No final visual redesign. Wi-Fi/multi-device/desktop remain deferred.

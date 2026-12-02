@@ -44,6 +44,9 @@ def _execute(text):
             return {"reply": f"Updated “{note['title']}”.", "note": note}
     if content.strip() or command in {"add", "edit"}:
         abort(400, description=HELP)
+    if command == "read-title" and arguments:
+        note = notes_api.get_personal_note_by_title(arguments)
+        return {"reply": f"{note['title']}\n\n{note['content']}", "note": note}
     fields = arguments.split()
     if command == "list" and len(fields) <= 1:
         page = notes_api.get_personal_notes(fields[0] if fields else "0")

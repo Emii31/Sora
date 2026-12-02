@@ -23,6 +23,17 @@ def completed_task_reply(text, handler, *, has_attachment, remote_launcher):
     reply = payload.get("reply") if response.status_code < 400 else payload.get("error")
     if not isinstance(reply, str) or not reply.strip():
         return response
+    original_reply = reply
+    # The approved bridge caps a single audio turn at 30 seconds. Do not feed
+    # whole long notes/lists into it; mark a bounded preview without editing data.
+    if len(reply) > 220 or len(reply.split()) > 32:
+        prefix = ' '.join(reply.split()[:24])[:180]
+        if len(prefix) == 180 and ' ' in prefix:
+            prefix = prefix.rsplit(' ', 1)[0]
+        reply = 'A short preview: ' + prefix + "... I've read only the beginning."
+        if response.status_code >= 400:
+            prefix = ' '.join(original_reply.split()[:18])[:140]
+            reply = "I couldn't complete that task. " + prefix + '... Use a more specific request.'
     turn_id = "voice_task_" + uuid4().hex
     try:
         storage.append_voice_exchange(turn_id, text, reply,
@@ -32,6 +43,8 @@ def completed_task_reply(text, handler, *, has_attachment, remote_launcher):
     # HTTP 200 acknowledges a completed spoken exchange, not successful task work.
     # Retain the task status and payload so failures cannot masquerade as success.
     result = jsonify({**payload, "msg_id": turn_id, "reply": reply,
-                      "task_status": response.status_code, "voice_task": True})
+                      "task_status": response.status_code, "voice_task": True,
+                      "spoken_preview": reply != original_reply,
+                      **({"task_reply": original_reply} if reply != original_reply else {})})
     result.headers["Cache-Control"] = "no-store"
     return result

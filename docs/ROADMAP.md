@@ -136,3 +136,7 @@ Daily phone app received the qualified saved-memory editor through a same-identi
 ## Phone-only phase 47 — 2026-12-03
 
 Existing note/reminder commands now persist completed spoken results compatible with the approved native bridge. Source/backend and disposable embedded Motorola HTTP qualification passed; daily-app promotion pending. Next add speech-friendly explicit phrases rather than require slash commands/newlines, then promote together. No new voice auditions or final design. Notification delivery is distinct from successful scheduling.
+
+## Phone-only phase 48 — 2026-12-03
+
+Explicit spoken notes, timezone setup and relative reminders are now source/device-qualified and installed through a preserved-voice/data update. 76 tests and real embedded route qualification passed; owner live note dictation acceptance pending. Native microphone/voice binaries unchanged. Next Phase 49 integrates explicit daily-app background-reminder controls/delivery, using existing qualified consumer without final app redesign. Scheduling is not notification delivery. Do not resume voice auditions, Wi-Fi or multi-device work.

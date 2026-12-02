@@ -64,7 +64,8 @@ def test_voice_reminder_uses_real_store_and_reports_missing_timezone(phone):
 def test_failed_task_is_spoken_as_error_without_claiming_success(phone):
     client, headers = phone
     result, _ = saved_reply(client, headers, voice(client, headers, "/note add Missing body"))
-    assert result["task_status"] == 400 and result["error"] == result["reply"]
+    assert result["task_status"] == 400 and result["error"] == result["task_reply"]
+    assert result["spoken_preview"] is True and result["reply"].startswith("I couldn't complete that task.")
     assert client.get("/api/notes", headers=headers).json["notes"] == []
 
 
@@ -97,7 +98,7 @@ def test_history_failure_never_reexecutes_or_claims_task_was_undone(phone, monke
 
 def test_forbidden_task_response_stays_forbidden_without_history(phone, monkeypatch):
     client, headers = phone
-    monkeypatch.setattr(app, "note_chat_response", lambda *a, **k: ({"error": "Denied"}, 403))
+    monkeypatch.setattr("notes_chat.note_chat_response", lambda *a, **k: ({"error": "Denied"}, 403))
     result = voice(client, headers, "/note list")
     assert result.status_code == 403 and result.json == {"error": "Denied"}
     assert client.get("/api/chat/history", headers=headers).json == []

@@ -52,13 +52,22 @@ public class VoiceTaskCommandInstrumentedTest {
         JSONObject note=voice("/note add Synthetic tea\nRemember green tea.",token);assertEquals(200,note.getInt("task_status"));
         JSONObject read=voice("/note read "+note.getJSONObject("note").getString("id"),token);
         assertTrue(read.getString("reply").contains("Remember green tea."));
-        JSONObject invalid=voice("/note add Missing body",token);assertEquals(400,invalid.getInt("task_status"));assertEquals(invalid.getString("error"),invalid.getString("reply"));
+        JSONObject invalid=voice("/note add Missing body",token);assertEquals(400,invalid.getInt("task_status"));
+        assertEquals(invalid.getString("error"),invalid.getString("task_reply"));assertTrue(invalid.getBoolean("spoken_preview"));
+        assertTrue(invalid.getString("reply").startsWith("I couldn't complete that task."));
         assertEquals(200,voice("/reminder timezone Asia/Dhaka",token).getInt("task_status"));
         JSONObject reminder=voice("Remind me tomorrow at 9 AM to drink tea",token);
         assertEquals(200,reminder.getInt("task_status"));assertEquals("drink tea",reminder.getJSONObject("reminder").getString("title"));
         assertEquals(1,request("/api/reminders",null,token,null).getJSONArray("reminders").length());
+        JSONObject spoken=voice("Save a note titled Shopping saying Buy green tea.",token);
+        assertEquals(200,spoken.getInt("task_status"));
+        assertEquals("Shopping: Buy green tea.",voice("Read my note titled shopping.",token).getString("reply"));
+        assertTrue(voice("Show my notes.",token).getString("reply").contains("Shopping"));
+        assertEquals(200,voice("Set my reminder timezone to asia dhaka.",token).getInt("task_status"));
+        assertEquals(200,voice("Remind me in two minutes to drink tea",token).getInt("task_status"));
         JSONObject report=new JSONObject().put("real_android_embedded_routes",true).put("exact_bridge_reply_ids",true)
             .put("note_saved_and_read",true).put("task_validation_error_preserved",true).put("natural_reminder_saved",true)
+            .put("spoken_note_phrases",true).put("spoken_timezone_and_relative_reminder",true)
             .put("separate_loopback_port",15047).put("microphone_or_voice_model_used",false).put("real_owner_data_accessed",false);
         try(FileOutputStream out=new FileOutputStream(new File(c.getFilesDir(),"voice-task-report.json"))){out.write(report.toString().getBytes(StandardCharsets.UTF_8));}
     }

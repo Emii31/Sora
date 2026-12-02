@@ -1,0 +1,8 @@
+{
+  "app.py": true,
+  "voice_task_commands.py": true,
+  "spoken_tasks.py": true,
+  "notes_api.py": true,
+  "notes_chat.py": true,
+  "reminders_chat.py": true
+}

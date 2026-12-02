@@ -131,6 +131,19 @@ def get_personal_note(note_id):
     return dict(row)
 
 
+def get_personal_note_by_title(title):
+    """Resolve an exact title (ASCII case insensitive); never choose duplicates."""
+    if not isinstance(title, str) or not 1 <= len(title) <= 120 or not title.isprintable():
+        abort(400, description="Use the exact note title.")
+    with _notes_db() as conn:
+        rows = conn.execute("SELECT id FROM notes WHERE title = ? COLLATE NOCASE LIMIT 2", (title,)).fetchall()
+        if not rows:
+            abort(404)
+        if len(rows) != 1:
+            abort(409, description="More than one note has this title. Choose a note by its ID from /note list.")
+        return dict(_find_note(conn, rows[0]["id"]))
+
+
 def _find_note(conn, note_id):
     row = conn.execute(
         "SELECT id, title, content, created_at, revision FROM notes WHERE id = ?", (note_id,),

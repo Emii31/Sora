@@ -23,6 +23,27 @@ def is_reminder_command(text):
 
 
 def natural(text):
+    relative = re.fullmatch(r"remind me in (\d{1,4}|[a-z]+) (minutes?|hours?) to (.+)", text, re.I)
+    if relative:
+        word, unit, title = relative.groups()
+        counts = dict(zip(('one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'), range(1,13)))
+        count = int(word) if word.isascii() and word.isdecimal() else counts.get(word.lower(), 0)
+        minutes = count * (60 if unit.lower().startswith('hour') else 1)
+        if not 1 <= minutes <= 1440:
+            raise reminders.ReminderError("Use a duration from 1 minute to 24 hours.")
+        zone = user_settings.get().get("timezone")
+        if not zone:
+            raise reminders.ReminderError('Set your timezone first. Say "Set my reminder timezone to Asia/Dhaka".')
+        try:
+            due = reminders.utc_now() + timedelta(minutes=minutes)
+            # Existing schedules have minute precision. Never round a relative deadline early.
+            rounded = due.replace(second=0, microsecond=0)
+            if rounded < due:
+                rounded += timedelta(minutes=1)
+            local = rounded.astimezone(ZoneInfo(zone))
+        except (ValueError, ZoneInfoNotFoundError):
+            raise reminders.ReminderError("Set a valid IANA timezone before saving a reminder.") from None
+        return reminders_api.store().create(title, local.strftime('%Y-%m-%d %H:%M'), zone, fold=local.fold)
     match = re.fullmatch(r"remind me (today|tomorrow) at (\d{1,2})(?::(\d{2}))?\s*(am|pm) to (.+)", text, re.I)
     if not match:
         raise reminders.ReminderError("Please specify today or tomorrow, a time with AM/PM, and what to remember. " + HELP)
