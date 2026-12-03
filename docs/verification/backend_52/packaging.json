@@ -1,0 +1,4 @@
+{
+  "wake_libraries_in_test_apk_only": true,
+  "production_apk_wake_libraries_absent": true
+}

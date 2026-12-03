@@ -1,0 +1,129 @@
+{
+  "ok": true,
+  "model_load_ms": 733,
+  "pss_before_kib": 56749,
+  "pss_with_model_kib": 184322,
+  "pss_delta_kib": 127573,
+  "decode_wall_ms": 1902,
+  "decode_cpu_ms": 1868,
+  "audio_seconds": 56.071999999999996,
+  "wall_realtime_factor": 0.03392067341988872,
+  "cases": [
+    {
+      "case": "wake_us",
+      "expected": 1,
+      "detected": 1,
+      "wall_ms": 156,
+      "cpu_ms": 138,
+      "audio_seconds": 3.351375
+    },
+    {
+      "case": "wake_gb",
+      "expected": 1,
+      "detected": 1,
+      "wall_ms": 109,
+      "cpu_ms": 109,
+      "audio_seconds": 3.3616875
+    },
+    {
+      "case": "sarah",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 109,
+      "cpu_ms": 107,
+      "audio_seconds": 3.3746875
+    },
+    {
+      "case": "sorry",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 108,
+      "cpu_ms": 107,
+      "audio_seconds": 3.356375
+    },
+    {
+      "case": "sore",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 107,
+      "cpu_ms": 105,
+      "audio_seconds": 3.36425
+    },
+    {
+      "case": "sir",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 105,
+      "cpu_ms": 104,
+      "audio_seconds": 3.247625
+    },
+    {
+      "case": "hello",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 116,
+      "cpu_ms": 115,
+      "audio_seconds": 3.528875
+    },
+    {
+      "case": "long_phrase",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 146,
+      "cpu_ms": 145,
+      "audio_seconds": 4.466
+    },
+    {
+      "case": "quoted",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 129,
+      "cpu_ms": 128,
+      "audio_seconds": 4.0045
+    },
+    {
+      "case": "other_assistant",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 125,
+      "cpu_ms": 124,
+      "audio_seconds": 3.4
+    },
+    {
+      "case": "silence",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 154,
+      "cpu_ms": 153,
+      "audio_seconds": 4
+    },
+    {
+      "case": "noise",
+      "expected": 0,
+      "detected": 0,
+      "wall_ms": 102,
+      "cpu_ms": 101,
+      "audio_seconds": 3
+    },
+    {
+      "case": "mixed_stream",
+      "expected": 2,
+      "detected": 2,
+      "wall_ms": 436,
+      "cpu_ms": 432,
+      "audio_seconds": 13.616625
+    }
+  ],
+  "microphone_permission_granted": false,
+  "real_audio_recorded": false,
+  "voice_or_owner_data_accessed": false,
+  "continuous_real_wake_or_battery_proven": false,
+  "all_expected_results_matched": true,
+  "daily_apk_unchanged_and_not_stopped": true,
+  "test_packages_removed": true,
+  "apk_hashes": {
+    "com.miru.companion": "cd52639132d45f877dbb5c62aac0370aa7e38fcf85aea34b88290e076ba98f8e",
+    "com.miru.companion.test": "459084c93645652b0ffb142e41749a271d167f6f99134bf47b7798822a3a670f"
+  },
+  "payload_sha256": "d2613ee88d7c4956175524b7ae41191696e8385a56a4d4220ae6d2d331d9a809"
+}

@@ -231,3 +231,7 @@ Make the existing exact saved-contact draft workflow reachable through bounded s
 ## 2026-12-04 — Separate wake readiness from speech capability
 
 The Motorola's on-device service/offline-English metadata is available without recording or granting a microphone permission. This proves capability advertisement only. Do not implement an always-restarting platform SpeechRecognizer loop: Android documents that API as unsuitable for continuous recognition. Reuse/audit the existing local Vosk wake grammar/model before new training, retain the accepted utterance recognizer and speaking voice, and qualify wake behavior with synthetic audio first. Any real hands-free microphone mode must be explicitly owner-enabled with lifecycle/stop and background constraints addressed; no default-assistant, cloud, model-download or daily-app change in this assessment.
+
+## 2026-12-04 — Qualify wake separately; foreground lifecycle first
+
+Existing Vosk model/grammar passed 13 phone synthetic cases at well below realtime decode cost without touching the daily app. Use that measured component for an explicit foreground-only integration before any background microphone service. Retain accepted Small utterance recognition/Sopro output, pause wake during replies, and stop on leaving/account/permission changes. New wake natives/models must be supplemental and reviewed, preserving all existing approved binary/model bytes; never silently relax updater preservation. Synthetic throughput/PSS is not an all-day battery or real-speaker acceptance claim.

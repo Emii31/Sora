@@ -12,5 +12,6 @@ Current phone-only checkpoints:
 - [Phase 49](PHASE_BACKEND_49.md) — Owner-controlled phone reminder wake/delivery; activation/device limitations tracked separately.
 - [Phase 50](PHASE_BACKEND_50.md) — Voice prepares saved-contact drafts for explicit native review; owner acceptance tracked separately.
 - [Phase 51](PHASE_BACKEND_51.md) — No-microphone platform speech capability assessment; wake remains unimplemented in daily app.
+- [Phase 52](PHASE_BACKEND_52.md) — Synthetic offline phone wake component qualified; no daily listening activation.
 
 See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next authorized work and deferred tracks.

@@ -148,6 +148,26 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
+// Explicit diagnostic build only: no wake library/model enters a daily APK.
+def wakeProbeDir = providers.gradleProperty('soraWakeProbeDir').orNull
+if (wakeProbeDir) {
+    def pinnedWakeArtifacts = [
+        'vosk-android-0.3.75.aar': 'ab2f8b91ac8051561aa325546b35fed9a68b36b8121bac5c6fb927525c4adfad',
+        'jna-5.18.1.aar': '7f053e3ec99e14dd71259c82c1c8a02738d64a13c31226b2acc170f3060951e0'
+    ]
+    pinnedWakeArtifacts.each { name, expected ->
+        def artifact = new File(wakeProbeDir, name)
+        if (!artifact.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString() != expected) {
+            throw new GradleException('Missing or changed pinned wake-probe dependency: ' + name)
+        }
+    }
+    android.sourceSets.androidTest.java.srcDir('src/wakeProbe/java')
+    dependencies {
+        androidTestImplementation files(new File(wakeProbeDir, 'vosk-android-0.3.75.aar'))
+        androidTestImplementation files(new File(wakeProbeDir, 'jna-5.18.1.aar'))
+    }
+}
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {
