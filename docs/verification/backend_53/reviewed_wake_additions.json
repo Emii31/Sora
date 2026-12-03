@@ -1,0 +1,7 @@
+{
+  "libraries": {
+    "lib/arm64-v8a/libvosk.so": "06965ebb4e5eb3a9e4a815755e178d9553392e3fe8d3d368ac46952ad3694173",
+    "lib/arm64-v8a/libjnidispatch.so": "ddfc6c965bbe366615c000ec1f06552ddf0bb2b4f9d921d0bff8c75b3cb2ca4c"
+  },
+  "model_manifest_sha256": "3c093290c6e03700245f7fce82d9217698dbee8f5b9442fee5aed1a4d99b4ac9"
+}

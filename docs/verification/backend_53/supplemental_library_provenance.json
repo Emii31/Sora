@@ -1,0 +1,8 @@
+{
+  "jna_source_aar_sha256": "7f053e3ec99e14dd71259c82c1c8a02738d64a13c31226b2acc170f3060951e0",
+  "source_library_sha256": "abc26e994517bcaa3309acdb0a27373864086c7569c89d3087b8626fada9ef06",
+  "transformation": "NDK 27.3.13750724 llvm-strip --strip-unneeded",
+  "packaged_library_sha256": "ddfc6c965bbe366615c000ec1f06552ddf0bb2b4f9d921d0bff8c75b3cb2ca4c",
+  "independent_transformation_matches_packaged": true,
+  "vosk_matches_pinned_aar_library_exactly": true
+}

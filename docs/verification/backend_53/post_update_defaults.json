@@ -1,0 +1,8 @@
+{
+  "owner_reminder_opt_in_preserved": true,
+  "reminder_service_observed": true,
+  "wake_model_not_extracted_before_owner_enable": true,
+  "assistant_enabled_hands_free": false,
+  "assistant_changed_permissions": false,
+  "new_reminder_delivery_tested": false
+}

@@ -98,3 +98,37 @@ def test_failed_recognition_transfer_checksum_never_replaces_old_model(tmp_path,
     with pytest.raises(RuntimeError,match='checksum failed'):update.replace_asr_weight(weights)
     assert not any('mv' in call.args for call in control.call_args_list)
     assert run.call_args.args[0][-3:-1]==['rm','-f']
+
+
+def test_wake_additions_require_exact_review_and_cannot_replace_voice(candidates,tmp_path):
+    import hashlib,json
+    old,new=candidates
+    libraries={'lib/arm64-v8a/libvosk.so':b'approved wake','lib/arm64-v8a/libjnidispatch.so':b'approved jna'}
+    model=b'public model';metadata=json.dumps({'version':1,'model':'vosk-model-small-en-us-0.15',
+        'files':{'am/final.mdl':{'size':len(model),'sha256':hashlib.sha256(model).hexdigest()}}}).encode()
+    def candidate(voice=b'approved',bad_model=False):
+        apk(new,lib=voice)
+        with zipfile.ZipFile(new,'a') as z:
+            for name,data in libraries.items():z.writestr(name,data)
+            z.writestr('assets/foreground-wake/manifest.json',metadata)
+            z.writestr('assets/foreground-wake/model/am/final.mdl',b'bad' if bad_model else model)
+    approved=tmp_path/'wake.json';approved.write_text(json.dumps({'libraries':{k:hashlib.sha256(v).hexdigest() for k,v in libraries.items()},'model_manifest_sha256':hashlib.sha256(metadata).hexdigest()}))
+    candidate()
+    with pytest.raises(ValueError,match='unreviewed native'):update.validate(new,old,Path('aapt'),Path('signer'))
+    assert update.validate(new,old,Path('aapt'),Path('signer'),wake_additions=approved)==1
+    candidate(voice=b'changed voice')
+    with pytest.raises(ValueError,match='approved native'):update.validate(new,old,Path('aapt'),Path('signer'),wake_additions=approved)
+    candidate(bad_model=True)
+    with pytest.raises(ValueError,match='checksum'):update.validate(new,old,Path('aapt'),Path('signer'),wake_additions=approved)
+    candidate()
+    with pytest.raises(ValueError,match='Do not combine'):update.validate(new,old,Path('aapt'),Path('signer'),asr_model=tmp_path/'unused',wake_additions=approved)
+
+
+def test_existing_wake_assets_cannot_silently_change(candidates):
+    import hashlib,json
+    old,new=candidates;data=b'pinned';meta=json.dumps({'files':{'x':{'size':len(data),'sha256':hashlib.sha256(data).hexdigest()}}}).encode()
+    for file in [old,new]:
+        with zipfile.ZipFile(file,'a') as z:
+            z.writestr('assets/foreground-wake/manifest.json',meta)
+            z.writestr('assets/foreground-wake/model/x',data if file==old else b'changed')
+    with pytest.raises(ValueError,match='Existing wake model asset'):update.validate(new,old,Path('aapt'),Path('signer'))

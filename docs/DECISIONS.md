@@ -235,3 +235,7 @@ The Motorola's on-device service/offline-English metadata is available without r
 ## 2026-12-04 — Qualify wake separately; foreground lifecycle first
 
 Existing Vosk model/grammar passed 13 phone synthetic cases at well below realtime decode cost without touching the daily app. Use that measured component for an explicit foreground-only integration before any background microphone service. Retain accepted Small utterance recognition/Sopro output, pause wake during replies, and stop on leaving/account/permission changes. New wake natives/models must be supplemental and reviewed, preserving all existing approved binary/model bytes; never silently relax updater preservation. Synthetic throughput/PSS is not an all-day battery or real-speaker acceptance claim.
+
+## 2026-12-04 — Foreground wake owns a separate bounded microphone session
+
+Wake requires explicit Enable and active foreground owner session; do not persist or auto-enable it. Pause/close capture before submitting original bounded PCM through the approved utterance bridge, resume only after successful reply or no-speech result, and stop on navigation/session/permission/audio-call failure. Vosk command text is endpoint evidence only, never task input. Public wake model and Vosk/JNA are supplemental opt-in debug assets; reviewed addition hashes cannot authorize any replacement of existing voice/native/model bytes. All-day/screen-off microphone and battery are separate unqualified work.

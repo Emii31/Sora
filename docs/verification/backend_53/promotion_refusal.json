@@ -1,0 +1,10 @@
+{
+  "installed": false,
+  "reason": "Private backup tar checksum mismatch; updater refused before installation",
+  "existing_daily_apk_sha256": "baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e",
+  "existing_daily_apk_independently_verified_unchanged": true,
+  "existing_app_reopened_by_failure_handler": true,
+  "private_backup_file_mode": "0600",
+  "backup_verified": false,
+  "raw_backup_or_private_content_committed": false
+}

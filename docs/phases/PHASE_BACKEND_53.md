@@ -1,0 +1,25 @@
+# Phase 53 — Explicit foreground hands-free conversation
+
+2026-12-04. Status: implemented awaiting owner live verification. Baseline: f516ac20a0962ba3a9c450f790b071de7baf69ee. Phone synthetic wake component passed 13 cases at RTF .03392. Existing ASR/Sopro voice/task behavior must remain intact.
+
+Build an optional debug/daily prototype that listens for the existing Hey Sora wake only after owner Enable while the voice screen is foreground. Capture one bounded command after the wake/pause cue, use Vosk only for endpointing (never authoritative command text), then send original PCM through the unchanged accepted Small→chat/task→Sopro protocol. Close microphone during reply; resume wake after completion. Pause/leave/account/permission/audio-call conditions stop listening, without auto-resume or background microphone. No new foreground service, default-assistant replacement or final visual design. This is foreground-only, not all-day/screen-off hands-free support.
+
+Supplemental wake libraries/model are opt-in debug build inputs. Preserve all 28 existing native bytes and complete approved model manifest. Extend the guarded updater only through an explicit reviewed allowance for exactly the pinned Vosk/JNA additions and hashed wake assets; default preservation stays strict, no combined ASR replacement. Verify the actual runtime decoder/command gate with synthetic audio and refusal/lifecycle tests before a private-backup daily update. Owner must explicitly enable the new microphone mode and do one real wake/reply acceptance test; never activate it for them. Keep peer/desktop/final design deferred.
+
+Current work: phase-start backups under `/mnt/data/Companion/recovery/backend_53/before/`. Public-weight manifest generated from the reused model; weights stay outside Git. No daily app change or new recording yet.
+
+## Synthetic runtime qualification — passed
+
+Optional runtime/test APK build and 26 Android JVM tests passed (Gradle exit 0). The real production Engine passed all 13 synthetic Motorola wake cases using natural endpoints without final-result flushing; command speech endpoint and silence were verified. An otherwise valid synthetic account with denied microphone permission produced refusal before public-model extraction; disabled extraction and decoder close/reuse rejection also passed. No microphone permission, owner audio/data/model access, or daily-app stop/change occurred. Disposable packages were removed and daily APK fingerprint matched. Evidence: `docs/verification/backend_53/motorola_runtime.json`.
+
+Preflight updater suite: 12 passed. Explicit reviewed wake additions are bound to the pinned AARs and signed public asset manifest; independent NDK 27.3 `llvm-strip --strip-unneeded` output exactly reproduced packaged JNA bytes, while Vosk matches its pinned AAR library directly. This is recorded in `supplemental_library_provenance.json`; no existing binary replacement is authorized. Daily candidate build is in progress. Phone foreground availability and owner-enabled actual wake/reply test remain pending.
+
+## Daily candidate preservation — passed
+
+Daily build exited 0. Candidate SHA-256 `9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae` retains the exact package/signer, all 28 pre-existing native libraries and approved voice model manifest; only two reviewed supplemental wake natives and hashed public wake assets are added. Owner made the phone available; guarded private-backup promotion is in progress. No listening has been enabled by assistant.
+
+## 2026-12-04 — Phase 53 guarded daily deployment passed; owner wake acceptance pending
+
+One bounded fresh retry passed the unchanged full private backup checksum guard; no check was weakened. Initial mismatch cause was not established (immutable public-model direct/pipeline tar checks matched). In-place update exited 0: exact package/signer, all 28 existing native libraries and approved voice manifest preserved; only two explicitly reviewed supplemental wake natives/public assets added. Private data was identical immediately after install, and account/history/core matched after startup. Voice bridge ready. Read-only checks confirmed reminder opt-in/service preserved and no wake-model extraction before owner Enable. No uninstall, data clear, permission grant or assistant microphone activation. Candidate/installed SHA-256: `9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae`.
+
+Evidence: `docs/verification/backend_53/promotion.json`, `post_update_defaults.json`, `motorola_runtime.json`, `candidate_preflight.json`, `reviewed_wake_additions.json`, `supplemental_library_provenance.json`. The first refused attempt is retained in `promotion_refusal.json`; unverified and verified private archives remain owner-only outside Git. Build, 26 JVM tests, 12 preflight tests, production-decoder synthetic cases and preservation checks passed. Owner-enabled real wake/reply test requested and pending. No all-day/screen-off, battery, barge-in or live wake accuracy claim.

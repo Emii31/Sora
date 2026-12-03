@@ -15,3 +15,5 @@ Current phone-only checkpoints:
 - [Phase 52](PHASE_BACKEND_52.md) — Synthetic offline phone wake component qualified; no daily listening activation.
 
 See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next authorized work and deferred tracks.
+
+- [Phase 53](PHASE_BACKEND_53.md) — Explicit foreground hands-free wake, preserved approved voice; owner activation/acceptance tracked separately.

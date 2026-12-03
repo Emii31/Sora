@@ -39,10 +39,14 @@ public final class PushToTalkProbeActivity extends Activity {
     private Button talk;
     private Button restartVoice;
     private Button importModels;
+    private Button handsFree;
+    private ForegroundWakeInput wakeInput;
+    private volatile boolean handsFreeEnabled;
+    private volatile long wakeGeneration;
     private DebugVoiceRuntime runtime;
     private Capture capture;
-    private boolean foreground;
-    private boolean ready;
+    private volatile boolean foreground;
+    private volatile boolean ready;
     private boolean installingModels;
     private boolean microphoneDenied;
 
@@ -88,6 +92,7 @@ public final class PushToTalkProbeActivity extends Activity {
             Button button = new Button(this);
             button.setText(memory ? "Memory" : "Conversation");
             button.setOnClickListener(view -> {
+                stopHandsFree();
                 cancelCapture();
                 SavedCompanionView.show(this, savedViewExecutor, memory);
             });
@@ -100,6 +105,10 @@ public final class PushToTalkProbeActivity extends Activity {
         Button phoneRequests=new Button(this);phoneRequests.setText("Phone requests");
         phoneRequests.setOnClickListener(v->{cancelCapture();startActivity(new Intent(this,PhoneRequestsActivity.class));});
         layout.addView(phoneRequests,new LinearLayout.LayoutParams(-1,-2));
+        handsFree=new Button(this);handsFree.setText("Enable hands-free (screen open)");
+        handsFree.setVisibility(BuildConfig.SORA_WAKE?android.view.View.VISIBLE:android.view.View.GONE);
+        handsFree.setEnabled(false);handsFree.setOnClickListener(v->toggleHandsFree());
+        layout.addView(handsFree,new LinearLayout.LayoutParams(-1,-2));
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
@@ -142,6 +151,50 @@ public final class PushToTalkProbeActivity extends Activity {
 
     private void cancelCapture() {
         if (capture != null) capture.cancelled = true;
+    }
+
+    private void stopHandsFree(){
+        handsFreeEnabled=false;wakeGeneration++;
+        ForegroundWakeInput previous=wakeInput;wakeInput=null;if(previous!=null)previous.close();
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if(handsFree!=null)handsFree.setText("Enable hands-free (screen open)");
+        if(talk!=null)talk.setEnabled(ready && capture==null);
+    }
+    private void toggleHandsFree(){
+        if(handsFreeEnabled){stopHandsFree();status.setText("Hands-free paused. Hold to talk.");return;}
+        if(!BuildConfig.SORA_WAKE || !foreground || !ready || runtime==null || capture!=null)return;
+        if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO},100);return;
+        }
+        handsFreeEnabled=true;long generation=++wakeGeneration;String nonce=runtime.nonce;
+        talk.setEnabled(false);handsFree.setText("Pause hands-free");
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        try{
+            wakeInput=ForegroundWakeInput.create(this,new ForegroundWakeInput.Listener(){
+                public boolean active(){return handsFreeEnabled && generation==wakeGeneration && foreground && ready && runtime!=null && runtime.nonce.equals(nonce) && !isDestroyed();}
+                public void state(String value){runOnUiThread(()->{if(active())status.setText(value);});}
+                public void wake(){runOnUiThread(()->{if(active()){status.setText("Listening… speak your request now.");talk.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);}});}
+                public void clip(byte[] body){runOnUiThread(()->{
+                    if(!active() || capture!=null || wakeInput==null || !wakeInput.active())return;
+                    ForegroundWakeInput source=wakeInput;Capture session=new Capture(nonce);
+                    session.releaseNanos=System.nanoTime();
+                    Intent battery=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                    if(battery!=null)session.releasePlugged=battery.getIntExtra(BatteryManager.EXTRA_PLUGGED,-1);
+                    capture=session;status.setText("Processing on this phone. Microphone paused.");
+                    captureExecutor.execute(()->{
+                        String message=source.active()?sendClip(session,body):"Hands-free paused";
+                        runOnUiThread(()->{
+                            if(capture==session){capture=null;talk.setEnabled(ready&&!handsFreeEnabled);}
+                            if(active() && wakeInput==source){
+                                if(message.startsWith("Sora replied.") || message.startsWith("No clear speech."))source.resume();
+                                else{stopHandsFree();status.setText(message+". Review saved tasks before retrying.");}
+                            }
+                        });
+                    });
+                });}
+                public void failed(){runOnUiThread(()->{if(generation==wakeGeneration){stopHandsFree();status.setText("Hands-free paused. Check microphone access, then enable again.");}});}
+            });
+        }catch(Exception|LinkageError error){stopHandsFree();status.setText("Hands-free unavailable. Hold to talk still works.");}
     }
 
     @Override
@@ -241,8 +294,9 @@ public final class PushToTalkProbeActivity extends Activity {
         runOnUiThread(() -> {
             if (runtime != next) return;
             ready = true;
+            handsFree.setEnabled(BuildConfig.SORA_WAKE);
             restartVoice.setEnabled(true);
-            talk.setEnabled(true);
+            talk.setEnabled(!handsFreeEnabled);
             status.setText(microphoneDenied
                     ? "Allow microphone access in Android app settings to talk."
                     : "Hold the button while speaking. Release to send.");
@@ -281,6 +335,7 @@ public final class PushToTalkProbeActivity extends Activity {
     @Override
     protected void onPause() {
         foreground = false;
+        stopHandsFree();
         cancelCapture();
         super.onPause();
     }
@@ -297,7 +352,9 @@ public final class PushToTalkProbeActivity extends Activity {
     }
 
     private void stopVoice() {
+        stopHandsFree();
         ready = false;
+        if(handsFree!=null)handsFree.setEnabled(false);
         talk.setEnabled(false);
         DebugVoiceRuntime previous = runtime;
         runtime = null;
@@ -371,7 +428,7 @@ public final class PushToTalkProbeActivity extends Activity {
         runOnUiThread(() -> {
             if (capture == session && !isDestroyed()) {
                 capture = null;
-                talk.setEnabled(ready);
+                talk.setEnabled(ready&&!handsFreeEnabled);
                 if (ready && runtime != null && runtime.nonce.equals(session.nonce)) status.setText(message);
             }
         });

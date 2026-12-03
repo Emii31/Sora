@@ -1,8 +1,9 @@
 """Promote a same-identity debug phone update with a verified private backup.
 
-Only the existing approved phone app is eligible. All native libraries and
-synthesis models must match its saved APK. An explicit ASR-only weight/manifest
-replacement is separately verified. Never uninstall, clear data or change networks.
+Only the existing approved phone app is eligible. Every existing native library
+and synthesis model must match its saved APK. Explicit ASR-only replacement or
+supplemental pinned wake additions are separately reviewed and cannot be combined.
+Never uninstall, clear data or change networks.
 """
 import argparse
 import hashlib
@@ -44,7 +45,7 @@ def asr_metadata(apk):
         return json.loads(archive.read('assets/debug-voice-models.json'))['whisper.bin']
 
 
-def validate(candidate,previous,aapt,signer,asr_model=None):
+def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None):
     versions=[];certs=[]
     for path in (previous,candidate):
         metadata=command([str(aapt),'dump','badging',str(path)]).decode()
@@ -57,8 +58,39 @@ def validate(candidate,previous,aapt,signer,asr_model=None):
     with zipfile.ZipFile(previous) as old,zipfile.ZipFile(candidate) as new:
         libs=[name for name in old.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')]
         new_libs={name for name in new.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')}
-        if not libs or set(libs)!=new_libs or any(hashlib.sha256(old.read(name)).digest()!=hashlib.sha256(new.read(name)).digest() for name in libs):
+        if not libs or not set(libs)<=new_libs or any(hashlib.sha256(old.read(name)).digest()!=hashlib.sha256(new.read(name)).digest() for name in libs):
             raise ValueError('An approved native library changed or is missing')
+        extra=new_libs-set(libs)
+        wake_asset='assets/foreground-wake/manifest.json'
+        if wake_additions is not None:
+            if asr_model is not None:raise ValueError('Do not combine wake additions and ASR replacement')
+            approved=json.loads(Path(wake_additions).read_text())
+            allowed={'lib/arm64-v8a/libvosk.so','lib/arm64-v8a/libjnidispatch.so'}
+            if (set(approved)!={'libraries','model_manifest_sha256'} or set(approved['libraries'])!=allowed or extra!=allowed
+                    or any(not re.fullmatch('[a-f0-9]{64}',value) for value in approved['libraries'].values())
+                    or not re.fullmatch('[a-f0-9]{64}',approved['model_manifest_sha256'])
+                    or any(hashlib.sha256(new.read(name)).hexdigest()!=expected for name,expected in approved['libraries'].items())
+                    or hashlib.sha256(new.read(wake_asset)).hexdigest()!=approved['model_manifest_sha256']):
+                raise ValueError('Wake additions do not match the explicit reviewed manifest')
+            metadata=json.loads(new.read(wake_asset))
+            if metadata.get('version')!=1 or metadata.get('model')!='vosk-model-small-en-us-0.15' or not metadata.get('files'):
+                raise ValueError('Invalid supplemental wake model manifest')
+            for name,spec in metadata['files'].items():
+                if (not re.fullmatch('[A-Za-z0-9_./-]+',name) or '..' in name or name.startswith('/')
+                        or set(spec)!={'size','sha256'} or type(spec['size']) is not int or spec['size']<0):
+                    raise ValueError('Invalid supplemental wake asset')
+                data=new.read('assets/foreground-wake/model/'+name)
+                if len(data)!=spec['size'] or hashlib.sha256(data).hexdigest()!=spec['sha256']:
+                    raise ValueError('Supplemental wake model checksum failed')
+        elif extra:
+            raise ValueError('An unreviewed native library was added')
+        if wake_asset in old.namelist():
+            if old.read(wake_asset)!=new.read(wake_asset):raise ValueError('Existing wake model manifest changed')
+            for name in json.loads(old.read(wake_asset))['files']:
+                path='assets/foreground-wake/model/'+name
+                if old.read(path)!=new.read(path):raise ValueError('Existing wake model asset changed')
+        elif wake_asset in new.namelist() and wake_additions is None:
+            raise ValueError('Supplemental wake assets need explicit review')
         old_manifest=old.read('assets/debug-voice-models.json');new_manifest=new.read('assets/debug-voice-models.json')
         if asr_model is None:
             if old_manifest!=new_manifest:raise ValueError('The approved model manifest changed')
@@ -187,8 +219,8 @@ def replace_asr_weight(model):
         subprocess.run(['adb','-d','shell','run-as',PACKAGE,'rm','-f',staging],capture_output=True,timeout=15)
 
 
-def promote(candidate,previous,parent,aapt,signer,asr_model=None):
-    count=validate(candidate,previous,aapt,signer,asr_model)
+def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=None):
+    count=validate(candidate,previous,aapt,signer,asr_model,wake_additions)
     installed=adb('shell','pm','path',PACKAGE).decode().strip().removeprefix('package:')
     if not re.fullmatch(r'/data/app/[A-Za-z0-9_~/=.+-]+/base\.apk',installed):raise ValueError('Unexpected installed APK')
     if adb('shell','sha256sum',installed).decode().split()[0]!=digest(previous):raise ValueError('Installed APK changed; review again')
@@ -224,7 +256,9 @@ def promote(candidate,previous,parent,aapt,signer,asr_model=None):
     adb('shell','am','force-stop',PACKAGE);ready(False)
     return {'ok':True,'same_package_and_signer':True,'approved_native_library_count':count,
             'native_voice_libraries_and_model_manifest_identical':asr_model is None,
-            'all_native_libraries_identical':True,'all_non_asr_model_manifest_entries_identical':True,
+            'all_native_libraries_identical':wake_additions is None,'all_existing_native_libraries_identical':True,
+            'added_supplemental_wake_native_libraries':2 if wake_additions is not None else 0,
+            'all_non_asr_model_manifest_entries_identical':True,
             'asr_model_replaced':asr_model is not None,'asr_model_sha256':digest(asr_model) if asr_model is not None else None,
             'complete_private_backup_verified':True,
             'private_data_unchanged_immediately_after_install':True,'conversation_and_core_memory_preserved':True,
@@ -237,9 +271,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('candidate','previous','private-backup-parent','aapt','apksigner','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--replace-asr-model',type=Path,help='Explicitly replace recognition weights only, matching the candidate manifest; preserve all synthesis/native bytes')
+    parser.add_argument('--allow-wake-additions',type=Path,help='Explicit reviewed hashes for supplemental Vosk/JNA and wake assets only; every existing native/model byte must remain intact')
     parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     if not args.apply:parser.error('Explicit --apply is required after reviewing candidate and backup destination')
-    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model)
+    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model,args.allow_wake_additions)
     args.output.parent.mkdir(parents=True,exist_ok=True);text=json.dumps(result,indent=2)+'\n';args.output.write_text(text);print(text,end='')
 
 

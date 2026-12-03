@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "existing_native_libraries_identical": 28,
+  "supplemental_native_libraries": 2,
+  "approved_voice_model_manifest_identical": true,
+  "candidate_sha256": "9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae",
+  "previous_sha256": "baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e",
+  "same_package_signer_and_non_decreasing_version": true,
+  "public_wake_assets_match_reviewed_manifest": true,
+  "installed": false
+}
