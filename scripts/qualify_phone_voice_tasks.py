@@ -51,7 +51,8 @@ def qualify(apk, test_apk, aapt, logs):
         report = json.loads(adb('shell', 'run-as', TARGET, 'cat', 'files/voice-task-report.json'))
         checks = {'real_android_embedded_routes', 'exact_bridge_reply_ids', 'note_saved_and_read',
                   'task_validation_error_preserved', 'natural_reminder_saved',
-                  'spoken_note_phrases', 'spoken_timezone_and_relative_reminder'}
+                  'spoken_note_phrases', 'spoken_timezone_and_relative_reminder', 'ambiguous_note_dictation_not_executed',
+                  'note_field_punctuation_supported'}
         if (set(report) != checks | {'separate_loopback_port', 'microphone_or_voice_model_used', 'real_owner_data_accessed'}
                 or any(report[k] is not True for k in checks) or report['separate_loopback_port'] != 15047
                 or report['microphone_or_voice_model_used'] is not False or report['real_owner_data_accessed'] is not False):

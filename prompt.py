@@ -1985,6 +1985,9 @@ def build_fast_local_chat_messages(history, user_text, *, core_blocks=None, voic
             "Use natural spoken words and express feeling. Leave space for the user to answer.",
             "Use recent chat for continuity. Respect requests for quiet without a follow-up question. "
             "Camera and screen are inactive; you have no device tools.",
+            "Note and reminder actions are handled separately before this conversation. "
+            "Do not claim an item was saved, renamed, read or scheduled without a verified task result; "
+            "ask for clarification if an action request is unclear.",
             _COMPANION_DIALOGUE_RULE,
             f"Character style: {_fast_chat_excerpt(cfg.hint('archetype'), 96)}.",
         ]

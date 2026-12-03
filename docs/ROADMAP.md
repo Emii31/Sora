@@ -140,3 +140,11 @@ Existing note/reminder commands now persist completed spoken results compatible 
 ## Phone-only phase 48 — 2026-12-03
 
 Explicit spoken notes, timezone setup and relative reminders are now source/device-qualified and installed through a preserved-voice/data update. 76 tests and real embedded route qualification passed; owner live note dictation acceptance pending. Native microphone/voice binaries unchanged. Next Phase 49 integrates explicit daily-app background-reminder controls/delivery, using existing qualified consumer without final app redesign. Scheduling is not notification delivery. Do not resume voice auditions, Wi-Fi or multi-device work.
+
+## Phase 48 acceptance repair — 2026-12-03
+
+Owner live note test failed; hold Phase 49. Fix observed recognition/dispatch and misleading acknowledgement first. Verified source/device regression and selected measured Small recognition weights while preserving the approved speaking voice and native binaries. Guarded promotion and a fresh owner note test are required before claiming acceptance.
+
+## Phase 48 acceptance verified — 2026-12-03
+
+Real phone voice save and read accepted after Small ASR upgrade and field-punctuation repair. Actual task/store path verified; 114 tests and real Android regressions passed. Diagnostic recording deleted, approved synthesis/native binaries unchanged. Advance to Phase 49: owner-controlled reminder/companion background notifications using the existing service. Freeze voice tuning; keep final visual design, Wi-Fi/multi-device and desktop deferred.

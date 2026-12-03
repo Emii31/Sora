@@ -14,16 +14,20 @@ def handler_for(text):
         return notes_chat.note_chat_response
     if reminders_chat.is_reminder_command(text):
         return reminders_chat.reminder_chat_response
-    if re.match(r"(?:save (?:a )?note|(?:read|show) my note titled|(?:show|list) my notes)\b", text.strip(), re.I):
+    if re.match(r"(?:save (?:a )?note|(?:read|show) my note,?\s+title(?:d)?|(?:show|list) my notes)\b", text.strip(), re.I):
         return spoken_note_response
+    if re.match(r"(?:say|save)\b.{0,60}\bnote\b.{0,30}\btitle(?:d)?\b", text.strip(), re.I):
+        return unclear_note_response
+    if re.match(r"\d[\w.]*\s+title(?:d)?\b.+\b(?:saying|say)\s+\S", text.strip(), re.I):
+        return unclear_note_response
     if re.match(r"set my reminder timezone\b", text.strip(), re.I):
         return spoken_timezone_response
     return None
 
 
 def spoken_note_response(text, **options):
-    save = re.fullmatch(r"save (?:a )?note titled (.+?) saying (.+)", text.lstrip(), re.I | re.S)
-    read = re.fullmatch(r"(?:read|show) my note titled (.+?)[.!?]?", text.strip(), re.I)
+    save = re.fullmatch(r"save (?:a )?note,?\s+title(?:d)?[:,]?\s+(.+?)(?:,\s*|\s+)(?:saying|say)[:,]?\s+(.+)", text.lstrip(), re.I | re.S)
+    read = re.fullmatch(r"(?:read|show) my note,?\s+title(?:d)?[:,]?\s+(.+?)[.!?]?", text.strip(), re.I)
     listing = re.fullmatch(r"(?:show|list) my notes[.!?]?", text.strip(), re.I)
     if save:
         command = '/note add ' + save[1] + '\n' + save[2]
@@ -46,6 +50,10 @@ def spoken_note_response(text, **options):
         note = payload['note']
         payload['reply'] = note['title'] + ': ' + note['content']
     return jsonify(payload)
+
+
+def unclear_note_response(text, **options):
+    return jsonify({'kind': 'note_command', 'error': "I couldn't recognize the note request clearly, so I haven't saved anything. Please repeat the save command."}), 400
 
 
 def spoken_timezone_response(text, **options):

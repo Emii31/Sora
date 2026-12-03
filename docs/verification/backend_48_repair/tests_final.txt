@@ -1,0 +1,5 @@
+........................................................................ [ 62%]
+.....................s.....................                              [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_fast_local_chat.py:98: Set SORA_TEST_FAST_MEMORY=1 with local Ollama and qwen2.5:1.5b-instruct
+114 passed, 1 skipped in 16.93s

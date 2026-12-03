@@ -65,9 +65,17 @@ public class VoiceTaskCommandInstrumentedTest {
         assertTrue(voice("Show my notes.",token).getString("reply").contains("Shopping"));
         assertEquals(200,voice("Set my reminder timezone to asia dhaka.",token).getInt("task_status"));
         assertEquals(200,voice("Remind me in two minutes to drink tea",token).getInt("task_status"));
+        int before=request("/api/notes",null,token,null).getJSONArray("notes").length();
+        JSONObject unclear=voice("say we note title t time say by green t",token);
+        assertEquals(400,unclear.getInt("task_status"));assertTrue(unclear.getString("reply").contains("haven't saved anything"));
+        assertEquals(400,voice("7.Out title shopping saying buy guarantee",token).getInt("task_status"));
+        assertEquals(before,request("/api/notes",null,token,null).getJSONArray("notes").length());
+        assertEquals(200,voice("Read my note, title shopping",token).getInt("task_status"));
         JSONObject report=new JSONObject().put("real_android_embedded_routes",true).put("exact_bridge_reply_ids",true)
             .put("note_saved_and_read",true).put("task_validation_error_preserved",true).put("natural_reminder_saved",true)
             .put("spoken_note_phrases",true).put("spoken_timezone_and_relative_reminder",true)
+            .put("ambiguous_note_dictation_not_executed",true)
+            .put("note_field_punctuation_supported",true)
             .put("separate_loopback_port",15047).put("microphone_or_voice_model_used",false).put("real_owner_data_accessed",false);
         try(FileOutputStream out=new FileOutputStream(new File(c.getFilesDir(),"voice-task-report.json"))){out.write(report.toString().getBytes(StandardCharsets.UTF_8));}
     }

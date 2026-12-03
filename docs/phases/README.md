@@ -1,1 +1,13 @@
-- [PHASE 02B_3](phases/PHASE_02B_3.md) — Implemented
+# Phase records
+
+- [PHASE 02B_3](PHASE_02B_3.md) — Implemented (historical)
+
+Current phone-only checkpoints:
+
+- [Phase 45](PHASE_BACKEND_45.md) — Saved-memory correction qualified.
+- [Phase 46](PHASE_BACKEND_46.md) — Preserved-voice daily-app update.
+- [Phase 47](PHASE_BACKEND_47.md) — Task replies match the voice protocol.
+- [Phase 48](PHASE_BACKEND_48.md) — Spoken task phrases and initial deployment.
+- [Phase 48 repair](PHASE_BACKEND_48_REPAIR.md) — Actual phone note save/read accepted.
+
+See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next authorized work and deferred tracks.

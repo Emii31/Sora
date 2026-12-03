@@ -213,3 +213,7 @@ The owner does not need Wi-Fi, multiple devices or desktop integration now. Defe
 ## 2026-12-03 — Exact phone memory edits before daily-app promotion
 
 Reuse the existing revision-checked core API and phone Memory entry. Preserve text without trimming; count Unicode codepoints as Python does. On conflict/error retain draft and revision; only explicit review of current saved content can update its baseline. Empty Save and Clear both require selected-block confirmation. Closing/leaving discards unsaved edits; account changes invalidate the view/client. Do not conflate core clearing with global forgetting. Qualify in fresh test apps first, then prepare the daily phone update with same identity/signing and preserved approved voice/model/data; no uninstall or silent voice replacement.
+
+## 2026-12-03 — Real dictation validates task integration
+
+Do not equate syntactically valid prompts/API tests or spoken model acknowledgements with executed tasks. Preserve exact task status and verify real task IDs/store behavior. Use one owner-consented private recording for matched recognition diagnosis when needed, then delete audio/detailed transcripts. Keep the measured current recognizer when it already decodes correctly; repair parser field punctuation instead of more blind model changes. Preserve the approved speaking voice and proceed to useful owner-controlled background reminders after the real save/read acceptance.

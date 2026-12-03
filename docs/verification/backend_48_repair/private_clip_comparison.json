@@ -1,0 +1,53 @@
+{
+  "one_owner_initiated_recording": true,
+  "seconds": 6.46,
+  "audio_uploaded": false,
+  "host_audio_deleted": true,
+  "phone_capture_copy_deleted": true,
+  "phone_comparison_directory_removed": true,
+  "detailed_transcripts_deleted": true,
+  "runs": [
+    {
+      "model": "ggml-small.en-q5_1.bin",
+      "mode": "baseline",
+      "seconds": 2.414,
+      "matches_requested_note": true,
+      "words_match_expected": true
+    },
+    {
+      "model": "ggml-small.en-q5_1.bin",
+      "mode": "beam",
+      "seconds": 2.797,
+      "matches_requested_note": true,
+      "words_match_expected": true
+    },
+    {
+      "model": "ggml-small.en-q5_1.bin",
+      "mode": "hint",
+      "seconds": 2.672,
+      "matches_requested_note": false,
+      "words_match_expected": true
+    },
+    {
+      "model": "ggml-small.en-q5_1.bin",
+      "mode": "beam_hint",
+      "seconds": 3.204,
+      "matches_requested_note": false,
+      "words_match_expected": true
+    },
+    {
+      "model": "ggml-base.en-q5_1.bin",
+      "mode": "beam_hint",
+      "seconds": 1.011,
+      "matches_requested_note": false,
+      "words_match_expected": false
+    },
+    {
+      "model": "ggml-tiny.en.bin",
+      "mode": "beam_hint",
+      "seconds": 0.474,
+      "matches_requested_note": false,
+      "words_match_expected": false
+    }
+  ]
+}

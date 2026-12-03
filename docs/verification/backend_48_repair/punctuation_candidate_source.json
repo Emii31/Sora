@@ -1,0 +1,11 @@
+{
+  "candidate_sha256": "98a99fda7a5c8088a758e0e66193f6a17e873f2126439e1e123b135430730293",
+  "packaged_source_matches": {
+    "spoken_tasks.py": true,
+    "prompt.py": true,
+    "voice_task_commands.py": true,
+    "app.py": true
+  },
+  "recognition_model_changed_by_this_patch": false,
+  "installed": false
+}

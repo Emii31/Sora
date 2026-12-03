@@ -1,0 +1,37 @@
+{
+  "ggml-small.en-q5_1.bin": {
+    "warmup": {
+      "fixture": "favorite-color",
+      "seconds": 2.611,
+      "transcript": "My favorite color is blue."
+    },
+    "runs": [
+      {
+        "fixture": "favorite-color",
+        "seconds": 2.577,
+        "transcript": "My favorite color is blue."
+      },
+      {
+        "fixture": "tea",
+        "seconds": 2.563,
+        "transcript": "I made some tea today."
+      },
+      {
+        "fixture": "cookie",
+        "seconds": 2.652,
+        "transcript": "I saved you the last cookie."
+      },
+      {
+        "fixture": "long-day",
+        "seconds": 2.589,
+        "transcript": "I had a long day."
+      },
+      {
+        "fixture": "recall",
+        "seconds": 2.598,
+        "transcript": "What is my favorite color?"
+      }
+    ],
+    "median_seconds": 2.589
+  }
+}

@@ -72,3 +72,29 @@ def test_failed_private_backup_prevents_install_and_resumes_unchanged_app(tmp_pa
         update.promote(new,old,parent,Path('aapt'),Path('signer'))
     assert run.call_count==1 and 'install' not in run.call_args.args[0]
     assert 'start' in run.call_args.args[0]
+
+
+def test_explicit_asr_replacement_is_bound_to_file_and_cannot_change_synthesis(candidates,tmp_path):
+    import hashlib,json
+    old,new=candidates;weights=tmp_path/'recognition.bin';weights.write_bytes(b'new recognition')
+    def manifest(data):return {'whisper.bin':{'size':len(data),'sha256':hashlib.sha256(data).hexdigest()},
+                               'model/model.safetensors':{'size':100,'sha256':'unchanged'}}
+    before=manifest(b'old recognition');after=manifest(weights.read_bytes())
+    apk(old,manifest=json.dumps(before).encode());apk(new,manifest=json.dumps(after).encode())
+    with pytest.raises(ValueError,match='model manifest'):update.validate(new,old,Path('aapt'),Path('signer'))
+    assert update.validate(new,old,Path('aapt'),Path('signer'),weights)==1
+    weights.write_bytes(b'tampered')
+    with pytest.raises(ValueError,match='Recognition model'):update.validate(new,old,Path('aapt'),Path('signer'),weights)
+    weights.write_bytes(b'new recognition');after['model/model.safetensors']['sha256']='changed'
+    apk(new,manifest=json.dumps(after).encode())
+    with pytest.raises(ValueError,match='Only the recognition'):update.validate(new,old,Path('aapt'),Path('signer'),weights)
+
+
+def test_failed_recognition_transfer_checksum_never_replaces_old_model(tmp_path,monkeypatch):
+    from unittest.mock import Mock
+    weights=tmp_path/'model';weights.write_bytes(b'new recognition')
+    run=Mock(return_value=type('Result',(),{'returncode':0})());monkeypatch.setattr(update.subprocess,'run',run)
+    control=Mock(return_value=(('0'*64)+' file').encode());monkeypatch.setattr(update,'adb',control)
+    with pytest.raises(RuntimeError,match='checksum failed'):update.replace_asr_weight(weights)
+    assert not any('mv' in call.args for call in control.call_args_list)
+    assert run.call_args.args[0][-3:-1]==['rm','-f']

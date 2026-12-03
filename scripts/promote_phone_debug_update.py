@@ -1,7 +1,8 @@
 """Promote a same-identity debug phone update with a verified private backup.
 
-Only the existing approved phone app is eligible. Native voice/model-manifest
-bytes must match its saved APK. Never uninstall, clear data or change networks.
+Only the existing approved phone app is eligible. All native libraries and
+synthesis models must match its saved APK. An explicit ASR-only weight/manifest
+replacement is separately verified. Never uninstall, clear data or change networks.
 """
 import argparse
 import hashlib
@@ -38,7 +39,12 @@ def command(args,timeout=30):
 def adb(*args,timeout=30):return command(['adb','-d',*map(str,args)],timeout)
 
 
-def validate(candidate,previous,aapt,signer):
+def asr_metadata(apk):
+    with zipfile.ZipFile(apk) as archive:
+        return json.loads(archive.read('assets/debug-voice-models.json'))['whisper.bin']
+
+
+def validate(candidate,previous,aapt,signer,asr_model=None):
     versions=[];certs=[]
     for path in (previous,candidate):
         metadata=command([str(aapt),'dump','badging',str(path)]).decode()
@@ -50,10 +56,23 @@ def validate(candidate,previous,aapt,signer):
     if not certs[0] or certs[0]!=certs[1] or versions[1]<versions[0]:raise ValueError('Signing or version mismatch')
     with zipfile.ZipFile(previous) as old,zipfile.ZipFile(candidate) as new:
         libs=[name for name in old.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')]
-        if not libs or any(name not in new.namelist() or hashlib.sha256(old.read(name)).digest()!=hashlib.sha256(new.read(name)).digest() for name in libs):
+        new_libs={name for name in new.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')}
+        if not libs or set(libs)!=new_libs or any(hashlib.sha256(old.read(name)).digest()!=hashlib.sha256(new.read(name)).digest() for name in libs):
             raise ValueError('An approved native library changed or is missing')
-        if old.read('assets/debug-voice-models.json')!=new.read('assets/debug-voice-models.json'):
-            raise ValueError('The approved model manifest changed')
+        old_manifest=old.read('assets/debug-voice-models.json');new_manifest=new.read('assets/debug-voice-models.json')
+        if asr_model is None:
+            if old_manifest!=new_manifest:raise ValueError('The approved model manifest changed')
+        else:
+            before=json.loads(old_manifest);after=json.loads(new_manifest)
+            if (not isinstance(before,dict) or not isinstance(after,dict) or set(before)!=set(after)
+                    or 'whisper.bin' not in before
+                    or any(before[k]!=after[k] for k in before if k!='whisper.bin')):
+                raise ValueError('Only the recognition model manifest entry may change')
+            expected=after['whisper.bin']
+            if (not isinstance(expected,dict) or set(expected)!={'size','sha256'}
+                    or type(expected['size']) is not int or not 0<expected['size']<=512*1024*1024
+                    or Path(asr_model).stat().st_size!=expected['size'] or digest(asr_model)!=expected['sha256']):
+                raise ValueError('Recognition model does not match the reviewed APK')
     return len(libs)
 
 
@@ -150,11 +169,32 @@ def backup_data(directory,roots):
     return checksum
 
 
-def promote(candidate,previous,parent,aapt,signer):
-    count=validate(candidate,previous,aapt,signer)
+def replace_asr_weight(model):
+    """Copy to a new private staging file, verify it, then atomically replace ASR only."""
+    staging='files/debug-voice/.asr-update-'+uuid4().hex+'.part'
+    script='test ! -e '+staging+' && umask 077 && cat > '+staging
+    try:
+        with Path(model).open('rb') as source:
+            result=subprocess.run(['adb','-d','exec-in','run-as',PACKAGE,'sh','-c',script],
+                stdin=source,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180)
+        if result.returncode:raise RuntimeError('Recognition model transfer failed; previous model retained')
+        if adb('exec-out','run-as',PACKAGE,'sha256sum',staging).decode().split()[0]!=digest(model):
+            raise RuntimeError('Recognition model transfer checksum failed; previous model retained')
+        adb('shell','run-as',PACKAGE,'mv',staging,'files/debug-voice/whisper.bin')
+        if adb('exec-out','run-as',PACKAGE,'sha256sum','files/debug-voice/whisper.bin').decode().split()[0]!=digest(model):
+            raise RuntimeError('Recognition model replacement needs review')
+    finally:
+        subprocess.run(['adb','-d','shell','run-as',PACKAGE,'rm','-f',staging],capture_output=True,timeout=15)
+
+
+def promote(candidate,previous,parent,aapt,signer,asr_model=None):
+    count=validate(candidate,previous,aapt,signer,asr_model)
     installed=adb('shell','pm','path',PACKAGE).decode().strip().removeprefix('package:')
     if not re.fullmatch(r'/data/app/[A-Za-z0-9_~/=.+-]+/base\.apk',installed):raise ValueError('Unexpected installed APK')
     if adb('shell','sha256sum',installed).decode().split()[0]!=digest(previous):raise ValueError('Installed APK changed; review again')
+    if asr_model is not None:
+        actual=adb('exec-out','run-as',PACKAGE,'sha256sum','files/debug-voice/whisper.bin').decode().split()[0]
+        if actual!=asr_metadata(previous)['sha256']:raise ValueError('Current recognition weights changed; review again')
     directory=private_directory(parent)
     token=ready(True);before=snapshot(token);private_json(directory/'before.json',before)
     roots=root_directories()
@@ -177,12 +217,16 @@ def promote(candidate,previous,parent,aapt,signer):
     result=subprocess.run(['adb','-d','install','-r',str(candidate)],capture_output=True,text=True,timeout=180)
     if result.returncode:raise RuntimeError('In-place install failed; saved APK/private backup retained')
     if tar_digest(roots)!=checksum:raise RuntimeError('Post-install private data differs before launch; stop for review')
+    if asr_model is not None:replace_asr_weight(asr_model)
     after=snapshot(ready(True));private_json(directory/'after.json',after)
     if before!=after:raise RuntimeError('Account content changed across update; stop for review with private backup')
     # Start with the normal reviewed warmup behavior for daily use.
     adb('shell','am','force-stop',PACKAGE);ready(False)
     return {'ok':True,'same_package_and_signer':True,'approved_native_library_count':count,
-            'native_voice_libraries_and_model_manifest_identical':True,'complete_private_backup_verified':True,
+            'native_voice_libraries_and_model_manifest_identical':asr_model is None,
+            'all_native_libraries_identical':True,'all_non_asr_model_manifest_entries_identical':True,
+            'asr_model_replaced':asr_model is not None,'asr_model_sha256':digest(asr_model) if asr_model is not None else None,
+            'complete_private_backup_verified':True,
             'private_data_unchanged_immediately_after_install':True,'conversation_and_core_memory_preserved':True,
             'local_voice_bridge_ready_after_update':True,'no_uninstall_or_data_clear':True,
             'wifi_or_peer_used':False,'live_microphone_or_speech_quality_tested':False,
@@ -192,9 +236,10 @@ def promote(candidate,previous,parent,aapt,signer):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('candidate','previous','private-backup-parent','aapt','apksigner','output'):parser.add_argument('--'+name,type=Path,required=True)
+    parser.add_argument('--replace-asr-model',type=Path,help='Explicitly replace recognition weights only, matching the candidate manifest; preserve all synthesis/native bytes')
     parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     if not args.apply:parser.error('Explicit --apply is required after reviewing candidate and backup destination')
-    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner)
+    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model)
     args.output.parent.mkdir(parents=True,exist_ok=True);text=json.dumps(result,indent=2)+'\n';args.output.write_text(text);print(text,end='')
 
 

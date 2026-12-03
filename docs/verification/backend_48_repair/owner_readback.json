@@ -1,0 +1,14 @@
+{
+  "owner_reported_readback_correct": true,
+  "read_used_real_task_handler": true,
+  "requested_test_note": true,
+  "exact_saved_reply_matches_note": true,
+  "playback": {
+    "asr_s": 3.2769624990032753,
+    "chat_s": 0.033576666995941196,
+    "release_to_speaker_s": 5.3612980709949625,
+    "capture_s": 4.5,
+    "underruns": 0
+  },
+  "transient_microphone_file_absent": true
+}

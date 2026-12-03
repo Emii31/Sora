@@ -53,6 +53,32 @@ def test_long_note_uses_honest_bounded_speech_preview_without_truncating_data(ph
     assert client.get('/api/notes/'+created['note']['id'], headers=headers).json['content'] == content
 
 
+@pytest.mark.parametrize('text', ['say we note title t time say by green t', '7.Out title shopping saying buy guarantee'])
+def test_actual_unclear_dictation_is_not_sent_to_chat_or_saved_as_a_task(phone, text):
+    client, headers = phone
+    result, _ = saved_reply(client, headers, voice(client, headers, text))
+    assert result['task_status'] == 400 and "haven't saved anything" in result['reply']
+    assert client.get('/api/notes', headers=headers).json['notes'] == []
+
+
+def test_clear_title_and_say_variants_work_without_guessing_title_spelling(phone):
+    client, headers = phone
+    created, _ = saved_reply(client, headers, voice(client, headers, 'Save a note title Tea time say Buy green tea'))
+    assert created['note']['title'] == 'Tea time' and created['note']['content'] == 'Buy green tea'
+    result, _ = saved_reply(client, headers, voice(client, headers, 'Read my note title Tea time'))
+    assert result['task_status'] == 200 and result['reply'] == 'Tea time: Buy green tea'
+    result, _ = saved_reply(client, headers, voice(client, headers, 'Read my note title t time'))
+    assert result['task_status'] == 404  # never silently guess t means Tea
+
+
+def test_recognition_field_punctuation_does_not_become_part_of_note_title(phone):
+    client, headers = phone
+    created, _ = saved_reply(client, headers, voice(client, headers, 'Save a note, titled Shopping, saying, Buy green tea.'))
+    assert created['note']['title'] == 'Shopping' and created['note']['content'] == 'Buy green tea.'
+    read, _ = saved_reply(client, headers, voice(client, headers, 'Read my note, title shopping'))
+    assert read['task_status'] == 200 and read['reply'] == 'Shopping: Buy green tea.'
+
+
 @pytest.mark.parametrize('text', ['Save a note', 'Save a note titled Tea', 'Show my notes and delete them'])
 def test_incomplete_spoken_note_requests_do_not_write(phone, text):
     client, headers = phone

@@ -1,0 +1,72 @@
+{
+  "ggml-tiny.en.bin": {
+    "warmup": {
+      "fixture": "favorite-color",
+      "seconds": 0.464,
+      "transcript": "My favorite color is blue."
+    },
+    "runs": [
+      {
+        "fixture": "favorite-color",
+        "seconds": 0.312,
+        "transcript": "My favorite color is blue."
+      },
+      {
+        "fixture": "tea",
+        "seconds": 0.361,
+        "transcript": "I made some tea today."
+      },
+      {
+        "fixture": "cookie",
+        "seconds": 0.377,
+        "transcript": "I saved you the last cookie."
+      },
+      {
+        "fixture": "long-day",
+        "seconds": 0.264,
+        "transcript": "I can't at long day."
+      },
+      {
+        "fixture": "recall",
+        "seconds": 0.27,
+        "transcript": "What is my favorite color?"
+      }
+    ],
+    "median_seconds": 0.312
+  },
+  "ggml-base.en-q5_1.bin": {
+    "warmup": {
+      "fixture": "favorite-color",
+      "seconds": 0.875,
+      "transcript": "My favorite color is blue."
+    },
+    "runs": [
+      {
+        "fixture": "favorite-color",
+        "seconds": 1.021,
+        "transcript": "My favorite color is blue."
+      },
+      {
+        "fixture": "tea",
+        "seconds": 0.733,
+        "transcript": "I made some tea today"
+      },
+      {
+        "fixture": "cookie",
+        "seconds": 0.727,
+        "transcript": "I named you my last cookie."
+      },
+      {
+        "fixture": "long-day",
+        "seconds": 0.74,
+        "transcript": "I have a long day."
+      },
+      {
+        "fixture": "recall",
+        "seconds": 0.737,
+        "transcript": "What is my favorite color?"
+      }
+    ],
+    "median_seconds": 0.737
+  }
+}
