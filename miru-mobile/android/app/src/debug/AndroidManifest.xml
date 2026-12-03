@@ -3,6 +3,7 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application>
         <activity android:name=".CoreMemoryTestHostActivity" android:exported="false" />
+        <activity android:name=".PhoneReminderWakeTestHostActivity" android:exported="true" />
         <activity android:name=".PushToTalkProbeActivity" android:label="Sora Voice Test"
             android:launchMode="singleTask" android:exported="true">
             <intent-filter>

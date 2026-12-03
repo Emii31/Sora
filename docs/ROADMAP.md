@@ -148,3 +148,7 @@ Owner live note test failed; hold Phase 49. Fix observed recognition/dispatch an
 ## Phase 48 acceptance verified — 2026-12-03
 
 Real phone voice save and read accepted after Small ASR upgrade and field-punctuation repair. Actual task/store path verified; 114 tests and real Android regressions passed. Diagnostic recording deleted, approved synthesis/native binaries unchanged. Advance to Phase 49: owner-controlled reminder/companion background notifications using the existing service. Freeze voice tuning; keep final visual design, Wi-Fi/multi-device and desktop deferred.
+
+## Phase 49 reminder qualification — 2026-12-03
+
+Standalone reminder-only foreground service, owner permission/review/pause/cancel controls and exact wake projection are implemented. 87 Python tests, 26 Android units and the real Motorola cold-process notification/session/pause/cancellation test passed on a separate test port. Disposable apps removed; the approved app was unchanged during qualification. Daily candidate preserves all 28 native libraries and the complete model manifest, using normal port 5001. Apply it with the guarded private-backup updater, then obtain owner activation and a screen-closed notification acceptance check. Keep physical reboot/deep-idle verification explicitly pending. After that useful phone milestone, assess connecting the already implemented reviewed phone-action/skill capabilities to daily standalone use; do not resume voice auditions, sync or final design.

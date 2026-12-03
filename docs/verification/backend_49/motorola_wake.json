@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "permission_refusal_verified": true,
+  "delivered_once": true,
+  "cancelled_not_posted": true,
+  "session_change_disarmed": true,
+  "pause_verified": true,
+  "actual_notification_after_ordinary_process_death": true,
+  "cold_embedded_runtime_started": true,
+  "separate_loopback_port": 15049,
+  "approved_voice_app_unchanged_and_not_stopped": true,
+  "test_packages_removed": true,
+  "physical_reboot_or_doze_tested": false,
+  "owner_permissions_modified": false,
+  "apk_hashes": {
+    "com.miru.companion": "c655b5d7eedd09ce340ffb036af72ca4b3ff5065ec043fd333a30e5a46398b35",
+    "com.miru.companion.test": "c806e287403d7badd3e2cb0b8aed7ebea123aaf0d9d454c95864429e46e360f6"
+  }
+}

@@ -94,6 +94,9 @@ public final class PushToTalkProbeActivity extends Activity {
             savedViews.addView(button, new LinearLayout.LayoutParams(0, -2, 1));
         }
         layout.addView(savedViews, new LinearLayout.LayoutParams(-1, -2));
+        Button reminders=new Button(this);reminders.setText("Reminders");
+        reminders.setOnClickListener(v->{cancelCapture();startActivity(new Intent(this,PhoneReminderControlsActivity.class));});
+        layout.addView(reminders,new LinearLayout.LayoutParams(-1,-2));
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
@@ -141,6 +144,9 @@ public final class PushToTalkProbeActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
+        if(PhoneReminderAlarms.enabled(this)){
+            try{PhoneReminderAlarms.restore(this);PhoneReminderAlarms.start(this);}catch(RuntimeException ignored){}
+        }
         openVoiceIfReady();
     }
 

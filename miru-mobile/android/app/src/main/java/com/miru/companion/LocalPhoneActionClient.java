@@ -136,6 +136,13 @@ final class LocalPhoneActionClient {
     JSONObject coreMemorySnapshot() throws Exception {
         return requestAt("GET","/api/core-memory",null);
     }
+    JSONObject reminders(int offset) throws Exception {
+        if(offset<0)throw new IOException("Invalid reminder offset");
+        return requestAt("GET","/api/reminders?offset="+offset,null);
+    }
+    void cancelReminder(String id,long revision) throws Exception {
+        requestAt("POST","/api/reminders/"+PhoneActionPolicy.uuid(id)+"/cancel",new JSONObject().put("revision",revision));
+    }
     JSONObject saveCoreMemory(CoreMemoryEdit snapshot,String draft) throws Exception {
         snapshot.validate(draft);
         JSONObject result=requestAt("PATCH","/api/core-memory/"+snapshot.block,

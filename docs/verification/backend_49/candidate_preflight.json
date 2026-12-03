@@ -1,0 +1,11 @@
+{
+  "same_identity_and_signer": true,
+  "all_native_libraries_identical": 28,
+  "model_manifest_identical": true,
+  "packaged_python_matches": {
+    "reminders.py": true,
+    "reminders_api.py": true
+  },
+  "production_port": 5001,
+  "sha256": "64b1c6ba0dbaa7bc3d37dfeea3f910b779c0e018edf73c8895bfb58f63e29135"
+}

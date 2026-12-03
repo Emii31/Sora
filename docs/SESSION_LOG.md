@@ -1230,3 +1230,17 @@ Intermediate Small update installed safely, but owner still reported failure. Co
 Fixed field commas/colons and numeric garbled-action refusal. Final 114 tests passed, one optional laptop Ollama test skipped; real embedded Motorola exact failure/punctuation regressions passed. Final candidate built in 2m 19s and installed after a fresh verified private backup, preserving all 28 native/model-manifest bytes from the Small installation and all account data. Existing note retained; no duplicate save asked. Owner then confirmed read-back. Durable-history/task-ID verification proves actual note read (not normal chat), exact reply and phone playback: 5.361s release-to-speaker, ASR 3.277s, task 0.034s, zero underruns; transient microphone file absent.
 
 Phase 48 repair verified. Source/records/evidence: docs/phases/PHASE_BACKEND_48_REPAIR.md and docs/verification/backend_48_repair. Next Phase 49 wires existing owner-enabled background reminder/companion notifications into the daily phone app. No more voice tuning, final visual design or sync work now.
+
+
+## 2026-12-03 — Phase 49 standalone reminder wake and controlled deployment
+
+Implemented a time-only authenticated next-wake projection and after-commit refresh; owner-controlled local-only mode of the existing service, immutable exact wake receiver, bounded delivery wake lock and review/pause/revision-cancel controls. Default off; no owner permission grants, voice/model changes, peer services or final design. Full current-session checks and existing receipt/claim/ack deduplication retained.
+
+87 Python tests and 26 Android units passed. Real Motorola qualification on disposable port 15049 proved actual synthetic notification after ordinary process death, durable delivery receipt/state, cancellation, pause and session-change disarming; temporary apps removed and approved app untouched during qualification. Initial instrumentation teardown invalidated the setup, corrected using a guarded standalone debug host and requalified. Physical reboot/deep-idle behavior remains unverified.
+
+Daily candidate 64b1c6ba0dbaa7bc3d37dfeea3f910b779c0e018edf73c8895bfb58f63e29135 passed identity/signature, exact 28-library and model-manifest preservation, packaged-source and normal-port checks. Initial updater stopped before installation when USB disconnected; owner reconnected. Guarded retry exited 0 after verified private backup and in-place install, unchanged private data before launch and matching account/history/core afterward. Voice bridge ready; no fresh microphone/audio audition.
+
+Evidence: docs/verification/backend_49/{COMMANDS.md,tests_final.txt,android_unit_results.json,motorola_wake.json,candidate_preflight.json,promotion.json,secret_scan.json}. Phase: docs/phases/PHASE_BACKEND_49.md. Owner activation and screen-closed acceptance remain pending. Next owner step: Reminders → Enable, grant Android notification/exact-alarm access and return to Enable. Preserve approved voice; keep final visual design, desktop and peer work deferred. Reviewed checkpoint follows origin-only publication policy; no upstream activity.
+
+
+Phase 49 UI addendum: automated read-only UI review could not obtain a hierarchy from uiautomator. No control, schedule or permission was changed. Functional owner permission/review acceptance remains pending; this is not a passed GUI check. See docs/verification/backend_49/read_only_ui.json.

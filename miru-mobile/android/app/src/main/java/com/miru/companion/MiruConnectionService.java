@@ -66,6 +66,81 @@ public class MiruConnectionService extends Service {
     private String deviceId;
     private SoraReminderClient reminderClient;
     private SoraPhoneActionNotifications phoneActions;
+    private boolean localReminderMode;
+    private String localReminderProfile;
+    private android.os.PowerManager.WakeLock reminderWake;
+    private final Handler mainHandler=new Handler(android.os.Looper.getMainLooper());
+    private final SharedPreferences.OnSharedPreferenceChangeListener localSessionListener=(prefs,key)-> {
+        if(localReminderMode && !localReminderSessionValid()) {
+            PhoneReminderAlarms.pause(this);stopReminders(true);releaseReminderWake();stopSelf();
+        }
+    };
+
+    /** Called by Python only after a reminder transaction has committed. */
+    public static void refreshLocalReminders() {
+        MiruConnectionService live=sLiveInstance;
+        if(live!=null)live.mainHandler.post(()->{
+            if(live.reminderClient!=null && (!live.localReminderMode || live.localReminderSessionValid()))
+                live.reminderClient.refreshNow();
+        });
+    }
+    static void pauseLocalReminders(){
+        MiruConnectionService live=sLiveInstance;
+        if(live!=null && live.localReminderMode){
+            live.stopped=true;live.stopReminders(true);live.releaseReminderWake();live.stopSelf();
+        }
+    }
+
+    private boolean localReminderSessionValid() {
+        if(!localReminderMode || !PhoneReminderAlarms.enabled(this) || !PhoneReminderAlarms.permitted(this)
+                || !localReminderProfile.equals(MiruProfileStore.activeProfileKey(this)))return false;
+        SharedPreferences p=MiruProfileStore.globals(this);
+        try{return serverUrl.equals(ReminderDelivery.localOrigin(p.getString("miru_server_url","")))
+                && authToken.equals(p.getString("miru_auth_token",""));}
+        catch(RuntimeException ignored){return false;}
+    }
+    private synchronized void releaseReminderWake() {
+        if(reminderWake!=null && reminderWake.isHeld())reminderWake.release();
+        reminderWake=null;
+    }
+    private int startLocalReminders(Intent intent) {
+        String profile=MiruProfileStore.activeProfileKey(this);
+        if(!PhoneReminderAlarms.enabled(this) || !PhoneReminderAlarms.permitted(this)
+                || !profile.equals(intent.getStringExtra("profile")) || (workerThread!=null && !localReminderMode)) {
+            if(workerThread==null && !localReminderMode)stopSelf();return START_NOT_STICKY;
+        }
+        SharedPreferences p=MiruProfileStore.globals(this);
+        try {
+            LocalPhoneActionClient verify=LocalPhoneActionClient.current(this,profile);verify.close();
+            serverUrl=ReminderDelivery.localOrigin(p.getString("miru_server_url",""));
+            authToken=p.getString("miru_auth_token","");
+            localReminderProfile=profile;localReminderMode=true;stopped=false;isRunning=true;
+            if(Build.VERSION.SDK_INT>=29)startForeground(NOTIF_ONGOING,buildOngoingNotification("Local reminders enabled"),
+                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            else startForeground(NOTIF_ONGOING,buildOngoingNotification("Local reminders enabled"));
+            p.registerOnSharedPreferenceChangeListener(localSessionListener);
+            synchronized(this){
+                releaseReminderWake();
+                reminderWake=((android.os.PowerManager)getSystemService(POWER_SERVICE)).newWakeLock(
+                        android.os.PowerManager.PARTIAL_WAKE_LOCK,getPackageName()+":reminder-delivery");
+                reminderWake.acquire(60000);
+            }
+            MiruPythonRuntime.start(this,new MiruPythonRuntime.StartCallback(){
+                @Override public void onReady(String url){mainHandler.post(()->{
+                    if(stopped || !localReminderSessionValid()){releaseReminderWake();stopSelf();return;}
+                    if(reminderClient==null){
+                        reminderClient=new SoraReminderClient(MiruConnectionService.this,serverUrl,authToken,profile,
+                                MiruConnectionService.this::releaseReminderWake);
+                        reminderClient.start();
+                    }else reminderClient.refreshNow();
+                });}
+                @Override public void onError(String message){mainHandler.post(()->{
+                    releaseReminderWake();PhoneReminderAlarms.restore(MiruConnectionService.this);stopSelf();
+                });}
+            });
+        }catch(RuntimeException ignored){releaseReminderWake();stopSelf();}
+        return START_NOT_STICKY;
+    }
 
     private HandlerThread workerThread;
     private Handler workerHandler;
@@ -116,9 +191,14 @@ public class MiruConnectionService extends Service {
         }
 
         String action = intent.getAction();
+        if("LOCAL_REMINDERS".equals(action))return startLocalReminders(intent);
+        // Never switch a running local-only session into remote SSE work implicitly.
+        if(localReminderMode && !"STOP".equals(action) && !"FOREGROUND".equals(action) && !"BACKGROUND".equals(action))
+            return START_NOT_STICKY;
         if ("STOP".equals(action)) {
             Log.i(TAG, "Stop requested");
             stopReminders(true);
+            if(localReminderMode)PhoneReminderAlarms.pause(this);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -177,6 +257,8 @@ public class MiruConnectionService extends Service {
     @Override
     public void onDestroy() {
         stopped = true;
+        MiruProfileStore.globals(this).unregisterOnSharedPreferenceChangeListener(localSessionListener);
+        releaseReminderWake();
         stopReminders(false);
         isRunning = false;
         networkAlive = false;
@@ -402,7 +484,7 @@ public class MiruConnectionService extends Service {
     }
 
     private Notification buildOngoingNotification(String status) {
-        Intent tapIntent = new Intent(this, MainActivity.class);
+        Intent tapIntent = new Intent(this, localReminderMode?PhoneReminderControlsActivity.class:MainActivity.class);
         tapIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent tapPending = PendingIntent.getActivity(
                 this, 0, tapIntent,

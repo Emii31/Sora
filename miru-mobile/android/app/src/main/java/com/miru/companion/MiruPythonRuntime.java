@@ -48,9 +48,9 @@ final class MiruPythonRuntime {
                 PyObject module = Python.getInstance().getModule("miru_android_runtime");
                 String clientSecret = MiruProfileStore.getOrCreateClientSecret(appContext);
                 PyObject result = module.callAttr(
-                    "start", appContext.getFilesDir().getAbsolutePath(), 5001, clientSecret);
+                    "start", appContext.getFilesDir().getAbsolutePath(), BuildConfig.SORA_EMBEDDED_PORT, clientSecret);
                 org.json.JSONObject state = new org.json.JSONObject(result.toString());
-                launchUrl = state.optString("launch_url", "http://127.0.0.1:5001/login?android=1");
+                launchUrl = state.optString("launch_url", "http://127.0.0.1:"+BuildConfig.SORA_EMBEDDED_PORT+"/login?android=1");
                 lastError = "";
                 ready = true;
                 Log.i(TAG, "Embedded backend ready at " + state.optString("base_url"));
@@ -103,7 +103,7 @@ final class MiruPythonRuntime {
         try {
             PyObject module = Python.getInstance().getModule("miru_android_runtime");
             module.callAttr("clear_client_session");
-            launchUrl = "http://127.0.0.1:5001/login?android=1";
+            launchUrl = "http://127.0.0.1:"+BuildConfig.SORA_EMBEDDED_PORT+"/login?android=1";
             Log.i(TAG, "Embedded client session cleared");
         } catch (Throwable error) {
             Log.e(TAG, "Unable to clear embedded client session", error);

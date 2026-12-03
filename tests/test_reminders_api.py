@@ -189,3 +189,14 @@ def test_storage_errors_are_redacted_and_tool_requires_account_context(setup, mo
     monkeypatch.setattr(reminders_api, "store", unavailable)
     response = client.get("/api/reminders", headers=owner)
     assert response.status_code == 503 and "private database path" not in response.get_data(as_text=True)
+
+
+def test_next_wake_is_account_bound_time_only_and_no_store(shared_backend,setup):
+    client,owner,clock=setup
+    guest=bearer(sign_in(client,auth.generate_invitation_codes(1)[0]))
+    row=client.post("/api/reminders",headers=owner,json=PAYLOAD).json
+    response=client.get("/api/reminders/next-wake",headers=owner)
+    assert response.status_code==200 and response.cache_control.no_store
+    assert response.json=={"wake_at":row["due_at"]}
+    assert client.get("/api/reminders/next-wake",headers=guest).json=={"wake_at":None}
+    assert client.get("/api/reminders/next-wake").status_code==401

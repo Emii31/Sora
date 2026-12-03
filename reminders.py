@@ -69,6 +69,18 @@ def public(row):
             "commitment_id", "state", "revision", "created_at", "updated_at", "delivery_id", "delivered_at")}
 
 
+def _notify_native_schedule_changed():
+    """Best-effort refresh of an already owner-enabled Android consumer only."""
+    if os.environ.get("MIRU_ANDROID") != "1":
+        return
+    try:
+        from java import jclass
+        jclass("com.miru.companion.MiruConnectionService").refreshLocalReminders()
+    except Exception:
+        # Committed reminders remain durable; normal polling/reopen can recover.
+        pass
+
+
 class ReminderStore:
     def __init__(self, directory, *, clock=None, active_commitments=None):
         self.path = Path(directory) / "reminders.sqlite3"
@@ -128,7 +140,9 @@ class ReminderStore:
                 (id,title,due_at,timezone,local_time,fold,commitment_id,state,revision,created_at,updated_at,delivery_id)
                 VALUES (?,?,?,?,?,?,?,'scheduled',1,?,?,?)""",
                 (identity, title, due, zone, local_time, fold, commitment_id, now, now, str(uuid4())))
-            return public(self._find(conn, identity))
+            result = public(self._find(conn, identity))
+        _notify_native_schedule_changed()
+        return result
 
     def read(self, identity):
         with self.db() as conn:
@@ -141,6 +155,14 @@ class ReminderStore:
             rows = conn.execute("SELECT * FROM reminders ORDER BY due_at, id LIMIT 51 OFFSET ?", (offset,)).fetchall()
             return {"reminders": [public(row) for row in rows[:50]],
                     "next_offset": offset + 50 if len(rows) > 50 else None}
+
+    def next_wake(self):
+        """Expose time only, including retry after an unacknowledged lease."""
+        with self.db() as conn:
+            value = conn.execute("""SELECT MIN(CASE WHEN state='leased'
+                THEN COALESCE(lease_until,due_at) ELSE due_at END)
+                FROM reminders WHERE state IN ('scheduled','leased')""").fetchone()[0]
+        return {"wake_at": value}
 
     def _editable(self, conn, identity, revision):
         revision_value(revision)
@@ -157,13 +179,17 @@ class ReminderStore:
                 state='scheduled', revision=revision+1, updated_at=?, delivery_id=?,
                 lease_hash=NULL, lease_until=NULL, consumer=NULL WHERE id=?""",
                 (title, due, zone, local_time, fold, stamp(self.clock()), str(uuid4()), identity))
-            return public(self._find(conn, identity))
+            result = public(self._find(conn, identity))
+        _notify_native_schedule_changed()
+        return result
 
     def cancel(self, identity, revision):
         with self.db() as conn:
             self._editable(conn, identity, revision)
             self._cancel(conn, identity)
-            return public(self._find(conn, identity))
+            result = public(self._find(conn, identity))
+        _notify_native_schedule_changed()
+        return result
 
     def _cancel(self, conn, identity):
         conn.execute("""UPDATE reminders SET state='cancelled', revision=revision+1,

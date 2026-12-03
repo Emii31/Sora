@@ -159,3 +159,41 @@ def test_delivery_claims_are_bounded_and_listing_paginates(store, clock):
     assert len(first["reminders"]) == 50 and len(second["reminders"]) == 2
     clock[0] += timedelta(minutes=2)
     assert len(store.claim("phone")["deliveries"]) == 10
+
+
+def test_next_wake_tracks_edit_cancel_lease_expiry_and_delivery(store, clock):
+    assert store.next_wake() == {"wake_at": None}
+    row=create(store)
+    assert store.next_wake() == {"wake_at": row["due_at"]}
+    edited=store.edit(row["id"],1,"Tea","2026-11-30 18:02","Asia/Dhaka")
+    assert store.next_wake() == {"wake_at": edited["due_at"]}
+    clock[0]+=timedelta(minutes=3)
+    [claimed]=store.claim("phone")["deliveries"]
+    assert store.next_wake() == {"wake_at": claimed["lease_until"]}
+    store.acknowledge(row["id"],"phone",claimed["delivery_id"],claimed["lease_token"])
+    assert store.next_wake() == {"wake_at": None}
+    other=store.create("Secret title","2026-11-30 18:10","Asia/Dhaka")
+    store.cancel(other["id"],1)
+    assert store.next_wake() == {"wake_at": None}
+
+
+def test_native_schedule_refresh_observes_only_committed_changes(store,monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    calls=[]
+    def refresh():
+        # A second connection would deadlock/fail if callback ran before commit.
+        calls.append(store.list()["reminders"])
+    monkeypatch.setenv("MIRU_ANDROID","1")
+    monkeypatch.setitem(sys.modules,"java",SimpleNamespace(jclass=lambda name:SimpleNamespace(refreshLocalReminders=refresh)))
+    row=create(store)
+    assert calls[-1][0]["state"] == "scheduled"
+    store.edit(row["id"],1,"New","2026-11-30 18:03","Asia/Dhaka")
+    assert calls[-1][0]["revision"] == 2
+    with pytest.raises(ReminderError):store.cancel(row["id"],1)
+    assert len(calls)==2
+    store.cancel(row["id"],2)
+    assert calls[-1][0]["state"] == "cancelled"
+    def fail(name):raise RuntimeError("Native consumer not running")
+    monkeypatch.setitem(sys.modules,"java",SimpleNamespace(jclass=fail))
+    assert create(store)["state"] == "scheduled"

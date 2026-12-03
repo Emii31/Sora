@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URI;
+import java.net.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,8 +43,13 @@ final class SoraReminderClient implements ReminderDelivery.Transport, ReminderDe
     private volatile boolean authorized = true;
     private volatile HttpURLConnection inFlight;
     private final Set<String> postedThisSession = new HashSet<>();
+    private final Runnable completed;
+    private final java.util.concurrent.atomic.AtomicBoolean refreshQueued=new java.util.concurrent.atomic.AtomicBoolean();
 
     SoraReminderClient(Context context, String origin, String token, String profile) {
+        this(context,origin,token,profile,()->{});
+    }
+    SoraReminderClient(Context context, String origin, String token, String profile,Runnable completed) {
         this.context = context.getApplicationContext();
         this.origin = localOrigin(origin);
         if (token == null || token.isEmpty() || profile == null || profile.isEmpty()) {
@@ -51,6 +57,8 @@ final class SoraReminderClient implements ReminderDelivery.Transport, ReminderDe
         }
         this.token = token;
         this.profile = profile;
+        this.completed = completed;
+        if(!active())throw new IllegalArgumentException("An active local account is required");
         this.ledger = this.context.getSharedPreferences("sora_reminder_deliveries", Context.MODE_PRIVATE);
         if (Build.VERSION.SDK_INT >= 26) {
             manager().createNotificationChannel(new NotificationChannel(CHANNEL, "Sora Reminders", NotificationManager.IMPORTANCE_DEFAULT));
@@ -62,18 +70,43 @@ final class SoraReminderClient implements ReminderDelivery.Transport, ReminderDe
     }
 
     void start() {
-        executor.scheduleWithFixedDelay(() -> {
+        executor.scheduleWithFixedDelay(this::tick,0,15,TimeUnit.SECONDS);
+    }
+
+    void refreshNow() {
+        if(!closed && refreshQueued.compareAndSet(false,true))try{
+            executor.execute(()->{refreshQueued.set(false);tick();});
+        }catch(java.util.concurrent.RejectedExecutionException ignored){refreshQueued.set(false);}
+    }
+
+    private void tick() {
             try {
                 ReminderDelivery.tick(this, this, this::active);
+                if(active() && PhoneReminderAlarms.enabled(context)) {
+                    JSONObject next=request("next-wake",null);
+                    Long at=next.isNull("wake_at")?null:java.time.OffsetDateTime.parse(next.getString("wake_at")).toInstant().toEpochMilli();
+                    PhoneReminderAlarms.schedule(context,profile,at);
+                }
             } catch (Exception ignored) {
                 // Never log a reminder title, account credential, lease or response.
                 Log.w("SoraReminders", "Reminder delivery paused; pending work is retained");
+                if(active() && !PhoneReminderAlarms.prefs(context).getBoolean("armed",false)) {
+                    long due=PhoneReminderAlarms.prefs(context).getLong("due",0);
+                    if(due>0)PhoneReminderAlarms.schedule(context,profile,due);
+                }
+            } finally {
+                completed.run();
             }
-        }, 0, 15, TimeUnit.SECONDS);
     }
 
     private boolean active() {
-        return !closed && authorized && profile.equals(MiruProfileStore.activeProfileKey(context));
+        SharedPreferences p=MiruProfileStore.globals(context);
+        try {
+            return !closed && authorized && profile.equals(MiruProfileStore.activeProfileKey(context))
+                && "local".equals(p.getString("active_profile_mode",""))
+                && token.equals(p.getString("miru_auth_token",""))
+                && origin.equals(localOrigin(p.getString("miru_server_url","")));
+        }catch(IllegalArgumentException ignored){return false;}
     }
 
     boolean matches(String origin, String token, String profile) {
@@ -121,8 +154,8 @@ final class SoraReminderClient implements ReminderDelivery.Transport, ReminderDe
 
     @Override public synchronized void post(ReminderDelivery.Item item) throws IOException {
         if (!permitted()) throw new IOException("Notifications unavailable");
-        Intent tap = new Intent().setClassName(context, "com.miru.companion.MainActivity")
-                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent tap = new Intent(context,PhoneReminderControlsActivity.class);
+        tap.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pending = PendingIntent.getActivity(context, NOTIFICATION_ID, tap,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
@@ -177,19 +210,21 @@ final class SoraReminderClient implements ReminderDelivery.Transport, ReminderDe
 
     private JSONObject request(String path, JSONObject body) throws IOException {
         if (!active()) throw new IOException("Account session ended");
-        HttpURLConnection connection = (HttpURLConnection) URI.create(origin + "/api/reminders/" + path).toURL().openConnection();
+        HttpURLConnection connection = (HttpURLConnection) URI.create(origin + "/api/reminders/" + path).toURL().openConnection(Proxy.NO_PROXY);
         inFlight = connection;
         try {
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(5000);
             connection.setReadTimeout(5000);
-            connection.setRequestMethod("POST");
+            connection.setRequestMethod(body==null?"GET":"POST");
             connection.setRequestProperty("Authorization", "Bearer " + token);
             connection.setRequestProperty("Content-Type", "application/json");
-            connection.setDoOutput(true);
-            byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
-            connection.setFixedLengthStreamingMode(bytes.length);
-            try (OutputStream stream = connection.getOutputStream()) { stream.write(bytes); }
+            if(body!=null){
+                connection.setDoOutput(true);
+                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                connection.setFixedLengthStreamingMode(bytes.length);
+                try (OutputStream stream = connection.getOutputStream()) { stream.write(bytes); }
+            }
             int status = connection.getResponseCode();
             if (status == 401 || status == 403) authorized = false;
             if (status != 200) throw new IOException("Reminder operation rejected");
@@ -200,6 +235,7 @@ final class SoraReminderClient implements ReminderDelivery.Transport, ReminderDe
                     if (result.size() + read > 65536) throw new IOException("Reminder response too large");
                     result.write(buffer, 0, read);
                 }
+                if(!active())throw new IOException("Account session changed");
                 return new JSONObject(result.toString("UTF-8"));
             } catch (JSONException error) {
                 throw new IOException("Invalid reminder response");

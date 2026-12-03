@@ -8,6 +8,8 @@ def live2dSourcesPresent = [
     'Framework/CMakeLists.txt'
 ].every { file("src/main/cpp/${it}").isFile() }
 def live2dEnabled = providers.gradleProperty('soraLive2d').map { it.toBoolean() }.getOrElse(live2dSourcesPresent)
+def embeddedPort = providers.gradleProperty('soraEmbeddedPort').map { it.toInteger() }.getOrElse(5001)
+if (embeddedPort < 1024 || embeddedPort > 65535) throw new GradleException('Invalid embedded test port')
 if (live2dEnabled && !live2dSourcesPresent) {
     throw new GradleException('The Live2D build requires the Cubism Core and Framework files.')
 }
@@ -50,6 +52,7 @@ android {
         versionName "1.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "boolean", "SORA_LIVE2D", live2dEnabled.toString()
+        buildConfigField "int", "SORA_EMBEDDED_PORT", embeddedPort.toString()
         manifestPlaceholders = [soraLive2dEnabled: live2dEnabled.toString()]
         ndk {
             abiFilters 'arm64-v8a'

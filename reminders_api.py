@@ -82,6 +82,11 @@ def listing():
     return jsonify(store().list(int(offset)))
 
 
+@reminders_bp.get("/next-wake")
+def next_wake():
+    return jsonify(store().next_wake())
+
+
 @reminders_bp.get("/<uuid:identity>")
 def read(identity):
     return jsonify(store().read(str(identity)))
