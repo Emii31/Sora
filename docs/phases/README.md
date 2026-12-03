@@ -10,5 +10,6 @@ Current phone-only checkpoints:
 - [Phase 48](PHASE_BACKEND_48.md) — Spoken task phrases and initial deployment.
 - [Phase 48 repair](PHASE_BACKEND_48_REPAIR.md) — Actual phone note save/read accepted.
 - [Phase 49](PHASE_BACKEND_49.md) — Owner-controlled phone reminder wake/delivery; activation/device limitations tracked separately.
+- [Phase 50](PHASE_BACKEND_50.md) — Voice prepares saved-contact drafts for explicit native review; owner acceptance tracked separately.
 
 See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next authorized work and deferred tracks.

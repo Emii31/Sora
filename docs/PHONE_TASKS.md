@@ -20,3 +20,15 @@ Reminders lists saved schedules and their states. Refresh reloads them; cancella
 Android force-stop pauses delivery until Sora is reopened. Reboot handling needs the first unlock; physical reboot and deep-idle delivery have not yet been verified. Permission denial and device battery restrictions can prevent/delay notifications. Do not rely on this development build for a time-critical alarm. The existing debug compatibility warning remains a final packaging issue; it does not require reinstalling models or changing the approved voice.
 
 Only these bounded phrases and the existing explicit commands are supported here. A conversational mention or a negated request does not run a task. If a task result cannot be saved to conversation, inspect your saved tasks before repeating it; a task may already have succeeded. Owner phone save/read acceptance passed in Phase 48 repair. Some unclear speech still needs repeating; the app must not invent a completed task.
+
+## Phone requests (Phase 50 build)
+
+Open Phone requests → Add a selected contact. Choose one number entry yourself, review its name and exact international number (including +country code), optionally give it an easy English alias, then choose Save to Sora. Sora does not scan the address book. A local-format number must be corrected explicitly by you; Sora does not guess its country code.
+
+Using the exact saved name or alias, say:
+
+- “Prepare a call to my saved contact Friend.”
+- “Prepare a text to my saved contact Friend saying I will be home soon.”
+- “Show my phone requests.”
+
+Open Phone requests to review the exact name/number/message. Cancel request discards that pending draft. Open dialer or Open SMS composer releases it once; you still choose Call or Send in Android. Voice only prepares drafts and cannot approve or send. Missing/ambiguous names fail without guessing. Do not repeat after a lost acknowledgement before inspecting pending requests: a draft may already exist. Drafts expire after ten minutes. New voice/native acceptance on the owner's chosen contact remains pending; automated qualification used synthetic contacts and intercepted handoffs only.

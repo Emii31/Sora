@@ -10,6 +10,12 @@ NOTE_HELP = 'Say "Save a note titled Shopping saying Buy tea", "Show my notes", 
 
 
 def handler_for(text):
+    from spoken_phone_tasks import recognizes, response
+    from local_phone_actions_api import is_local_phone_command, chat_response
+    if is_local_phone_command(text):
+        return chat_response
+    if recognizes(text):
+        return response
     if notes_chat.is_note_command(text):
         return notes_chat.note_chat_response
     if reminders_chat.is_reminder_command(text):

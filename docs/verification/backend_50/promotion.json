@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "same_package_and_signer": true,
+  "approved_native_library_count": 28,
+  "native_voice_libraries_and_model_manifest_identical": true,
+  "all_native_libraries_identical": true,
+  "all_non_asr_model_manifest_entries_identical": true,
+  "asr_model_replaced": false,
+  "asr_model_sha256": null,
+  "complete_private_backup_verified": true,
+  "private_data_unchanged_immediately_after_install": true,
+  "conversation_and_core_memory_preserved": true,
+  "local_voice_bridge_ready_after_update": true,
+  "no_uninstall_or_data_clear": true,
+  "wifi_or_peer_used": false,
+  "live_microphone_or_speech_quality_tested": false,
+  "candidate_sha256": "baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e",
+  "previous_sha256": "64b1c6ba0dbaa7bc3d37dfeea3f910b779c0e018edf73c8895bfb58f63e29135"
+}

@@ -97,6 +97,9 @@ public final class PushToTalkProbeActivity extends Activity {
         Button reminders=new Button(this);reminders.setText("Reminders");
         reminders.setOnClickListener(v->{cancelCapture();startActivity(new Intent(this,PhoneReminderControlsActivity.class));});
         layout.addView(reminders,new LinearLayout.LayoutParams(-1,-2));
+        Button phoneRequests=new Button(this);phoneRequests.setText("Phone requests");
+        phoneRequests.setOnClickListener(v->{cancelCapture();startActivity(new Intent(this,PhoneRequestsActivity.class));});
+        layout.addView(phoneRequests,new LinearLayout.LayoutParams(-1,-2));
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));

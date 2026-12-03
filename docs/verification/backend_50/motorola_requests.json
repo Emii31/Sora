@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "real_voice_routes": true,
+  "exact_native_review": true,
+  "selected_contact_entry_cancelled_before_picker": true,
+  "native_cancel_persisted": true,
+  "dialer_and_sms_intercepted": true,
+  "one_time_release_state": true,
+  "session_change_closed_list": true,
+  "calls_or_messages_sent": false,
+  "real_contacts_accessed": false,
+  "voice_models_or_microphone_used": false,
+  "separate_loopback_port": 15050,
+  "approved_voice_app_unchanged_and_not_stopped": true,
+  "test_packages_removed": true,
+  "apk_hashes": {
+    "com.miru.companion": "8a909ec4563fc2eb7db8b264581760c78ab4b3752feed067c70f8229a70b4703",
+    "com.miru.companion.test": "c84c46d90a0e6bafe3b07bc921396e02c989764ea5cd4fc976a482c500a2d5aa"
+  }
+}

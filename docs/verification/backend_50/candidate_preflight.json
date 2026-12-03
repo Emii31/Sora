@@ -1,0 +1,11 @@
+{
+  "same_identity_and_signer": true,
+  "all_native_libraries_identical": 28,
+  "complete_model_manifest_identical": true,
+  "packaged_python_matches": {
+    "spoken_tasks.py": true,
+    "spoken_phone_tasks.py": true
+  },
+  "normal_port": 5001,
+  "sha256": "baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e"
+}
