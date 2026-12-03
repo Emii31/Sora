@@ -1,6 +1,6 @@
 # Phase 49 — Owner-controlled standalone phone reminders
 
-2026-12-03. Status: implemented awaiting verification by owner. Automated/device qualification and guarded daily deployment passed; owner activation/screen-closed acceptance pending. Baseline: 135bb28ff23b758ed1ae094e52d3d4050758a342 (published; live save/read accepted). Approved speaking voice and recognition profile are frozen.
+2026-12-03. Status: verified. Automated/device qualification, guarded daily deployment, owner activation and screen-closed delivery acceptance passed. Physical reboot/deep-idle remain unverified. Baseline: 135bb28ff23b758ed1ae094e52d3d4050758a342 (published; live save/read accepted). Approved speaking voice and recognition profile are frozen.
 
 Reuse the existing notification consumer and foreground service, adding an explicitly enabled phone-local mode. Provide functional reminder review/pause/cancel and permission controls in the current test screen; final visual design remains deferred. No microphone, screen/camera capture, Wi-Fi peer or laptop dependency for delivery. New mode stays off until owner activation.
 
@@ -35,3 +35,11 @@ Owner reconnected after the initial pre-install USB refusal. Guarded retry exite
 Next important owner action is activation in Reminders and Android's own notification/exact-alarm permission screens, followed by one screen-closed reminder acceptance test. Saving schedules alone does not enable delivery. This record does not claim owner acceptance, real reboot/deep-idle behavior, or a new voice quality test. Continue useful standalone task integration only after that acceptance; final app design remains last.
 
 Automated read-only GUI review could not obtain a hierarchy from uiautomator. No control, schedule, permission or owner content was changed/printed/saved; `read_only_ui.json` records this limitation. Owner review remains necessary; no GUI pass is claimed.
+
+## Owner activation — confirmed 2026-12-03
+
+Owner reported “Background reminders enabled” and reconnected the phone. Read-only verification independently observed the enabled preference, allowed notification/exact-alarm app operations and an active foreground MiruConnectionService. Assistant changed no permission, schedule or voice setting. `owner_activation.json` records booleans only. Owner was asked to set the timezone through voice, create one two-minute drink-water reminder, then press Home and turn the screen off; delivery/notification acceptance is still pending. This does not establish reboot or deep-idle reliability.
+
+## Owner screen-off delivery acceptance — passed 2026-12-03
+
+Owner confirmed receiving the requested reminder after the instructed Home/screen-off steps. Read-only authenticated loopback GET `/api/reminders` uniquely identified the recent test reminder; its state was delivered and the exact account-scoped native notification receipt was persisted. Delivery timestamp equalled the scheduled due timestamp (0 seconds late at stored second precision). Credentials and unrelated reminder content remained only in memory; assistant neither created nor changed the reminder. Evidence: `owner_delivery_acceptance.json`. No additional voice audition or app change was needed. Phase 49's standalone reminder acceptance is complete; no claim of physical reboot or deep-idle qualification follows.

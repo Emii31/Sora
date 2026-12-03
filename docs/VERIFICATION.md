@@ -1091,3 +1091,13 @@ Evidence: docs/verification/backend_49/{COMMANDS.md,tests_final.txt,android_unit
 
 
 Phase 49 UI addendum: automated read-only UI review could not obtain a hierarchy from uiautomator. No control, schedule or permission was changed. Functional owner permission/review acceptance remains pending; this is not a passed GUI check. See docs/verification/backend_49/read_only_ui.json.
+
+
+## 2026-12-03 — Phase 49 owner activation confirmed
+
+Owner enabled background reminders. Read-only ADB checks observed the enabled preference, allowed notification/exact-alarm app operations and running foreground reminder service. No assistant permission/schedule/voice change. Evidence: docs/verification/backend_49/owner_activation.json. Requested one owner-spoken two-minute drink-water reminder with Home/screen off afterward; actual delivery acceptance remains pending. Reboot/deep-idle still unverified.
+
+
+## 2026-12-03 — Phase 49 owner delivery acceptance passed
+
+Owner reported receiving the requested reminder after Home/screen-off instructions. Read-only phone-loopback GET /api/reminders uniquely identified the recent test reminder; delivered state and account-scoped durable native notification receipt were verified. Stored delivery timestamp equalled due time (0 seconds late at second precision). No reminder/permission/voice changes by assistant, no raw owner content or credentials saved. Evidence: docs/verification/backend_49/owner_delivery_acceptance.json. Phase 49 verified; physical reboot/deep-idle still unverified. Next assess useful existing reviewed phone-action/skill integration for standalone use, not more voice tuning or final design.

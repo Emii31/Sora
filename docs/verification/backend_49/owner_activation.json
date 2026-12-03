@@ -1,0 +1,10 @@
+{
+  "owner_reported_enabled": true,
+  "native_enabled_preference": true,
+  "exact_alarm_appop_allowed": true,
+  "notification_appop_allowed": true,
+  "local_service_present": true,
+  "foreground_service_observed": true,
+  "owner_permission_changed_by_assistant": false,
+  "screen_closed_acceptance_pending": true
+}

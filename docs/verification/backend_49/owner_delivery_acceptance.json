@@ -1,0 +1,11 @@
+{
+  "owner_reported_screen_off_notification_received": true,
+  "exact_recent_test_reminder_identified": true,
+  "matching_recent_count": 1,
+  "backend_state_delivered": true,
+  "durable_native_notification_receipt": true,
+  "assistant_created_or_changed_reminder": false,
+  "raw_owner_content_or_credentials_saved": false,
+  "physical_reboot_or_deep_idle_verified": false,
+  "delivery_seconds_after_due": 0.0
+}
