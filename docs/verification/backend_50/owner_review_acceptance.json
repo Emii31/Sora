@@ -1,0 +1,11 @@
+{
+  "owner_reported_correct_contact_review": true,
+  "saved_alias_resolves_single": true,
+  "latest_matching_call_request_found": true,
+  "request_state": "cancelled",
+  "native_cancellation_persisted": true,
+  "request_released_to_dialer": false,
+  "assistant_created_changed_or_released_request": false,
+  "raw_contact_data_or_credentials_saved": false,
+  "os_address_book_accessed_by_assistant": false
+}

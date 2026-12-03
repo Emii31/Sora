@@ -1,6 +1,6 @@
 # Phase 50 — Reviewed standalone phone requests through voice
 
-2026-12-03. Status: implemented awaiting verification by owner. Automated/physical qualification and guarded daily deployment passed. Baseline: 57ab316761b13cef987778cd2b4148dbc52791de. Phase 49 owner screen-off reminder acceptance passed. Approved synthesis, ASR/native binaries and reminder behavior remain frozen.
+2026-12-03 start; 2026-12-04 acceptance. Status: verified. Automated/physical qualification, guarded daily deployment and owner call-preparation/review/cancel acceptance passed. Baseline: 57ab316761b13cef987778cd2b4148dbc52791de. Phase 49 owner screen-off reminder acceptance passed. Approved synthesis, ASR/native binaries and reminder behavior remain frozen.
 
 Connect bounded spoken preparation of calls/SMS to the existing exact saved-contact resolver, draft store, completed-voice result protocol and native review/handoff activity. Preparing never confirms, releases, calls or sends. Missing/ambiguous contacts and ambiguous SMS delimiters must refuse instead of guessing. No raw-number dictation, model-based recipient selection or spoken approval. Preserve owner-only loopback authority, contact revisions, immutable payloads, one-time release and the existing typed CLI contracts.
 
@@ -27,3 +27,11 @@ Evidence: `docs/verification/backend_50/{backend_tests.txt,android_unit_results.
 Owner confirmed foreground availability after the preflight refusal. Guarded retry exited 0: verified private backup, in-place install, unchanged private data immediately after install, matching account/history/core afterward, exact 28-library/model-manifest preservation and ready native voice bridge. No uninstall, data clear, ASR replacement, new microphone test or real contact access. Candidate SHA-256 remains baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e. `promotion.json` records preservation results. Read-only post-update checks confirmed the owner's reminder opt-in and foreground service remain active (`reminders_preserved.json`); no fresh reminder was created.
 
 Next important manual boundary: owner chooses and confirms one real contact through the native picker, optionally adds a unique English alias, then tests voice preparation and exact review/cancel. Assistant will not choose/read real contacts for them, and no actual call/message is required. This acceptance remains pending. The phase has not changed the approved voice or performed final app design.
+
+## Owner selected-contact readiness — 2026-12-04
+
+Owner confirmed saving the chosen contact. Read-only app-level masked lookup of the requested test alias independently returned one exact match. Assistant did not query the OS address book, create any draft, or print/save raw contact data or credentials. Evidence: `owner_contact_readiness.json`. Requested one owner-spoken call-preparation phrase, exact native review and Cancel request without opening the dialer. Live voice/review/cancel acceptance remains pending; no claim of a completed call or message.
+
+## Owner call review/cancel acceptance — passed 2026-12-04
+
+Owner confirmed the correct contact appeared after the requested voice-preparation/review/cancel steps. Read-only verification found the latest matching saved-contact call request cancelled, with no release timestamp. Assistant did not create, modify or release any request, access the OS address book, or save/print raw contact data or credentials. Evidence: `owner_review_acceptance.json`. Phase 50's owner acceptance is complete. This does not claim a real call/SMS was sent or that a live owner SMS was separately tested; synthetic SMS exact-review/intercepted handoff was qualified earlier.

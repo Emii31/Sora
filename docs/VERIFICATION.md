@@ -1112,3 +1112,13 @@ Implemented bounded exact saved-contact call/SMS preparation and pending-request
 First installer preflight refused while the phone was in use. Owner confirmed foreground availability; guarded retry exited 0 after verified private backup, in-place update, unchanged private data before launch and matching account/history/core afterward. All 28 native libraries and complete model manifest identical; voice bridge ready. Read-only reminder opt-in/service preservation passed, no new permissions/schedules. Installed APK SHA-256 baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e.
 
 Phase record: docs/phases/PHASE_BACKEND_50.md. Canonical commands/evidence: docs/verification/backend_50/. Owner-selected contact and live preparation/review/cancel acceptance pending; no real call or text needed. Pause for that important manual selection rather than choosing a contact on the owner's behalf. Keep approved voice, standalone-phone priority and deferred final design/desktop/peer scope. Reviewed checkpoint follows origin-only publication policy; no upstream action.
+
+
+## 2026-12-04 — Phase 50 owner-selected contact ready
+
+Owner reported saving the selected entry. Read-only masked app lookup independently confirmed one exact match for the requested test alias. No OS address-book query, contact detail/credential logging, draft creation, permission or voice changes by assistant. Evidence: docs/verification/backend_50/owner_contact_readiness.json. Requested owner voice preparation, exact review and Cancel request; no dialer opening or communication needed. Acceptance still pending.
+
+
+## 2026-12-04 — Phase 50 owner review/cancel acceptance passed
+
+Owner confirmed the correct contact appeared after the requested voice preparation/review/cancel steps. Read-only app-level lookup/request-state verification confirmed the latest matching call request is cancelled and was not released to the dialer. No request mutation, OS address-book access or raw contact/credential logging by assistant. Evidence: docs/verification/backend_50/owner_review_acceptance.json. Phase 50 verified; no real call/SMS sent or live owner SMS test is claimed. Next Phase 51 assesses offline phone hands-free/wake readiness without recording or enabling continuous listening; approved voice and deferred final design/peer scope remain unchanged.
