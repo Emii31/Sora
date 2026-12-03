@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "sdk": 37,
+  "microphone_permission_granted": false,
+  "audio_recorded": false,
+  "recognition_started": false,
+  "model_download_requested": false,
+  "generic_recognizer_created": false,
+  "daily_app_or_data_accessed": false,
+  "continuous_wake_support_proven": false,
+  "recognition_service_available": true,
+  "on_device_service_available": true,
+  "support_query_completed": true,
+  "english_offline_installed": true,
+  "english_offline_pending": true,
+  "english_offline_supported": true,
+  "daily_apk_unchanged_and_not_stopped": true,
+  "test_packages_removed": true,
+  "apk_hashes": {
+    "com.miru.companion": "cd52639132d45f877dbb5c62aac0370aa7e38fcf85aea34b88290e076ba98f8e",
+    "com.miru.companion.test": "575ec888d45e41f561c75c648998d232e6166b5dd5392c73cccee7670f9de9d1"
+  }
+}
