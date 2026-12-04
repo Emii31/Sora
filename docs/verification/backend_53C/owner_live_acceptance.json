@@ -1,0 +1,10 @@
+{
+  "owner_reports_full_wake_and_reply": true,
+  "approved_speaking_native_and_model_bytes_preserved": true,
+  "song_request_spoken_not_sung": true,
+  "real_singing_path_implemented": false,
+  "optional_fixed_event_metrics_available": false,
+  "optional_metrics_unavailable_reason": "Phone disconnected before read-only event collection",
+  "raw_audio_or_conversation_content_collected": false,
+  "background_wake_or_battery_proven": false
+}

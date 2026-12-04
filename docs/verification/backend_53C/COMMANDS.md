@@ -33,3 +33,5 @@ bash scripts/scan_secrets.sh
 ```
 
 All preliminary checks passed; repeat history/staged checks immediately before origin-only checkpoint. Deployment/owner full reply acceptance pending.
+
+Deployment outcome (2026-12-04): command exited 0 after actual graceful worker shutdown, verified private backup, unchanged data immediately after install, matching account snapshots, and normal warmup restart. Installed hash independently confirmed. Owner then enabled and accepted wake/question/spoken reply. Reminder preferences matched the pre-update archive exactly and were already paused. Optional fixed event read could not run after phone disconnected; no counts inferred. Singing request produced speech because no singing path exists; separate capability recorded. See promotion.json, post_update_defaults.json, reminder_before_after.json and owner_live_acceptance.json. Do not rerun the original command against the obsolete previous APK.

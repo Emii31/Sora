@@ -1,0 +1,13 @@
+{
+  "installed_candidate_confirmed": true,
+  "reminder_enabled_flag": false,
+  "reminder_profile_matches": false,
+  "local_mode_active": true,
+  "reminder_service_observed": false,
+  "custom_wake_uninitialized_before_owner_enable": true,
+  "assistant_enabled_microphone": false,
+  "assistant_changed_permissions": false,
+  "owner_full_wake_reply_acceptance_pending": true,
+  "reminder_preferences_preserved_from_verified_backup": true,
+  "reminders_paused_before_and_after_update": true
+}

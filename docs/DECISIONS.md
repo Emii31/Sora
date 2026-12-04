@@ -251,3 +251,7 @@ Owner says their provided model already recognized their voice. Preserve its sav
 ## 2026-12-04 — Reviewed custom additions and quiescent backups
 
 Carry the accepted classifier and original .3 threshold into the existing bounded foreground conversation loop, without altering utterance ASR, synthesis, tasks or account checks. Latch one conversation per accepted wake until reply/no-speech rearm. New ORT pair/custom pack needs an explicit independent hash allowance and cannot combine with other replacement allowances; every current native/model byte stays protected. Before backup, require the approved voice Activity foreground, close workers through normal lifecycle, then force-stop only that package and verify its exact UID empty. Refuse uncertainty without arbitrary process killing or weaker checks. Foreground refusal must not reopen Sora over another app. Previous backup failure cause remains unproven until actual guarded deployment succeeds.
+
+## 2026-12-04 — Separate real singing from approved speech
+
+Owner confirmed wake/reply success and clarified that the song request was spoken. Treat singing as a separate unimplemented capability rather than changing the accepted speech voice, calling spoken lyrics a song, or reopening voice auditions. Keep this milestone scoped to actual foreground wake/conversation acceptance; background use needs its own explicit microphone lifecycle and device qualification. Preserve paused reminders independently.

@@ -1,0 +1,9 @@
+{
+  "enabled_before_update": false,
+  "enabled_after_update": false,
+  "opt_in_value_preserved": true,
+  "reminder_profile_value_preserved": true,
+  "active_profile_key_preserved": true,
+  "reminder_preferences_entirely_equal": true,
+  "no_preferences_or_permissions_written": true
+}
