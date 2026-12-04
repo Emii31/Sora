@@ -1,0 +1,9 @@
+{
+  "owner_consented": true,
+  "host_clip_deleted": true,
+  "local_transcripts_deleted": true,
+  "capture_watcher_phone_copy_deleted": true,
+  "private_replay_apps_and_copies_removed": true,
+  "different_daily_capture_left_untouched": true,
+  "audio_uploaded_to_external_service": false
+}

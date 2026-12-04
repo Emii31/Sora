@@ -1,0 +1,12 @@
+{
+  "installed": true,
+  "fresh_disposable_package": "com.miru.companion",
+  "apk_sha256": "95ec7018a5003cd5865d8245d35a335f76c12667127dc328cca9a390ef0d4b39",
+  "saved_threshold": 0.3,
+  "internet_permission_absent": true,
+  "daily_apk_unchanged": true,
+  "opened_by_assistant": false,
+  "microphone_started_by_assistant": false,
+  "permission_granted_by_assistant": false,
+  "owner_live_acceptance_pending": true
+}

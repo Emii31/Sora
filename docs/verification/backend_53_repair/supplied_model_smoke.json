@@ -1,0 +1,145 @@
+{
+  "model_inventory": [
+    {
+      "name": "hey_sora.onnx",
+      "size": 203929,
+      "sha256": "abc15b8515dfd4f0ccfac88631f99e8c7e894653d0e6fc13f59a47c47cbc7adc"
+    },
+    {
+      "name": "melspectrogram.onnx",
+      "size": 1087958,
+      "sha256": "ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f"
+    },
+    {
+      "name": "embedding_model.onnx",
+      "size": 1328103,
+      "sha256": "ba754db3cd768a524c655ea90655ee5e6055a43b8dfd29366a11e93716ae9e51"
+    }
+  ],
+  "onnxruntime_version": "1.31.1",
+  "telemetry_disabled": true,
+  "microphone_opened": false,
+  "personal_recordings_read": false,
+  "automatic_downloads": false,
+  "android_or_owner_acceptance_proven": false,
+  "threshold_is_provisional": true,
+  "cases": [
+    {
+      "case": "wake_us",
+      "peak_score": 0.8462461233139038,
+      "frames_above_0_5": 5,
+      "first_crossing_seconds": 1.68,
+      "audio_seconds": 3.351375,
+      "decode_seconds": 0.40730799400000706,
+      "realtime_factor": 0.12153459221961346
+    },
+    {
+      "case": "wake_gb",
+      "peak_score": 0.8883224725723267,
+      "frames_above_0_5": 6,
+      "first_crossing_seconds": 1.68,
+      "audio_seconds": 3.3616875,
+      "decode_seconds": 0.4432890040000075,
+      "realtime_factor": 0.13186502433673786
+    },
+    {
+      "case": "sarah",
+      "peak_score": 0.14766433835029602,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 3.3746875,
+      "decode_seconds": 0.46253397300006327,
+      "realtime_factor": 0.13705979383278105
+    },
+    {
+      "case": "sorry",
+      "peak_score": 0.0015597641468048096,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 3.356375,
+      "decode_seconds": 0.4144712410000011,
+      "realtime_factor": 0.12348776313731365
+    },
+    {
+      "case": "sore",
+      "peak_score": 0.7785457968711853,
+      "frames_above_0_5": 4,
+      "first_crossing_seconds": 1.76,
+      "audio_seconds": 3.36425,
+      "decode_seconds": 0.4097855289999188,
+      "realtime_factor": 0.12180590889497475
+    },
+    {
+      "case": "sir",
+      "peak_score": 0.003844738006591797,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 3.247625,
+      "decode_seconds": 0.4266565319999245,
+      "realtime_factor": 0.13137493768520825
+    },
+    {
+      "case": "hello",
+      "peak_score": 0.0025414228439331055,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 3.528875,
+      "decode_seconds": 0.4729296590001013,
+      "realtime_factor": 0.13401711848679856
+    },
+    {
+      "case": "long_phrase",
+      "peak_score": 0.004074990749359131,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 4.466,
+      "decode_seconds": 0.590966920000028,
+      "realtime_factor": 0.13232577698164533
+    },
+    {
+      "case": "quoted",
+      "peak_score": 0.7219066023826599,
+      "frames_above_0_5": 3,
+      "first_crossing_seconds": 2.48,
+      "audio_seconds": 4.0045,
+      "decode_seconds": 0.7663276629998563,
+      "realtime_factor": 0.1913666282931343
+    },
+    {
+      "case": "other_assistant",
+      "peak_score": 0.003252774477005005,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 3.4,
+      "decode_seconds": 0.4685056020000502,
+      "realtime_factor": 0.13779576529413243
+    },
+    {
+      "case": "silence",
+      "peak_score": 0.012906938791275024,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 4.0,
+      "decode_seconds": 0.4768282200000158,
+      "realtime_factor": 0.11920705500000395
+    },
+    {
+      "case": "noise",
+      "peak_score": 0.08897742629051208,
+      "frames_above_0_5": 0,
+      "first_crossing_seconds": null,
+      "audio_seconds": 3.0,
+      "decode_seconds": 0.3934829349998381,
+      "realtime_factor": 0.13116097833327936
+    },
+    {
+      "case": "mixed_stream",
+      "peak_score": 0.8624024391174316,
+      "frames_above_0_5": 11,
+      "first_crossing_seconds": 5.12,
+      "audio_seconds": 13.616625,
+      "decode_seconds": 2.093156203000035,
+      "realtime_factor": 0.15372063216839965
+    }
+  ]
+}

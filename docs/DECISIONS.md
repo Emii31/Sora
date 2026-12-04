@@ -239,3 +239,11 @@ Existing Vosk model/grammar passed 13 phone synthetic cases at well below realti
 ## 2026-12-04 — Foreground wake owns a separate bounded microphone session
 
 Wake requires explicit Enable and active foreground owner session; do not persist or auto-enable it. Pause/close capture before submitting original bounded PCM through the approved utterance bridge, resume only after successful reply or no-speech result, and stop on navigation/session/permission/audio-call failure. Vosk command text is endpoint evidence only, never task input. Public wake model and Vosk/JNA are supplemental opt-in debug assets; reviewed addition hashes cannot authorize any replacement of existing voice/native/model bytes. All-day/screen-off microphone and battery are separate unqualified work.
+
+## 2026-12-04 — Diagnose failed wake with one consented matched sample
+
+Synthetic wake success cannot substitute for owner live acceptance. Retain a manually controlled clip only with explicit consent, replay locally on the actual phone decoder, and delete the diagnostic recording/transcripts after comparison. The measured pronunciation repair adds one exact phonetic variant, not generic confuser acceptance. Signal readiness only after actual recording starts; use visible wake acknowledgement plus a stronger system-respecting cue and transcript-free lifecycle events. Do not infer that every absent vibration was caused by decoding, or weaken updater/voice preservation.
+
+## 2026-12-04 — Reuse the supplied functioning custom classifier before retraining
+
+Owner says their provided model already recognized their voice. Preserve its saved 0.3 threshold for an isolated live check, and measure actual phone behavior before changing sensitivity or collecting training data. Tiny synthetic score separation at .8 does not justify silently replacing a known working setting. Share the verified PCM feature pipeline between numerical test and live checker; keep the checker fresh, offline by Android permission, owner-started, bounded and separate from daily voice/tasks. No recording retention or all-day battery claim.

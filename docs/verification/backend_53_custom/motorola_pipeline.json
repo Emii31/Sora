@@ -1,0 +1,140 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "case": "wake_us",
+      "peak_score": 0.8462443351745605,
+      "frames_above_0_5": 5,
+      "frames_above_0_8": 2,
+      "host_max_abs_error": 6.020069122314453e-06,
+      "decode_ms": 234,
+      "audio_seconds": 3.351375
+    },
+    {
+      "case": "wake_gb",
+      "peak_score": 0.8883213996887207,
+      "frames_above_0_5": 6,
+      "frames_above_0_8": 3,
+      "host_max_abs_error": 4.500150680541992e-06,
+      "decode_ms": 228,
+      "audio_seconds": 3.3616875
+    },
+    {
+      "case": "sarah",
+      "peak_score": 0.14766180515289307,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 2.5331974029541016e-06,
+      "decode_ms": 208,
+      "audio_seconds": 3.3746875
+    },
+    {
+      "case": "sorry",
+      "peak_score": 0.0015597641468048096,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 8.940696716308594e-08,
+      "decode_ms": 218,
+      "audio_seconds": 3.356375
+    },
+    {
+      "case": "sore",
+      "peak_score": 0.7785433530807495,
+      "frames_above_0_5": 4,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 4.827976226806641e-06,
+      "decode_ms": 207,
+      "audio_seconds": 3.36425
+    },
+    {
+      "case": "sir",
+      "peak_score": 0.003844708204269409,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 1.1920928955078125e-07,
+      "decode_ms": 197,
+      "audio_seconds": 3.247625
+    },
+    {
+      "case": "hello",
+      "peak_score": 0.0025414228439331055,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 8.940696716308594e-08,
+      "decode_ms": 217,
+      "audio_seconds": 3.528875
+    },
+    {
+      "case": "long_phrase",
+      "peak_score": 0.00407487154006958,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 1.1920928955078125e-07,
+      "decode_ms": 273,
+      "audio_seconds": 4.466
+    },
+    {
+      "case": "quoted",
+      "peak_score": 0.7219034433364868,
+      "frames_above_0_5": 3,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 5.662441253662109e-06,
+      "decode_ms": 262,
+      "audio_seconds": 4.0045
+    },
+    {
+      "case": "other_assistant",
+      "peak_score": 0.0032527148723602295,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 1.1920928955078125e-07,
+      "decode_ms": 209,
+      "audio_seconds": 3.4
+    },
+    {
+      "case": "silence",
+      "peak_score": 0.012906700372695923,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 2.384185791015625e-07,
+      "decode_ms": 254,
+      "audio_seconds": 4
+    },
+    {
+      "case": "noise",
+      "peak_score": 0.08897724747657776,
+      "frames_above_0_5": 0,
+      "frames_above_0_8": 0,
+      "host_max_abs_error": 1.7881393432617188e-07,
+      "decode_ms": 192,
+      "audio_seconds": 3
+    },
+    {
+      "case": "mixed_stream",
+      "peak_score": 0.862401008605957,
+      "frames_above_0_5": 11,
+      "frames_above_0_8": 2,
+      "host_max_abs_error": 6.496906280517578e-06,
+      "decode_ms": 872,
+      "audio_seconds": 13.616625
+    }
+  ],
+  "max_host_abs_error": 6.496906280517578e-06,
+  "decode_ms": 3571,
+  "audio_seconds": 56.071999999999996,
+  "wall_realtime_factor": 0.0636859751747753,
+  "model_load_ms": 63,
+  "pss_delta_kib": 26779,
+  "microphone_opened": false,
+  "personal_audio_used": false,
+  "daily_app_changed": false,
+  "thresholds_are_provisional": true,
+  "owner_voice_or_battery_proven": false,
+  "daily_apk_unchanged": true,
+  "test_packages_removed": true,
+  "apk_hashes": {
+    "com.miru.companion": "f03956b5dbf593bf5dfd916098dce0de69030141c2714a5a4887c8ab2d43c4ad",
+    "com.miru.companion.test": "0025d8682b590dd3ae005341747545e4b67f63a71790831af691e6771d68955e"
+  },
+  "payload_sha256": "8d98eeb54d5bc075a2c18eba917b456db000e6a436903740a6b61f8593fad2ea"
+}

@@ -1,0 +1,10 @@
+{
+  "owner_reports_previously_worked_with_own_voice": true,
+  "saved_threshold": 0.3,
+  "schema_valid": true,
+  "model_bytes": 203929,
+  "model_sha256": "abc15b8515dfd4f0ccfac88631f99e8c7e894653d0e6fc13f59a47c47cbc7adc",
+  "source_training_recordings_accessed": false,
+  "new_training_performed": false,
+  "raw_audio_uploaded": false
+}

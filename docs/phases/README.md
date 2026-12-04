@@ -17,3 +17,7 @@ Current phone-only checkpoints:
 See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next authorized work and deferred tracks.
 
 - [Phase 53](PHASE_BACKEND_53.md) — Explicit foreground hands-free wake, preserved approved voice; owner activation/acceptance tracked separately.
+
+- [Phase 53 repair](PHASE_BACKEND_53_REPAIR.md) — Owner wake failure, matched private replay and measured pronunciation/cue repair; live acceptance tracked separately.
+
+- [Phase 53B](PHASE_BACKEND_53B.md) — Supplied custom wake classifier, numerical/throughput phone qualification and owner-controlled offline live check.

@@ -173,7 +173,11 @@ public final class PushToTalkProbeActivity extends Activity {
             wakeInput=ForegroundWakeInput.create(this,new ForegroundWakeInput.Listener(){
                 public boolean active(){return handsFreeEnabled && generation==wakeGeneration && foreground && ready && runtime!=null && runtime.nonce.equals(nonce) && !isDestroyed();}
                 public void state(String value){runOnUiThread(()->{if(active())status.setText(value);});}
-                public void wake(){runOnUiThread(()->{if(active()){status.setText("Listening… speak your request now.");talk.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);}});}
+                public void wake(){runOnUiThread(()->{if(active()){
+                    status.setText("Heard Hey Sora — speak your request now.");
+                    boolean signalled=handsFree.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    trace("wake_cue_"+(signalled?"accepted":"unavailable"));
+                }});}
                 public void clip(byte[] body){runOnUiThread(()->{
                     if(!active() || capture!=null || wakeInput==null || !wakeInput.active())return;
                     ForegroundWakeInput source=wakeInput;Capture session=new Capture(nonce);

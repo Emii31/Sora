@@ -197,6 +197,27 @@ if (wakeProbeDir || wakeRuntimeDir) {
     }
 }
 
+// Classifier qualification only; these natives never enter the daily target.
+def onnxWakeProbeDir = providers.gradleProperty('soraOnnxWakeProbeDir').orNull
+def onnxWakeLiveDir = providers.gradleProperty('soraOnnxWakeLiveDir').orNull
+if (onnxWakeProbeDir && onnxWakeLiveDir) throw new GradleException('Choose isolated ONNX probe or owner live check')
+if (onnxWakeProbeDir || onnxWakeLiveDir) {
+    def artifact = new File(onnxWakeProbeDir ?: onnxWakeLiveDir, 'onnxruntime-android-1.20.0.aar')
+    if (!artifact.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString() != '07a8f71ef890afed8c6087a56220e6d558a492804276ee2dd7cb7f6262242027') {
+        throw new GradleException('Missing or changed pinned ONNX wake-probe dependency')
+    }
+    if (onnxWakeProbeDir) {
+        android.sourceSets.androidTest.java.srcDir('src/onnxWakeProbe/java')
+        android.sourceSets.androidTest.java.srcDir('src/onnxWakeCommon/java')
+        dependencies { androidTestImplementation files(artifact) }
+    } else {
+        android.sourceSets.debug.java.srcDirs += ['src/onnxWakeCommon/java', 'src/onnxWakeLive/java']
+        android.sourceSets.debug.manifest.srcFile('src/onnxWakeLive/AndroidManifest.xml')
+        android.sourceSets.debug.assets.srcDir(new File(onnxWakeLiveDir, 'live-assets'))
+        dependencies { debugImplementation files(artifact) }
+    }
+}
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {

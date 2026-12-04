@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "all_current_native_libraries_identical": 30,
+  "voice_and_wake_model_manifests_and_assets_identical": true,
+  "same_package_and_signer": true,
+  "candidate_sha256": "f0e44062a534b5d1e8150e8ebec9be2229b467b9e10dea9fe95da459051d5b24",
+  "previous_sha256": "9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae"
+}

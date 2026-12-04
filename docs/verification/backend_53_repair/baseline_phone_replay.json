@@ -1,0 +1,24 @@
+{
+  "variants": [
+    {
+      "added_silence": false,
+      "production_wakes": 1,
+      "accepted_endpoints": 1,
+      "rejected_endpoints": 0,
+      "matching_partial_frames": 6
+    },
+    {
+      "added_silence": true,
+      "production_wakes": 1,
+      "accepted_endpoints": 1,
+      "rejected_endpoints": 1,
+      "matching_partial_frames": 6
+    }
+  ],
+  "audio_seconds": 7.5,
+  "real_microphone_opened": false,
+  "private_phone_clip_deleted": true,
+  "transcripts_or_audio_in_report": false,
+  "daily_apk_unchanged": true,
+  "test_apps_removed": true
+}

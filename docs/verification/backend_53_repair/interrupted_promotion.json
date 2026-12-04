@@ -1,0 +1,10 @@
+{
+  "completion_receipt_present": false,
+  "latest_private_archive_verified": false,
+  "installed_previous_apk_independently_confirmed": true,
+  "installed_apk_sha256": "9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae",
+  "existing_daily_app_running": true,
+  "repair_candidate_not_installed": true,
+  "exit_cause_not_observed": true,
+  "backup_checks_bypassed": false
+}

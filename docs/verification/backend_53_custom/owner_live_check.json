@@ -1,0 +1,15 @@
+{
+  "detections": 6,
+  "frames": 427,
+  "peak_score": 0.8628057241439819,
+  "max_frame_rms": 569.4252523103888,
+  "threshold": 0.3,
+  "audio_saved": false,
+  "audio_sent": false,
+  "failed": false,
+  "test_app_removed": true,
+  "daily_apk_unchanged": true,
+  "raw_recordings_or_transcripts_collected": false,
+  "owner_reports_all_requested_wakes_detected": true,
+  "owner_confirmed_extra_spoken_attempts": true
+}

@@ -79,7 +79,7 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
             try(Engine engine=new Engine(prepareModel(context,this::active))){
                 while(active()){
                     synchronized(lock){while(paused && active())lock.wait();}check();engine.resetWake();
-                    listener.state("Say Hey Sora, pause for the vibration, then speak.");
+                    listener.state("Opening foreground microphone…");
                     byte[] command=capture(engine);
                     if(command!=null && active()){
                         synchronized(lock){paused=true;}
@@ -87,7 +87,10 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
                     }
                 }
             }
-        }catch(Exception|LinkageError ignored){if(!closed)listener.failed();}
+        }catch(Exception|LinkageError error){
+            android.util.Log.w("SoraForegroundWake","Stopped: "+error.getClass().getSimpleName());
+            if(!closed)listener.failed();
+        }
         finally{close();}
     }
     private byte[] capture(Engine engine)throws Exception{
@@ -97,10 +100,17 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
         microphone=mic;ByteArrayOutputStream command=new ByteArrayOutputStream();boolean woke=false;int commandBytes=0;
         try{
             if(mic.getState()!=AudioRecord.STATE_INITIALIZED)throw new IOException("Microphone unavailable");
-            synchronized(lock){check();mic.startRecording();}byte[] frame=new byte[5120];
+            synchronized(lock){check();mic.startRecording();}
+            if(mic.getRecordingState()!=AudioRecord.RECORDSTATE_RECORDING)throw new IOException("Microphone did not start");
+            android.util.Log.i("SoraForegroundWake","microphone_started");
+            listener.state("Say Hey Sora, pause for the vibration, then speak.");
+            byte[] frame=new byte[5120];
             while(active()){
                 check();int n=mic.read(frame,0,frame.length);if(n<=0)throw new IOException("Microphone stopped");
-                if(!woke){if(engine.wake(frame,n)){woke=true;engine.resetCommand();listener.wake();}continue;}
+                if(!woke){if(engine.wake(frame,n)){
+                    android.util.Log.i("SoraForegroundWake","wake_matched");
+                    woke=true;engine.resetCommand();listener.wake();
+                }continue;}
                 command.write(frame,0,n);commandBytes+=n;
                 boolean ended=engine.command(frame,n);
                 if(ended || commandBytes>=320000 || (!engine.heardSpeech() && commandBytes>=192000))
@@ -114,12 +124,12 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
     /** Shared real decoder for microphone use and synthetic integration tests. */
     public static final class Engine implements AutoCloseable {
         private final Model model;private final Recognizer wake,command;private boolean speech,closed;
-        private static final Set<String> MATCHES=new HashSet<>(Arrays.asList("hey sore uh","hey saw ra","hey so ra"));
+        private static final Set<String> MATCHES=new HashSet<>(Arrays.asList("hey sore uh","hey saw ra","hey so ra","hey sore ra"));
         public Engine(File root)throws IOException{
             LibVosk.vosk_set_log_level(-1);Model m=null;Recognizer w=null,c=null;
             try{
                 m=new Model(root.getAbsolutePath());
-                w=new Recognizer(m,16000,new JSONArray(Arrays.asList("hey sore uh","hey saw ra","hey so ra","hey sarah","hey sorry","hey sore","hey sir","hey there","hello there","[unk]")).toString());
+                w=new Recognizer(m,16000,new JSONArray(Arrays.asList("hey sore uh","hey saw ra","hey so ra","hey sore ra","hey sarah","hey sorry","hey sore","hey sir","hey there","hello there","[unk]")).toString());
                 c=new Recognizer(m,16000);c.setEndpointerMode(Recognizer.EndpointerMode.SHORT);
             }catch(IOException|RuntimeException|LinkageError error){if(c!=null)c.close();if(w!=null)w.close();if(m!=null)m.close();throw error;}
             model=m;wake=w;command=c;
