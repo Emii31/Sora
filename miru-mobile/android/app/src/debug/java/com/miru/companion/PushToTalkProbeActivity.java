@@ -40,6 +40,25 @@ public final class PushToTalkProbeActivity extends Activity {
     private Button restartVoice;
     private Button importModels;
     private Button handsFree;
+    private Button backgroundVoice;
+    private boolean backgroundTransition;
+    private final android.os.Handler backgroundUi = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable backgroundRefresh = new Runnable() {
+        public void run() {
+            if (!foreground || isDestroyed()) return;
+            boolean engaged = BackgroundVoiceService.engaged();
+            backgroundVoice.setText(engaged ? "Stop background voice" : "Start background voice (15-minute test)");
+            backgroundVoice.setEnabled(!backgroundTransition && (engaged || ready));
+            if (engaged) {
+                talk.setEnabled(false); handsFree.setEnabled(false); restartVoice.setEnabled(false); importModels.setEnabled(false);
+                status.setText(BackgroundVoiceService.status());
+            } else if (!backgroundTransition) {
+                importModels.setEnabled(true);
+                openVoiceIfReady();
+            }
+            backgroundUi.postDelayed(this, 500);
+        }
+    };
     private ForegroundWakeInput wakeInput;
     private volatile boolean handsFreeEnabled;
     private volatile long wakeGeneration;
@@ -109,6 +128,12 @@ public final class PushToTalkProbeActivity extends Activity {
         handsFree.setVisibility(BuildConfig.SORA_WAKE?android.view.View.VISIBLE:android.view.View.GONE);
         handsFree.setEnabled(false);handsFree.setOnClickListener(v->toggleHandsFree());
         layout.addView(handsFree,new LinearLayout.LayoutParams(-1,-2));
+        backgroundVoice = new Button(this);
+        backgroundVoice.setText("Start background voice (15-minute test)");
+        backgroundVoice.setVisibility(BuildConfig.SORA_BACKGROUND_VOICE ? android.view.View.VISIBLE : android.view.View.GONE);
+        backgroundVoice.setEnabled(false);
+        backgroundVoice.setOnClickListener(v -> toggleBackgroundVoice());
+        layout.addView(backgroundVoice, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(status, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(importModels, new LinearLayout.LayoutParams(-1, -2));
         layout.addView(talk, new LinearLayout.LayoutParams(-1, -2));
@@ -151,6 +176,32 @@ public final class PushToTalkProbeActivity extends Activity {
 
     private void cancelCapture() {
         if (capture != null) capture.cancelled = true;
+    }
+
+    private void toggleBackgroundVoice() {
+        if (BackgroundVoiceService.engaged()) {
+            BackgroundVoiceService.stopFromOwner(this); return;
+        }
+        if (!BuildConfig.SORA_BACKGROUND_VOICE || !foreground || !ready || backgroundTransition || capture != null) return;
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 100); return;
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 102); return;
+        }
+        if (!BackgroundVoiceService.permitted(this)) {
+            status.setText("Allow Sora notifications in Android settings before starting background voice."); return;
+        }
+        backgroundTransition = true; backgroundVoice.setEnabled(false);
+        cancelCapture(); stopVoice();
+        status.setText("Closing screen-open voice before background listening…");
+        lifecycleExecutor.execute(() -> runOnUiThread(() -> {
+            backgroundTransition = false;
+            if (!foreground || isDestroyed()) return;
+            if (!BackgroundVoiceService.startFromVisible(this)) {
+                status.setText(BackgroundVoiceService.status()); openVoiceIfReady();
+            }
+        }));
     }
 
     private void stopHandsFree(){
@@ -211,7 +262,7 @@ public final class PushToTalkProbeActivity extends Activity {
     }
 
     private void openVoiceIfReady() {
-        if (installingModels || runtime != null) return;
+        if (installingModels || runtime != null || backgroundTransition || BackgroundVoiceService.engaged()) return;
         restartVoice.setEnabled(false);
         boolean installed = DebugVoiceSetup.installed(this);
         importModels.setVisibility(installed ? android.view.View.GONE : android.view.View.VISIBLE);
@@ -248,6 +299,8 @@ public final class PushToTalkProbeActivity extends Activity {
         super.onResume();
         foreground = true;
         openVoiceIfReady();
+        backgroundUi.removeCallbacks(backgroundRefresh);
+        backgroundUi.post(backgroundRefresh);
     }
 
     @Override
@@ -339,6 +392,7 @@ public final class PushToTalkProbeActivity extends Activity {
     @Override
     protected void onPause() {
         foreground = false;
+        backgroundUi.removeCallbacks(backgroundRefresh);
         stopHandsFree();
         cancelCapture();
         super.onPause();
@@ -353,6 +407,7 @@ public final class PushToTalkProbeActivity extends Activity {
             status.setText(granted ? "Microphone ready. Hold to talk."
                     : "Allow microphone access in Android app settings to talk.");
         }
+        if (requestCode == 102) status.setText("Tap Start background voice again after allowing notifications. Listening has not started.");
     }
 
     private void stopVoice() {

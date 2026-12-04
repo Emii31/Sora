@@ -28,6 +28,8 @@ final class DebugVoiceRuntime {
     private final File nonceFile;
     private final List<Process> workers = new ArrayList<>();
     private volatile boolean stopping;
+    private boolean closed;
+    private VoiceRuntimeLease lease;
     final String nonce = UUID.randomUUID().toString().replace("-", "");
 
     DebugVoiceRuntime(Context context) {
@@ -37,6 +39,18 @@ final class DebugVoiceRuntime {
     }
 
     void start(String accountToken, boolean warmSpeech) throws IOException, InterruptedException, JSONException {
+        synchronized (this) {
+            if (stopping || closed || lease != null) throw new IOException("Voice startup cancelled");
+            lease = VoiceRuntimeLease.tryAcquire();
+            if (lease == null) throw new IOException("Another voice session is still closing");
+        }
+        try { startOwned(accountToken, warmSpeech); }
+        catch (IOException | InterruptedException | JSONException | RuntimeException | LinkageError error) {
+            close(); throw error;
+        }
+    }
+
+    private void startOwned(String accountToken, boolean warmSpeech) throws IOException, InterruptedException, JSONException {
         File config = new File(workDir, "sopro-runtime.json");
         if (!new File(workDir, "qwen.gguf").isFile() || !new File(workDir, "whisper.bin").isFile()
                 || !new File(workDir, "reference.wav").isFile() || !new File(workDir, "favorite-color.pcm").isFile()) {
@@ -115,14 +129,27 @@ final class DebugVoiceRuntime {
     }
 
     synchronized void requestStop() {
+        if (closed) return;
         stopping = true;
-        if (nonceFile.exists() && !nonceFile.delete()) Log.w(TAG, "Could not remove debug rendezvous");
+        if (lease != null && nonceFile.isFile()) {
+            try {
+                String value = new String(java.nio.file.Files.readAllBytes(nonceFile.toPath()), StandardCharsets.UTF_8).trim();
+                if (value.equals(nonce) && !nonceFile.delete()) Log.w(TAG,"Could not remove debug rendezvous");
+            } catch (IOException ignored) {}
+        }
         for (int i = workers.size() - 1; i >= 0; i--) workers.get(i).destroy();
     }
 
     void close() {
-        requestStop();
-        for (Process worker : workers) {
+        final List<Process> closing;
+        final VoiceRuntimeLease owned;
+        synchronized (this) {
+            if (closed) return;
+            requestStop(); closed = true;
+            closing = new ArrayList<>(workers); owned = lease;
+        }
+        try {
+        for (Process worker : closing) {
             try {
                 if (!worker.waitFor(750, TimeUnit.MILLISECONDS)) {
                     worker.destroyForcibly();
@@ -134,7 +161,13 @@ final class DebugVoiceRuntime {
             }
         }
         File pendingCapture = new File(workDir, "utterance.pcm");
-        if (pendingCapture.exists() && !pendingCapture.delete()) Log.w(TAG, "Could not clear voice capture");
+        if (owned != null && pendingCapture.exists() && !pendingCapture.delete()) Log.w(TAG, "Could not clear voice capture");
+        } finally {
+            // Retain exclusivity if Android has not actually terminated an owned worker.
+            boolean stopped = true;
+            for (Process worker : closing) stopped &= !worker.isAlive();
+            if (owned != null && stopped) owned.close();
+        }
         Log.i(TAG, "stopped");
     }
 

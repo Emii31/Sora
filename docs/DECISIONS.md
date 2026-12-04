@@ -255,3 +255,6 @@ Carry the accepted classifier and original .3 threshold into the existing bounde
 ## 2026-12-04 — Separate real singing from approved speech
 
 Owner confirmed wake/reply success and clarified that the song request was spoken. Treat singing as a separate unimplemented capability rather than changing the accepted speech voice, calling spoken lyrics a song, or reopening voice auditions. Keep this milestone scoped to actual foreground wake/conversation acceptance; background use needs its own explicit microphone lifecycle and device qualification. Preserve paused reminders independently.
+## 2026-12-04 — Bounded background microphone qualification before all-day claims
+
+Start only from an explicit visible owner control, with microphone/visible-notification access already allowed by the owner. Use a separate non-exported microphone foreground service, ephemeral one-use admission, immutable Stop action and 15-minute test limit. Do not persist enablement, restart at boot/process recreation, grant permissions through ADB or enable paused reminders. Keep native voice ownership exclusive across Activity/service shutdown, preserve all approved models/natives, and qualify screen-off wake/reply/Stop on the actual phone before claiming background readiness. All-day battery and real singing remain separate work.

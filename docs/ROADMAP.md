@@ -182,3 +182,6 @@ Phase 53C guarded deployment passed after owner availability, with a verified fr
 Phase 53C owner integrated wake/reply acceptance passed. Actual custom classifier at saved .3 threshold and approved speaking/ASR bytes are preserved; full foreground conversation now works on the phone. Optional event read was unavailable after USB disconnect, not fabricated. Next core milestone: explicit owner-controlled background/screen-off voice lifecycle, independent of paused reminders and with actual device/battery qualification.
 
 Requested capability gap — real singing: owner asked for a song and received spoken output. The current text-to-speech route has no melody/music generator. Track singing separately; preserve accepted speech voice and avoid pretending speech synthesis already performs songs. No music engine, new voice model or training was introduced in this phase.
+## Active continuation — 2026-12-04, Phase 54
+
+Implement and qualify an explicit 15-minute background/screen-off voice mode using the accepted custom wake and unchanged speaking/recognition assets. Automated admission and ownership guards precede a strict same-identity update and owner screen-off acceptance. Do not infer all-day battery endurance from this bounded test. Reminders stay in their pre-existing paused state; final visual design, singing, desktop and peer expansion remain deferred.

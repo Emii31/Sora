@@ -10,6 +10,10 @@ def live2dSourcesPresent = [
 def live2dEnabled = providers.gradleProperty('soraLive2d').map { it.toBoolean() }.getOrElse(live2dSourcesPresent)
 def wakeRuntimeDir = providers.gradleProperty('soraWakeRuntimeDir').orNull
 def wakeModelDir = providers.gradleProperty('soraWakeModelDir').orNull
+def backgroundVoiceEnabled = providers.gradleProperty('soraBackgroundVoice').map { it.toBoolean() }.getOrElse(false)
+if (backgroundVoiceEnabled && (wakeRuntimeDir == null || !providers.gradleProperty('soraOnnxWakeRuntimeDir').isPresent())) {
+    throw new GradleException('Background voice requires the accepted custom wake runtime')
+}
 if ((wakeRuntimeDir != null) != (wakeModelDir != null)) throw new GradleException('Wake runtime and model inputs must be supplied together')
 def embeddedPort = providers.gradleProperty('soraEmbeddedPort').map { it.toInteger() }.getOrElse(5001)
 if (embeddedPort < 1024 || embeddedPort > 65535) throw new GradleException('Invalid embedded test port')
@@ -57,8 +61,9 @@ android {
         buildConfigField "boolean", "SORA_LIVE2D", live2dEnabled.toString()
         buildConfigField "boolean", "SORA_WAKE", (wakeRuntimeDir != null).toString()
         buildConfigField "boolean", "SORA_CUSTOM_WAKE", providers.gradleProperty('soraOnnxWakeRuntimeDir').isPresent().toString()
+        buildConfigField "boolean", "SORA_BACKGROUND_VOICE", backgroundVoiceEnabled.toString()
         buildConfigField "int", "SORA_EMBEDDED_PORT", embeddedPort.toString()
-        manifestPlaceholders = [soraLive2dEnabled: live2dEnabled.toString()]
+        manifestPlaceholders = [soraLive2dEnabled: live2dEnabled.toString(), soraBackgroundVoiceEnabled: backgroundVoiceEnabled.toString()]
         ndk {
             abiFilters 'arm64-v8a'
         }

@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 53C verified: accepted custom wake model integrated and deployed as 443f2556; owner confirmed wake and spoken reply. Verified private backup/account/history/core and unchanged pre-existing voice/native/model assets. No new voice/wake training.
-- **Results**: 26 JVM/20 updater tests plus actual phone custom adapter and parent capture guards passed; all 30 prior natives/voice/old-wake assets preserved with only reviewed ORT/custom assets added. Guarded quiescence/backup/install/warmup passed. Reminder preferences exactly preserved in their pre-update paused state. Optional post-acceptance event read unavailable because USB disconnected.
+- **Phase**: Phase 54 implemented awaiting verification: bounded background/screen-off voice candidate 8cf50c47 passed automated/isolated-device checks and strict asset review. Phase 53C remains the installed accepted baseline (443f2556); no Phase 54 daily update yet.
+- **Results**: 31 JVM/20 updater tests and 2 actual Motorola no-microphone guard cases passed; disposable apps removed. Candidate preserves all 32 natives, 20 wake assets and approved voice model manifest with no exceptions. Source scanner clean. Guarded daily installation requires owner foreground availability; screen-off acceptance remains pending.
 - **Limitations**: Hands-free remains foreground-only and explicitly owner-enabled; leaving the screen stops it. Screen-off/background listening and all-day battery are unverified. Current speech pipeline speaks song lyrics; real singing/music generation is unimplemented. Reminder reboot/deep-idle limits and Android debug alignment warning remain separate. Approved speaking voice stays frozen.
-- **Next action**: Plan/qualify owner-controlled background/screen-off voice without auto-enabling microphone or paused reminders. Keep real singing as a separate capability request; no further voice auditions/training without measured need. Final visual design and peer/desktop work remain deferred.
+- **Next action**: Finish isolated background admission/runtime ownership tests, strict unchanged-asset candidate review and guarded update before requesting owner screen-off wake/reply/Stop acceptance. No automatic microphone activation or reminder enablement. Singing, final design and peer/desktop work remain deferred.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

@@ -1,0 +1,12 @@
+{
+  "candidate_sha256": "8cf50c4785760373c8860ab3961d53b88bdf2e6713010be7f9a0b91bfa555c01",
+  "previous_sha256": "443f2556abf84ad0de9598de692ab8283dfcf69f0bd2e029562b071169f35bf9",
+  "strict_default_preflight_passed": true,
+  "same_package_signer_non_decreasing_version": true,
+  "native_libraries_byte_identical": 32,
+  "wake_assets_byte_identical": 20,
+  "approved_voice_model_manifest_identical": true,
+  "replacement_or_addition_exceptions_used": false,
+  "installed": false,
+  "background_microphone_activated": false
+}

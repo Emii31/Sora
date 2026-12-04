@@ -23,3 +23,4 @@ See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next aut
 - [Phase 53B](PHASE_BACKEND_53B.md) — Supplied custom wake classifier, numerical/throughput phone qualification and owner-controlled offline live check.
 
 - [Phase 53C](PHASE_BACKEND_53C.md) — Accepted custom wake in the existing foreground conversation flow; strict candidate review passed, guarded deployment/owner reply acceptance pending.
+- [Phase 54](PHASE_BACKEND_54.md) — Explicit bounded background microphone lifecycle, owner-controlled Stop and exclusive voice-worker handoff; device qualification pending.
