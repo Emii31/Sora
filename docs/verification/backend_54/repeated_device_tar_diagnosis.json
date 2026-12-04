@@ -1,0 +1,6 @@
+{
+  "two_quiescent_device_tar_hashes_match": true,
+  "first_sha256": "6b156175f65724aa450ca1ba42467da33dd95596f4de48787075910e50f84023",
+  "second_sha256": "6b156175f65724aa450ca1ba42467da33dd95596f4de48787075910e50f84023",
+  "package_quiesced": true
+}

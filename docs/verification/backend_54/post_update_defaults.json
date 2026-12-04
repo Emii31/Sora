@@ -1,0 +1,11 @@
+{
+  "installed_candidate_hash_verified": true,
+  "candidate_sha256": "8cf50c4785760373c8860ab3961d53b88bdf2e6713010be7f9a0b91bfa555c01",
+  "verified_backup_receipt_present": true,
+  "reminder_preferences_byte_identical_to_verified_backup": true,
+  "active_profile_key_preserved": true,
+  "background_voice_service_running": false,
+  "assistant_enabled_listening_or_granted_microphone": false,
+  "owner_screen_off_acceptance_pending": true,
+  "host_free_bytes_after_backups": 615845888
+}

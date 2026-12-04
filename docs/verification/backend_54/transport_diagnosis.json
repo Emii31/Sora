@@ -1,0 +1,8 @@
+{
+  "device_hash_before": "9d8b3f7f270fff7214ddba214dc76d0ba6435a8ec0f997083adacab2a332f07b",
+  "device_hash_after": "bef1432c89aa9179b439bfe5a655bdbe5d3eb669a998078099a63e8713bb503e",
+  "received_stream_hash": "56cf92d9c098bd403435ce037b527e0f5a0e0284507abab50fbbd94fcaa4b89e",
+  "received_stream_size": 1935570944,
+  "device_source_stable": false,
+  "stream_matches_device": false
+}

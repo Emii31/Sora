@@ -1,0 +1,9 @@
+{
+  "failed_archive_size": 1935554048,
+  "host_sha256": "8586f66c67cf6c5f200e8c1c37d2faf06dc44c5927d713c4d982dd57a51682df",
+  "readable_tar": true,
+  "member_count": 3251,
+  "maximum_member_name_length": 104,
+  "pax_header_key_counts": {},
+  "complete_backup_receipt_present": false
+}
