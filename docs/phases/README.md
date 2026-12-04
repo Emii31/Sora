@@ -21,3 +21,5 @@ See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next aut
 - [Phase 53 repair](PHASE_BACKEND_53_REPAIR.md) — Owner wake failure, matched private replay and measured pronunciation/cue repair; live acceptance tracked separately.
 
 - [Phase 53B](PHASE_BACKEND_53B.md) — Supplied custom wake classifier, numerical/throughput phone qualification and owner-controlled offline live check.
+
+- [Phase 53C](PHASE_BACKEND_53C.md) — Accepted custom wake in the existing foreground conversation flow; strict candidate review passed, guarded deployment/owner reply acceptance pending.

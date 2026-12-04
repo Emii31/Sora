@@ -1,0 +1,17 @@
+{
+  "aar_sha256": "07a8f71ef890afed8c6087a56220e6d558a492804276ee2dd7cb7f6262242027",
+  "libraries": [
+    {
+      "library": "libonnxruntime.so",
+      "source_sha256": "52329b7c8e5fcd5c1aa88b01093215faaef362e3f3d0e374cb8b10d1e4704677",
+      "packaged_sha256": "e3233d399e6eec5ec3e15c724fad7ecb826e7a95dc2bb08952ecaffea5e7d952",
+      "verified_transformation": "NDK 27.3.13750724 llvm-strip --strip-unneeded"
+    },
+    {
+      "library": "libonnxruntime4j_jni.so",
+      "source_sha256": "ac94a0df9d6f2e4eb2a18723807e4cb2e38b5a78bceb9c367bcbf84633171649",
+      "packaged_sha256": "b24e5b5c9fe89f804655dddff849c488fd3442a219fc4d7f376121e3ff024664",
+      "verified_transformation": "NDK 27.3.13750724 llvm-strip --strip-unneeded"
+    }
+  ]
+}

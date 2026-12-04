@@ -56,6 +56,7 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "boolean", "SORA_LIVE2D", live2dEnabled.toString()
         buildConfigField "boolean", "SORA_WAKE", (wakeRuntimeDir != null).toString()
+        buildConfigField "boolean", "SORA_CUSTOM_WAKE", providers.gradleProperty('soraOnnxWakeRuntimeDir').isPresent().toString()
         buildConfigField "int", "SORA_EMBEDDED_PORT", embeddedPort.toString()
         manifestPlaceholders = [soraLive2dEnabled: live2dEnabled.toString()]
         ndk {
@@ -197,12 +198,14 @@ if (wakeProbeDir || wakeRuntimeDir) {
     }
 }
 
-// Classifier qualification only; these natives never enter the daily target.
+// Explicit ONNX variants; ordinary builds have no ONNX inference dependency.
 def onnxWakeProbeDir = providers.gradleProperty('soraOnnxWakeProbeDir').orNull
 def onnxWakeLiveDir = providers.gradleProperty('soraOnnxWakeLiveDir').orNull
-if (onnxWakeProbeDir && onnxWakeLiveDir) throw new GradleException('Choose isolated ONNX probe or owner live check')
-if (onnxWakeProbeDir || onnxWakeLiveDir) {
-    def artifact = new File(onnxWakeProbeDir ?: onnxWakeLiveDir, 'onnxruntime-android-1.20.0.aar')
+def onnxWakeRuntimeDir = providers.gradleProperty('soraOnnxWakeRuntimeDir').orNull
+if ([onnxWakeProbeDir,onnxWakeLiveDir,onnxWakeRuntimeDir].count { it != null } > 1) throw new GradleException('Choose one ONNX build role')
+if (onnxWakeRuntimeDir && !wakeRuntimeDir) throw new GradleException('Custom wake requires the existing bounded foreground capture runtime')
+if (onnxWakeProbeDir || onnxWakeLiveDir || onnxWakeRuntimeDir) {
+    def artifact = new File(onnxWakeProbeDir ?: onnxWakeLiveDir ?: onnxWakeRuntimeDir, 'onnxruntime-android-1.20.0.aar')
     if (!artifact.isFile() || java.security.MessageDigest.getInstance('SHA-256').digest(artifact.bytes).encodeHex().toString() != '07a8f71ef890afed8c6087a56220e6d558a492804276ee2dd7cb7f6262242027') {
         throw new GradleException('Missing or changed pinned ONNX wake-probe dependency')
     }
@@ -210,10 +213,15 @@ if (onnxWakeProbeDir || onnxWakeLiveDir) {
         android.sourceSets.androidTest.java.srcDir('src/onnxWakeProbe/java')
         android.sourceSets.androidTest.java.srcDir('src/onnxWakeCommon/java')
         dependencies { androidTestImplementation files(artifact) }
-    } else {
+    } else if (onnxWakeLiveDir) {
         android.sourceSets.debug.java.srcDirs += ['src/onnxWakeCommon/java', 'src/onnxWakeLive/java']
         android.sourceSets.debug.manifest.srcFile('src/onnxWakeLive/AndroidManifest.xml')
         android.sourceSets.debug.assets.srcDir(new File(onnxWakeLiveDir, 'live-assets'))
+        dependencies { debugImplementation files(artifact) }
+    } else {
+        android.sourceSets.debug.java.srcDirs += ['src/onnxWakeCommon/java', 'src/onnxWakeRuntime/java']
+        android.sourceSets.androidTest.java.srcDir('src/onnxWakeRuntimeTest/java')
+        android.sourceSets.debug.assets.srcDir(new File(onnxWakeRuntimeDir, 'runtime-assets'))
         dependencies { debugImplementation files(artifact) }
     }
 }

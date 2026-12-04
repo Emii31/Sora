@@ -24,6 +24,10 @@ PACKAGE='com.miru.companion.phoneprobe'
 ACTIVITY=PACKAGE+'/com.miru.companion.PushToTalkProbeActivity'
 
 
+class ForegroundNotReady(RuntimeError):
+    """Owner switched away before the updater changed app lifecycle state."""
+
+
 def digest(path):
     h=hashlib.sha256()
     with Path(path).open('rb') as stream:
@@ -45,7 +49,9 @@ def asr_metadata(apk):
         return json.loads(archive.read('assets/debug-voice-models.json'))['whisper.bin']
 
 
-def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None):
+def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None,custom_wake_additions=None):
+    if custom_wake_additions is not None and (asr_model is not None or wake_additions is not None):
+        raise ValueError('Do not combine custom wake additions with another replacement allowance')
     versions=[];certs=[]
     for path in (previous,candidate):
         metadata=command([str(aapt),'dump','badging',str(path)]).decode()
@@ -82,6 +88,27 @@ def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None):
                 data=new.read('assets/foreground-wake/model/'+name)
                 if len(data)!=spec['size'] or hashlib.sha256(data).hexdigest()!=spec['sha256']:
                     raise ValueError('Supplemental wake model checksum failed')
+        elif custom_wake_additions is not None:
+            approved=json.loads(Path(custom_wake_additions).read_text())
+            allowed={'lib/arm64-v8a/libonnxruntime.so','lib/arm64-v8a/libonnxruntime4j_jni.so'}
+            asset='assets/custom-wake/manifest.json'
+            if (set(approved)!={'libraries','model_manifest_sha256'} or set(approved['libraries'])!=allowed or extra!=allowed
+                    or any(not re.fullmatch('[a-f0-9]{64}',v) for v in approved['libraries'].values())
+                    or not re.fullmatch('[a-f0-9]{64}',approved['model_manifest_sha256'])
+                    or any(hashlib.sha256(new.read(k)).hexdigest()!=v for k,v in approved['libraries'].items())
+                    or hashlib.sha256(new.read(asset)).hexdigest()!=approved['model_manifest_sha256']):
+                raise ValueError('Custom wake additions do not match explicit reviewed hashes')
+            metadata=json.loads(new.read(asset))
+            expected={'models/hey_sora.onnx','models/melspectrogram.onnx','models/embedding_model.onnx','warm_features.f32'}
+            if (set(metadata)!={'version','model','threshold','files'} or metadata['version']!=1 or metadata['model']!='hey_sora'
+                    or metadata['threshold']!=.3 or set(metadata['files'])!=expected):
+                raise ValueError('Invalid custom wake configuration')
+            for name,spec in metadata['files'].items():
+                if (set(spec)!={'size','sha256'} or type(spec['size']) is not int or not 0<spec['size']<=4*1024*1024
+                        or not re.fullmatch('[a-f0-9]{64}',spec['sha256'])):raise ValueError('Invalid custom wake asset')
+                data=new.read('assets/custom-wake/'+name)
+                if len(data)!=spec['size'] or hashlib.sha256(data).hexdigest()!=spec['sha256']:
+                    raise ValueError('Custom wake asset checksum failed')
         elif extra:
             raise ValueError('An unreviewed native library was added')
         if wake_asset in old.namelist():
@@ -91,6 +118,14 @@ def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None):
                 if old.read(path)!=new.read(path):raise ValueError('Existing wake model asset changed')
         elif wake_asset in new.namelist() and wake_additions is None:
             raise ValueError('Supplemental wake assets need explicit review')
+        custom_asset='assets/custom-wake/manifest.json'
+        if custom_asset in old.namelist():
+            if old.read(custom_asset)!=new.read(custom_asset):raise ValueError('Existing custom wake manifest changed')
+            for name in json.loads(old.read(custom_asset))['files']:
+                path='assets/custom-wake/'+name
+                if old.read(path)!=new.read(path):raise ValueError('Existing custom wake asset changed')
+        elif custom_asset in new.namelist() and custom_wake_additions is None:
+            raise ValueError('Custom wake assets need explicit review')
         old_manifest=old.read('assets/debug-voice-models.json');new_manifest=new.read('assets/debug-voice-models.json')
         if asr_model is None:
             if old_manifest!=new_manifest:raise ValueError('The approved model manifest changed')
@@ -153,6 +188,34 @@ def ready(skip_warmup=False):
         except (RuntimeError,ValueError,ET.ParseError):pass
         time.sleep(.5)
     raise RuntimeError('The existing phone-local voice runtime did not become ready')
+
+
+def owned_process_names():
+    listing=adb('shell','cmd','package','list','packages','-U',PACKAGE,timeout=10).decode()
+    match=re.search(r'^package:'+re.escape(PACKAGE)+r' uid:(\d+)$',listing,re.M)
+    if not match:raise RuntimeError('Cannot identify the exact approved app UID')
+    raw=adb('shell','ps','-A','-o','UID,PID,NAME',timeout=10).decode()
+    rows=[line.split(None,2) for line in raw.splitlines()[1:]]
+    if not rows or any(len(row)!=3 or not row[0].isdigit() or not row[1].isdigit() for row in rows):
+        raise RuntimeError('Cannot verify app process shutdown')
+    return [row[2] for row in rows if row[0]==match[1]]
+
+
+def quiesce_for_backup():
+    state=adb('shell','dumpsys','activity','activities',timeout=10).decode()
+    if not any(ACTIVITY in line for line in state.splitlines() if 'topResumedActivity' in line):
+        raise ForegroundNotReady('Keep Sora Voice Test foreground for the guarded update')
+    # onPause/onStop closes native voice workers before the Java backend stops.
+    adb('shell','am','start','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
+    deadline=time.monotonic()+8
+    while any(not name.startswith(PACKAGE) for name in owned_process_names()):
+        if time.monotonic()>=deadline:raise RuntimeError('Voice workers did not stop; no backup or install attempted')
+        time.sleep(.15)
+    adb('shell','am','force-stop',PACKAGE)
+    deadline=time.monotonic()+3
+    while owned_process_names():
+        if time.monotonic()>=deadline:raise RuntimeError('Approved app processes remain; no backup or install attempted')
+        time.sleep(.15)
 
 
 def snapshot(token):
@@ -219,8 +282,8 @@ def replace_asr_weight(model):
         subprocess.run(['adb','-d','shell','run-as',PACKAGE,'rm','-f',staging],capture_output=True,timeout=15)
 
 
-def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=None):
-    count=validate(candidate,previous,aapt,signer,asr_model,wake_additions)
+def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=None,custom_wake_additions=None):
+    count=validate(candidate,previous,aapt,signer,asr_model,wake_additions,custom_wake_additions)
     installed=adb('shell','pm','path',PACKAGE).decode().strip().removeprefix('package:')
     if not re.fullmatch(r'/data/app/[A-Za-z0-9_~/=.+-]+/base\.apk',installed):raise ValueError('Unexpected installed APK')
     if adb('shell','sha256sum',installed).decode().split()[0]!=digest(previous):raise ValueError('Installed APK changed; review again')
@@ -229,20 +292,21 @@ def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=
         if actual!=asr_metadata(previous)['sha256']:raise ValueError('Current recognition weights changed; review again')
     directory=private_directory(parent)
     token=ready(True);before=snapshot(token);private_json(directory/'before.json',before)
-    roots=root_directories()
-    sizes=adb('exec-out','run-as',PACKAGE,'du','-sk',*roots).decode().splitlines()
-    estimated=sum(int(line.split()[0])*1024 for line in sizes)
-    if shutil.disk_usage(directory).free<estimated+512*1024*1024:raise ValueError('Insufficient private backup disk space')
-    adb('shell','am','force-stop',PACKAGE)
     try:
+        quiesce_for_backup()
+        roots=root_directories()
+        sizes=adb('exec-out','run-as',PACKAGE,'du','-sk',*roots).decode().splitlines()
+        estimated=sum(int(line.split()[0])*1024 for line in sizes)
+        if shutil.disk_usage(directory).free<estimated+512*1024*1024:raise ValueError('Insufficient private backup disk space')
         checksum=backup_data(directory,roots)
         private_json(directory/'backup.json',{'roots':roots,'tar_sha256':checksum,'previous_apk_sha256':digest(previous),'candidate_apk_sha256':digest(candidate)})
         fd=os.open(directory,os.O_RDONLY|os.O_DIRECTORY)
         try:os.fsync(fd)
         finally:os.close(fd)
-    except Exception:
+    except Exception as error:
         # Before installation, resume the unchanged app if control is available.
-        subprocess.run(['adb','-d','shell','am','start','-n',ACTIVITY],capture_output=True,timeout=15)
+        if not isinstance(error,ForegroundNotReady):
+            subprocess.run(['adb','-d','shell','am','start','-n',ACTIVITY],capture_output=True,timeout=15)
         raise
     print('PRIVATE_BACKUP_VERIFIED',flush=True)
     # No uninstall, clear-data, downgrade or credential/model editing.
@@ -253,14 +317,16 @@ def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=
     after=snapshot(ready(True));private_json(directory/'after.json',after)
     if before!=after:raise RuntimeError('Account content changed across update; stop for review with private backup')
     # Start with the normal reviewed warmup behavior for daily use.
-    adb('shell','am','force-stop',PACKAGE);ready(False)
+    quiesce_for_backup();ready(False)
     return {'ok':True,'same_package_and_signer':True,'approved_native_library_count':count,
             'native_voice_libraries_and_model_manifest_identical':asr_model is None,
-            'all_native_libraries_identical':wake_additions is None,'all_existing_native_libraries_identical':True,
+            'all_native_libraries_identical':wake_additions is None and custom_wake_additions is None,'all_existing_native_libraries_identical':True,
             'added_supplemental_wake_native_libraries':2 if wake_additions is not None else 0,
+            'added_supplemental_custom_wake_native_libraries':2 if custom_wake_additions is not None else 0,
             'all_non_asr_model_manifest_entries_identical':True,
             'asr_model_replaced':asr_model is not None,'asr_model_sha256':digest(asr_model) if asr_model is not None else None,
             'complete_private_backup_verified':True,
+            'voice_workers_gracefully_quiesced_before_backup':True,
             'private_data_unchanged_immediately_after_install':True,'conversation_and_core_memory_preserved':True,
             'local_voice_bridge_ready_after_update':True,'no_uninstall_or_data_clear':True,
             'wifi_or_peer_used':False,'live_microphone_or_speech_quality_tested':False,
@@ -272,9 +338,10 @@ def main():
     for name in ('candidate','previous','private-backup-parent','aapt','apksigner','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--replace-asr-model',type=Path,help='Explicitly replace recognition weights only, matching the candidate manifest; preserve all synthesis/native bytes')
     parser.add_argument('--allow-wake-additions',type=Path,help='Explicit reviewed hashes for supplemental Vosk/JNA and wake assets only; every existing native/model byte must remain intact')
+    parser.add_argument('--allow-custom-wake-additions',type=Path,help='Reviewed supplemental ORT libraries/custom wake assets only; preserves every current native and voice/wake model byte')
     parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     if not args.apply:parser.error('Explicit --apply is required after reviewing candidate and backup destination')
-    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model,args.allow_wake_additions)
+    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model,args.allow_wake_additions,args.allow_custom_wake_additions)
     args.output.parent.mkdir(parents=True,exist_ok=True);text=json.dumps(result,indent=2)+'\n';args.output.write_text(text);print(text,end='')
 
 

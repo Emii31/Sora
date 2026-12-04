@@ -58,6 +58,7 @@ def test_failed_private_backup_prevents_install_and_resumes_unchanged_app(tmp_pa
     monkeypatch.setattr(update,'validate',lambda *_:1)
     monkeypatch.setattr(update,'ready',lambda *_:'synthetic-token')
     monkeypatch.setattr(update,'snapshot',lambda _:{'history_count':1})
+    monkeypatch.setattr(update,'quiesce_for_backup',lambda:None)
     monkeypatch.setattr(update,'root_directories',lambda:['files','shared_prefs'])
     monkeypatch.setattr(update,'backup_data',Mock(side_effect=RuntimeError('Backup verification failed')))
     def adb(*args,**kwargs):
@@ -132,3 +133,94 @@ def test_existing_wake_assets_cannot_silently_change(candidates):
             z.writestr('assets/foreground-wake/manifest.json',meta)
             z.writestr('assets/foreground-wake/model/x',data if file==old else b'changed')
     with pytest.raises(ValueError,match='Existing wake model asset'):update.validate(new,old,Path('aapt'),Path('signer'))
+
+
+def test_custom_wake_additions_are_exact_and_preserve_voice(candidates,tmp_path):
+    import hashlib,json
+    old,new=candidates
+    libraries={'lib/arm64-v8a/libonnxruntime.so':b'ort','lib/arm64-v8a/libonnxruntime4j_jni.so':b'jni'}
+    assets={name:('synthetic '+name).encode() for name in ['models/hey_sora.onnx','models/melspectrogram.onnx','models/embedding_model.onnx','warm_features.f32']}
+    meta=json.dumps({'version':1,'model':'hey_sora','threshold':.3,'files':{k:{'size':len(v),'sha256':hashlib.sha256(v).hexdigest()} for k,v in assets.items()}}).encode()
+    review=tmp_path/'custom.json';review.write_text(json.dumps({'libraries':{k:hashlib.sha256(v).hexdigest() for k,v in libraries.items()},'model_manifest_sha256':hashlib.sha256(meta).hexdigest()}))
+    def candidate(voice=b'approved',bad_asset=False):
+        apk(new,lib=voice)
+        with zipfile.ZipFile(new,'a') as z:
+            for name,value in libraries.items():z.writestr(name,value)
+            z.writestr('assets/custom-wake/manifest.json',meta)
+            for name,value in assets.items():z.writestr('assets/custom-wake/'+name,b'bad' if bad_asset and name=='models/hey_sora.onnx' else value)
+    candidate()
+    with pytest.raises(ValueError,match='unreviewed native'):update.validate(new,old,Path('aapt'),Path('signer'))
+    assert update.validate(new,old,Path('aapt'),Path('signer'),custom_wake_additions=review)==1
+    candidate(voice=b'changed')
+    with pytest.raises(ValueError,match='approved native'):update.validate(new,old,Path('aapt'),Path('signer'),custom_wake_additions=review)
+    candidate(bad_asset=True)
+    with pytest.raises(ValueError,match='checksum'):update.validate(new,old,Path('aapt'),Path('signer'),custom_wake_additions=review)
+    for extra in [{'asr_model':tmp_path/'unused'},{'wake_additions':tmp_path/'unused'}]:
+        with pytest.raises(ValueError,match='Do not combine'):update.validate(new,old,Path('aapt'),Path('signer'),custom_wake_additions=review,**extra)
+
+
+def test_existing_custom_model_assets_are_preserved_without_addition_flag(candidates):
+    import hashlib,json
+    old,new=candidates;data=b'unchanged';metadata=json.dumps({'files':{'warm_features.f32':{'size':len(data),'sha256':hashlib.sha256(data).hexdigest()}}}).encode()
+    for path in (old,new):
+        with zipfile.ZipFile(path,'a') as z:
+            z.writestr('assets/custom-wake/manifest.json',metadata)
+            z.writestr('assets/custom-wake/warm_features.f32',data if path==old else b'corrupted')
+    with pytest.raises(ValueError,match='Existing custom wake asset'):update.validate(new,old,Path('aapt'),Path('signer'))
+
+
+def test_quiesce_refuses_other_foreground_without_home_or_stop(monkeypatch):
+    calls=[]
+    def adb(*args,**kwargs):calls.append(args);return b'topResumedActivity=com.example.other/.Main'
+    monkeypatch.setattr(update,'adb',adb)
+    with pytest.raises(RuntimeError,match='Keep Sora Voice Test'):update.quiesce_for_backup()
+    assert calls==[('shell','dumpsys','activity','activities')]
+
+
+def test_quiesce_waits_for_native_exit_then_stops_only_approved_package(monkeypatch):
+    calls=[];states=iter([[update.PACKAGE,'libvoice_probe.so'],[update.PACKAGE],[]])
+    def adb(*args,**kwargs):
+        calls.append(args)
+        return ('topResumedActivity='+update.ACTIVITY).encode() if args[:2]==('shell','dumpsys') else b''
+    monkeypatch.setattr(update,'adb',adb);monkeypatch.setattr(update,'owned_process_names',lambda:next(states));monkeypatch.setattr(update.time,'sleep',lambda _:None)
+    update.quiesce_for_backup()
+    assert calls[1]==('shell','am','start','-a','android.intent.action.MAIN','-c','android.intent.category.HOME')
+    assert calls[2]==('shell','am','force-stop',update.PACKAGE)
+    assert len(calls)==3
+
+
+def test_quiesce_does_not_force_kill_a_worker_that_ignores_lifecycle(monkeypatch):
+    calls=[];clock=iter([0,9])
+    def adb(*args,**kwargs):calls.append(args);return ('topResumedActivity='+update.ACTIVITY).encode()
+    monkeypatch.setattr(update,'adb',adb);monkeypatch.setattr(update,'owned_process_names',lambda:['libvoice_speech.so']);monkeypatch.setattr(update.time,'monotonic',lambda:next(clock))
+    with pytest.raises(RuntimeError,match='Voice workers did not stop'):update.quiesce_for_backup()
+    assert not any('force-stop' in call for call in calls)
+
+
+def test_owned_process_check_matches_exact_uid_not_other_apps(monkeypatch):
+    def adb(*args,**kwargs):
+        if args[1]=='cmd':return ('package:'+update.PACKAGE+' uid:10812\n').encode()
+        return ('UID PID NAME\n10812 42 '+update.PACKAGE+'\n10812 43 libvoice_probe.so\n1081 44 other.app\n').encode()
+    monkeypatch.setattr(update,'adb',adb)
+    assert update.owned_process_names()==[update.PACKAGE,'libvoice_probe.so']
+
+
+def test_owned_process_check_refuses_unparseable_ps(monkeypatch):
+    monkeypatch.setattr(update,'adb',lambda *args,**kwargs:('package:'+update.PACKAGE+' uid:10812\n').encode() if args[1]=='cmd' else b'UID PID NAME\nunknown broken process\n')
+    with pytest.raises(RuntimeError,match='Cannot verify app process'):update.owned_process_names()
+
+
+def test_foreground_refusal_never_installs_or_reopens_over_other_app(tmp_path,monkeypatch):
+    from unittest.mock import Mock
+    old=tmp_path/'old.apk';old.write_bytes(b'old');new=tmp_path/'new.apk';new.write_bytes(b'new')
+    parent=tmp_path/'private';parent.mkdir(mode=0o700)
+    monkeypatch.setattr(update,'validate',lambda *_:1);monkeypatch.setattr(update,'ready',lambda *_:'synthetic-token')
+    monkeypatch.setattr(update,'snapshot',lambda _:{'history_count':1})
+    monkeypatch.setattr(update,'quiesce_for_backup',Mock(side_effect=update.ForegroundNotReady('Keep Sora Voice Test foreground')))
+    def adb(*args,**kwargs):
+        if args[:3]==('shell','pm','path'):return b'package:/data/app/synthetic/base.apk'
+        if args[:2]==('shell','sha256sum'):return (update.digest(old)+' file').encode()
+        raise AssertionError('No mutation after foreground changed')
+    monkeypatch.setattr(update,'adb',adb);run=Mock();monkeypatch.setattr(update.subprocess,'run',run)
+    with pytest.raises(update.ForegroundNotReady):update.promote(new,old,parent,Path('aapt'),Path('signer'))
+    run.assert_not_called()

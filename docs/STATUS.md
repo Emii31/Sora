@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 53B custom wake model verified on Motorola and accepted by owner in an offline checker. Native summary: 6 detections, peak .862806 at original .3 threshold; owner confirmed extra spoken attempts. Checker removed, no audio saved/sent, daily app unchanged. Shared pipeline 56.072s synthetic audio / 3.621s processing with host score parity <0.0000065.
+- **Phase**: Phase 53C integrated custom wake candidate qualified: 26 JVM/20 updater tests, actual phone adapter and parent-capture guards passed. Candidate 443f2556 preserves all 30 current natives/voice/old wake assets and adds only reviewed ORT/custom assets. Guarded deployment awaiting owner phone availability; installed daily app remains 9ff79290.
 - **Results**: 108 Python tests and 26 Android units passed. Actual Motorola voice-route → exact native review/cancel/intercepted dialer/SMS handoff passed on isolated port 15050. No real contacts, microphone/models or communications used in qualification; disposable apps removed. Guarded daily update passed private backup/data/account preservation checks with all 28 native libraries and model manifest identical. Reminder opt-in and foreground service preserved; voice bridge ready.
 - **Limitations**: Owner activation and screen-off delivery accepted; exact test reminder was delivered at its due time with a durable native receipt. Physical reboot and deep-idle behavior remain unverified; force-stop requires reopening Sora. Explicit supported spoken tasks only. Existing Android debug 16 KB warning remains final packaging work. No further voice tuning planned.
-- **Next action**: Phase 53C — integrate the accepted supplied wake model into the approved foreground conversation loop. Preserve approved Small ASR/Sopro and memory/tasks, review supplemental ONNX native/model additions, and resolve guarded update quiescence before deployment. No new voice training or auditions. Background/battery, final design and peer/desktop remain deferred.
+- **Next action**: Owner opens Sora Voice Test and leaves phone available ~5 minutes. Run the guarded update with normal voice-worker lifecycle, exact-UID empty-process check, verified private backup and unchanged data/native/model guards; persist promotion log outside Git. Then owner explicitly enables hands-free and accepts wake->question->same approved voice reply. No new training/auditions, background wake, final design or peer work.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

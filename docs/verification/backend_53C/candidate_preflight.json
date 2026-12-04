@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "all_existing_native_libraries_identical": 30,
+  "approved_voice_manifest_and_old_wake_assets_identical": true,
+  "same_package_and_signer": true,
+  "additional_onnx_libraries": 2,
+  "accepted_model_and_saved_threshold_preserved": true,
+  "candidate_sha256": "443f2556abf84ad0de9598de692ab8283dfcf69f0bd2e029562b071169f35bf9",
+  "previous_sha256": "9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae"
+}

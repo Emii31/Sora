@@ -1,0 +1,7 @@
+{
+  "libraries": {
+    "lib/arm64-v8a/libonnxruntime.so": "e3233d399e6eec5ec3e15c724fad7ecb826e7a95dc2bb08952ecaffea5e7d952",
+    "lib/arm64-v8a/libonnxruntime4j_jni.so": "b24e5b5c9fe89f804655dddff849c488fd3442a219fc4d7f376121e3ff024664"
+  },
+  "model_manifest_sha256": "da28534c1921dd9ed40965ba8e6c8f41c4380ddf4e74ad9dc10f7a7c5577841a"
+}

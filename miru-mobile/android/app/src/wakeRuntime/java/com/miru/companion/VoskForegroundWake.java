@@ -76,11 +76,13 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
     private void run(){
         try{
             check();listener.state("Preparing foreground hands-free…");
-            try(Engine engine=new Engine(prepareModel(context,this::active))){
+            try(Engine engine=new Engine(prepareModel(context,this::active));
+                ForegroundKeywordDecoder custom=BuildConfig.SORA_CUSTOM_WAKE?ForegroundKeywordDecoder.create(context,this::active):null){
                 while(active()){
                     synchronized(lock){while(paused && active())lock.wait();}check();engine.resetWake();
+                    if(custom!=null)custom.reset();
                     listener.state("Opening foreground microphone…");
-                    byte[] command=capture(engine);
+                    byte[] command=capture(engine,custom);
                     if(command!=null && active()){
                         synchronized(lock){paused=true;}
                         listener.clip(command);
@@ -93,7 +95,7 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
         }
         finally{close();}
     }
-    private byte[] capture(Engine engine)throws Exception{
+    private byte[] capture(Engine engine,ForegroundKeywordDecoder custom)throws Exception{
         int minimum=AudioRecord.getMinBufferSize(16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT);
         if(minimum<=0)throw new IOException("Microphone unavailable");
         AudioRecord mic=new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION,16000,AudioFormat.CHANNEL_IN_MONO,AudioFormat.ENCODING_PCM_16BIT,Math.max(minimum,10240));
@@ -107,7 +109,7 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
             byte[] frame=new byte[5120];
             while(active()){
                 check();int n=mic.read(frame,0,frame.length);if(n<=0)throw new IOException("Microphone stopped");
-                if(!woke){if(engine.wake(frame,n)){
+                if(!woke){if(custom!=null?custom.accept(frame,n):engine.wake(frame,n)){
                     android.util.Log.i("SoraForegroundWake","wake_matched");
                     woke=true;engine.resetCommand();listener.wake();
                 }continue;}

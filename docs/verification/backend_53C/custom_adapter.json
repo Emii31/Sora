@@ -1,0 +1,85 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "case": "wake_us",
+      "expected_latched_wakes": 1,
+      "actual_latched_wakes": 1
+    },
+    {
+      "case": "wake_gb",
+      "expected_latched_wakes": 1,
+      "actual_latched_wakes": 1
+    },
+    {
+      "case": "sarah",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "sorry",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "sore",
+      "expected_latched_wakes": 1,
+      "actual_latched_wakes": 1
+    },
+    {
+      "case": "sir",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "hello",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "long_phrase",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "quoted",
+      "expected_latched_wakes": 1,
+      "actual_latched_wakes": 1
+    },
+    {
+      "case": "other_assistant",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "silence",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "noise",
+      "expected_latched_wakes": 0,
+      "actual_latched_wakes": 0
+    },
+    {
+      "case": "mixed_stream",
+      "expected_latched_wakes": 1,
+      "actual_latched_wakes": 1
+    }
+  ],
+  "golden_threshold_adapter_matched": true,
+  "duplicate_turn_latch_verified": true,
+  "reset_and_scope_invalidation_verified": true,
+  "disabled_install_and_checksum_repair_verified": true,
+  "microphone_opened": false,
+  "personal_audio_used": false,
+  "model_threshold": 0.3,
+  "near_phrase_activation_limitation_preserved": true,
+  "daily_apk_unchanged": true,
+  "test_packages_removed": true,
+  "apk_hashes": {
+    "com.miru.companion": "2966160852ede537152c33a6bafdc5a3275ed18e12e01e5bc001cded3aed6f9c",
+    "com.miru.companion.test": "ab8a90a7ff23d901ac104214264a93f981a6a81db9a23fac94a06db7e666b431"
+  },
+  "payload_sha256": "8d98eeb54d5bc075a2c18eba917b456db000e6a436903740a6b61f8593fad2ea"
+}

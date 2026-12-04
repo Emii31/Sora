@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "case": "wake_us",
+      "detected": 1,
+      "expected": 1
+    },
+    {
+      "case": "wake_gb",
+      "detected": 1,
+      "expected": 1
+    },
+    {
+      "case": "sarah",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "sorry",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "sore",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "sir",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "hello",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "long_phrase",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "quoted",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "other_assistant",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "silence",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "noise",
+      "detected": 0,
+      "expected": 0
+    },
+    {
+      "case": "mixed_stream",
+      "detected": 2,
+      "expected": 2
+    }
+  ],
+  "all_expected_results_matched": true,
+  "microphone_permission_granted": false,
+  "real_audio_recorded": false,
+  "command_endpoint_and_silence_verified": true,
+  "disabled_extraction_refused": true,
+  "denied_microphone_driver_refused": true,
+  "daily_apk_unchanged_and_not_stopped": true,
+  "test_packages_removed": true,
+  "apk_hashes": {
+    "com.miru.companion": "2966160852ede537152c33a6bafdc5a3275ed18e12e01e5bc001cded3aed6f9c",
+    "com.miru.companion.test": "ab8a90a7ff23d901ac104214264a93f981a6a81db9a23fac94a06db7e666b431"
+  }
+}
