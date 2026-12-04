@@ -1,0 +1,11 @@
+{
+  "owner_authorized_failed_copy_only": true,
+  "removed_failed_archive_relative": "phone-update-91184dc4b09341589128718a2febfaa7/account-data.tar",
+  "removed_archive_sha256": "8586f66c67cf6c5f200e8c1c37d2faf06dc44c5927d713c4d982dd57a51682df",
+  "fresh_verified_backup_rehashed_before_cleanup": true,
+  "all_verified_backup_archives_preserved": true,
+  "verified_archive_count": 9,
+  "failed_attempt_metadata_preserved": true,
+  "host_free_bytes_after_cleanup": 2493095936,
+  "bytes_removed": 1935554048
+}

@@ -25,3 +25,5 @@ Qualified rebuild including the call-interruption guard exited 0 (31 JVM tests a
 Guarded deployment is now verified by `promotion.json`; `post_update_defaults.json` independently verifies the installed hash, unchanged reminder preferences/profile and inactive background service. Earlier candidate_review.json records the pre-install review state. Backup refusal/source-change diagnostics are retained as evidence, not verified restore receipts. Owner screen-off acceptance remains pending.
 
 `owner_live_acceptance.json`: owner confirmed actual locked-screen wake, same approved speaking voice and notification Stop. Independent post-Stop service absence verified. No diagnostic audio/raw transcript collection or all-day endurance claim. Optional lifecycle event extraction retained none; no counts inferred.
+
+`failed_archive_cleanup.json`: explicit owner approval; fresh verified archive rehashed before removing only the failed/unverified copy. All nine verified backups preserved, failed-attempt metadata retained, about 2.4 GB host free after Btrfs accounting settled.
