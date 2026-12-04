@@ -47,7 +47,7 @@ public final class PushToTalkProbeActivity extends Activity {
         public void run() {
             if (!foreground || isDestroyed()) return;
             boolean engaged = BackgroundVoiceService.engaged();
-            backgroundVoice.setText(engaged ? "Stop background voice" : "Start background voice (15-minute test)");
+            backgroundVoice.setText(engaged ? "Stop background voice" : "Start background voice");
             backgroundVoice.setEnabled(!backgroundTransition && (engaged || ready));
             if (engaged) {
                 talk.setEnabled(false); handsFree.setEnabled(false); restartVoice.setEnabled(false); importModels.setEnabled(false);
@@ -129,7 +129,7 @@ public final class PushToTalkProbeActivity extends Activity {
         handsFree.setEnabled(false);handsFree.setOnClickListener(v->toggleHandsFree());
         layout.addView(handsFree,new LinearLayout.LayoutParams(-1,-2));
         backgroundVoice = new Button(this);
-        backgroundVoice.setText("Start background voice (15-minute test)");
+        backgroundVoice.setText("Start background voice");
         backgroundVoice.setVisibility(BuildConfig.SORA_BACKGROUND_VOICE ? android.view.View.VISIBLE : android.view.View.GONE);
         backgroundVoice.setEnabled(false);
         backgroundVoice.setOnClickListener(v -> toggleBackgroundVoice());
@@ -182,6 +182,13 @@ public final class PushToTalkProbeActivity extends Activity {
         if (BackgroundVoiceService.engaged()) {
             BackgroundVoiceService.stopFromOwner(this); return;
         }
+        if (!foreground || !ready || backgroundTransition || capture != null) return;
+        new android.app.AlertDialog.Builder(this).setTitle("Background listening duration")
+                .setItems(new String[]{"15 minutes", "60 minutes (extended test)"}, (dialog, choice) -> {
+                    if (choice == 0 || choice == 1) startBackgroundVoice(choice == 0 ? 15 : 60);
+                }).setNegativeButton("Cancel", null).show();
+    }
+    private void startBackgroundVoice(int minutes) {
         if (!BuildConfig.SORA_BACKGROUND_VOICE || !foreground || !ready || backgroundTransition || capture != null) return;
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 100); return;
@@ -198,7 +205,7 @@ public final class PushToTalkProbeActivity extends Activity {
         lifecycleExecutor.execute(() -> runOnUiThread(() -> {
             backgroundTransition = false;
             if (!foreground || isDestroyed()) return;
-            if (!BackgroundVoiceService.startFromVisible(this)) {
+            if (!BackgroundVoiceService.startFromVisible(this, minutes)) {
                 status.setText(BackgroundVoiceService.status()); openVoiceIfReady();
             }
         }));

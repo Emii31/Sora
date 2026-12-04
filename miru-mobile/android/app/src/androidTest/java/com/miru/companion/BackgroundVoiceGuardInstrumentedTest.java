@@ -70,7 +70,8 @@ public final class BackgroundVoiceGuardInstrumentedTest {
         assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE, info.getForegroundServiceType());
         Class<?> service = c.getClassLoader().loadClass(component.getClassName());
         try {
-            c.startService(new Intent().setComponent(component).setAction("com.miru.companion.voice.START").putExtra("ticket", "unissued"));
+            c.startService(new Intent().setComponent(component).setAction("com.miru.companion.voice.START")
+                    .putExtra("ticket", "unissued").putExtra("minutes", 60));
             Thread.sleep(1000);
         } catch (IllegalStateException deniedByAndroid) {
             // Android may refuse any background service launch; no permission is granted to bypass it.
@@ -79,6 +80,33 @@ public final class BackgroundVoiceGuardInstrumentedTest {
         assertNotEquals(PackageManager.PERMISSION_GRANTED, c.checkSelfPermission(Manifest.permission.RECORD_AUDIO));
         assertFalse(new File(c.getFilesDir(), "custom-wake").exists());
         assertFalse(new File(c.getFilesDir(), "debug-voice/sopro-runtime.json").exists());
+        assertFalse(new File(c.getCacheDir(), "background-voice-last-session.json").exists());
         c.stopService(new Intent().setComponent(component));
+    }
+    @Test public void privateEvidencePreservesUnknownBatteryWithoutVoiceOrCredentials() throws Exception {
+        Context c = disposable();
+        ClassLoader loader = c.getClassLoader();
+        Class<?> power = loader.loadClass("com.miru.companion.BackgroundVoiceSession$Power");
+        Constructor<?> powerCtor = power.getDeclaredConstructor(Integer.class, Integer.class, boolean.class, boolean.class);
+        powerCtor.setAccessible(true);
+        Object unknown = powerCtor.newInstance(null, null, false, false);
+        Class<?> budget = loader.loadClass("com.miru.companion.BackgroundVoiceSession");
+        Constructor<?> ctor = budget.getDeclaredConstructor(int.class, long.class, power); ctor.setAccessible(true);
+        Object session = ctor.newInstance(60, 0L, unknown);
+        method(budget, "wake").invoke(session); method(budget, "reply", int.class).invoke(session, 200);
+        Object report = method(budget, "finish", long.class, String.class, power).invoke(session, 120000L, "owner_stop", unknown);
+        Class<?> evidence = loader.loadClass("com.miru.companion.BackgroundVoiceSessionEvidence");
+        File target = new File(c.getCacheDir(), "background-voice-last-session.json");
+        try {
+            assertTrue((Boolean) method(evidence, "save", Context.class, java.util.Map.class).invoke(null, c, report));
+            org.json.JSONObject value = new org.json.JSONObject(new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8));
+            assertEquals(60, value.getInt("requested_minutes")); assertEquals(1, value.getInt("reply_count"));
+            assertEquals("owner_stop", value.getString("stop_reason")); assertEquals(15, value.length());
+            assertTrue(value.isNull("device_charge_drop_uah"));
+            assertTrue(value.getBoolean("charging_or_unknown_during_session"));
+            assertFalse(value.has("token")); assertFalse(value.has("profile")); assertFalse(value.has("text"));
+        } finally { assertTrue(target.delete()); }
+        assertNotEquals(PackageManager.PERMISSION_GRANTED, c.checkSelfPermission(Manifest.permission.RECORD_AUDIO));
+        assertFalse(new File(c.getFilesDir(), "debug-voice/sopro-runtime.json").exists());
     }
 }

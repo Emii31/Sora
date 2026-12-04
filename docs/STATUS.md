@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 54 verified: deployed candidate 8cf50c47 passed owner screen-off wake, approved voice reply and notification Stop acceptance. Service independently confirmed absent after Stop. Source/deployment checkpoints 78a95e2/814a678 published to origin/main.
+- **Phase**: Phase 55 implemented awaiting verification: reviewed candidate 0fa758cf adds explicit 15/60-minute choices and private non-content session/battery evidence. Phase 54 remains installed (8cf50c47); guarded update pending.
 - **Results**: 31 JVM/20 updater tests and 2 Motorola no-microphone guard cases passed. Guarded update preserved all 32 natives, 20 wake assets, approved voice manifest, immediate private bytes and account/history/core. Installed hash independently verified; background service remained off and reminder preferences byte-identical to the verified backup. Initial refusal correctly blocked installation when owner reopened Sora during copying; clarified instructions and unchanged strict retry passed.
 - **Limitations**: Background mode requires explicit visible owner Start and expires after 15 minutes; all-day battery and long-duration/OEM recovery remain unverified. Real singing is unimplemented. Reminders stay independently paused. With explicit owner approval, only the failed/unverified copy was deleted after rehashing the fresh verified backup; all nine verified archives remain. Host free space is about 2.4 GB; monitor capacity before large backups/builds.
-- **Next action**: Qualify longer owner-controlled background use and interruptions without voice auditions or all-day claims; monitor available backup capacity and retain verified archives. Singing, final design and peer/desktop work remain deferred.
+- **Next action**: Owner confirmed availability for guarded backup/update; leave Sora closed when Home appears. Then request an unplugged extended-mode check and fresh controlled-stop report, keeping sustained endurance distinct from short acceptance. Preserve all verified backups. Singing, final design and peer/desktop work remain deferred.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

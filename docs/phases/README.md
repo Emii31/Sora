@@ -24,3 +24,4 @@ See [current status](../STATUS.md) and [roadmap](../ROADMAP.md) for the next aut
 
 - [Phase 53C](PHASE_BACKEND_53C.md) — Accepted custom wake in the foreground conversation flow; guarded deployment and owner wake/reply acceptance verified.
 - [Phase 54](PHASE_BACKEND_54.md) — Explicit bounded background microphone lifecycle; guarded deployment and owner screen-off wake/reply/notification Stop verified. All-day endurance remains separate.
+- [Phase 55](PHASE_BACKEND_55.md) — Owner-selected background limits and private session/battery evidence; automated/no-microphone checks passed, daily deployment and live acceptance pending.

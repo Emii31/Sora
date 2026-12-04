@@ -1,0 +1,11 @@
+{
+  "candidate_sha256": "0fa758cfd27efc8451949f74aee6aa4c0c00e59011be83930a82cd9803d8f855",
+  "previous_sha256": "8cf50c4785760373c8860ab3961d53b88bdf2e6713010be7f9a0b91bfa555c01",
+  "strict_default_preflight_passed": true,
+  "same_identity_and_signer": true,
+  "native_libraries_byte_identical": 32,
+  "wake_assets_byte_identical": 20,
+  "approved_voice_manifest_identical": true,
+  "preservation_exceptions_used": false,
+  "installed": false
+}

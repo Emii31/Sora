@@ -1,0 +1,6 @@
+{
+  "miru-mobile/android/app/src/debug/java/com/miru/companion/BackgroundVoiceService.java": "8b8ae366c609e2122a940bea2a014ca6e51552e71919d5a85fcaa28c2ddcd003",
+  "miru-mobile/android/app/src/debug/java/com/miru/companion/PushToTalkProbeActivity.java": "1082fd70c1c7d89acd8b5110c4944c7c18a07276f953f2445a958598bbf9efc3",
+  "miru-mobile/android/app/src/debug/java/com/miru/companion/BackgroundVoiceSession.java": "2b08a4b9352a0d0a34fc31af3146981638a92a9fca63653aa989e8ece2a06b3b",
+  "miru-mobile/android/app/src/debug/java/com/miru/companion/BackgroundVoiceSessionEvidence.java": "0f635ccdcb44ca38370c8af0492fcc3b1d9410c8395105becfbf251905711e6f"
+}

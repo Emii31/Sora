@@ -1,0 +1,7 @@
+{
+  "estimated_private_backup_bytes": 1943746560,
+  "private_host_free_bytes": 2494795776,
+  "required_with_512_mib_guard": 2480617472,
+  "sufficient_for_existing_guard": true,
+  "approximate_live_check_only": true
+}
