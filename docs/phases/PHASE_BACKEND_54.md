@@ -1,6 +1,6 @@
 # Phase 54 — Explicit background voice lifecycle
 
-Status: implemented awaiting owner screen-off acceptance; guarded deployment verified. Baseline: `984f1673788b56767b0f63bc7f2110df4c4b5a3e`. Source checkpoint `78a95e2b3051136c1cc2df8d306d7fde46c53e25` published and origin/main verified.
+Status: verified for explicit bounded screen-off wake/reply/notification Stop; all-day endurance remains unqualified. Baseline: `984f1673788b56767b0f63bc7f2110df4c4b5a3e`. Source/deployment checkpoints `78a95e2` / `814a678` published and origin/main verified.
 
 Implement an owner-started, 15-minute background/screen-off microphone test mode in the optional debug voice bundle. Preserve the accepted Sopro/Small/Qwen voice assets, custom wake threshold, full owner session, task-review boundaries and paused reminder preferences. No boot/restart activation or microphone grants through ADB. Final visual design remains deferred.
 
@@ -35,3 +35,9 @@ First transfer was refused because the fresh device tar checksum did not match t
 With Sora left closed during copying, the unchanged strict updater completed: verified owner-only private backup, lifecycle/UID quiescence, in-place install, byte-identical private data immediately afterward, matching account/history/core snapshots and normal local voice warmup. All 32 approved natives, old/custom wake assets and voice-model manifest preserved. Installed candidate SHA-256 8cf50c4785760373c8860ab3961d53b88bdf2e6713010be7f9a0b91bfa555c01 independently verified. Reminder preferences exactly match the verified archive and active profile is preserved; background voice service is not running. No assistant microphone grant/start, uninstall or data clear. Source checkpoint 78a95e2 is verified on origin/main; upstream untouched.
 
 Evidence: promotion.json, post_update_defaults.json and publish_checkpoint.json under docs/verification/backend_54. Owner was asked to explicitly Start the 15-minute mode, wait for actual listening, lock screen, wake/question/reply, then use notification Stop. Result pending; do not infer real screen-off acceptance or all-day battery from synthetic guards. Host free space is about 0.6 GB after preserving both the unverified failed archive and fresh verified backup; no archives deleted. Avoid another large build/backup until space is addressed.
+
+## 2026-12-04 — Phase 54 owner screen-off acceptance passed
+
+Owner explicitly started the 15-minute background mode, locked the Motorola, woke Sora, heard the approved voice reply and used notification Stop; confirmed all three worked. Independent follow-up found no running BackgroundVoiceService. No diagnostic recording or raw transcripts collected. Optional whitelisted lifecycle logs yielded no retained events, so no event counts are inferred. Acceptance evidence: docs/verification/backend_54/owner_live_acceptance.json.
+
+Phase 54 is verified for this bounded owner-controlled screen-off conversation/Stop flow. Retain the 15-minute limit and no-auto-restart policy; all-day battery, prolonged/OEM interruption recovery and singing remain unqualified. Source/deployment checkpoints are on origin/main; final acceptance records are ready for checkpoint. Host has about 0.6 GB free; identify the first failed/unverified archive for optional owner-approved cleanup while retaining every verified backup before another large build.

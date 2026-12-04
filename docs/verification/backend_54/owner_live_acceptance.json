@@ -1,0 +1,10 @@
+{
+  "owner_confirmed_screen_off_wake": true,
+  "owner_confirmed_approved_voice_reply": true,
+  "owner_confirmed_notification_stop": true,
+  "diagnostic_audio_collected": false,
+  "raw_transcripts_collected": false,
+  "all_day_battery_qualified": false,
+  "post_stop_service_absent": true,
+  "fixed_lifecycle_events": []
+}

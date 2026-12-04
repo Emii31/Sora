@@ -23,3 +23,5 @@ Qualified rebuild including the call-interruption guard exited 0 (31 JVM tests a
 `candidate_review.json`: qualified daily APK 8cf50c4785760373c8860ab3961d53b88bdf2e6713010be7f9a0b91bfa555c01 passed strict default updater review with all 32 natives/20 wake assets and approved voice-model manifest preserved; no addition/replacement exceptions. Source scanner exited 0. No daily installation or background microphone activation yet.
 
 Guarded deployment is now verified by `promotion.json`; `post_update_defaults.json` independently verifies the installed hash, unchanged reminder preferences/profile and inactive background service. Earlier candidate_review.json records the pre-install review state. Backup refusal/source-change diagnostics are retained as evidence, not verified restore receipts. Owner screen-off acceptance remains pending.
+
+`owner_live_acceptance.json`: owner confirmed actual locked-screen wake, same approved speaking voice and notification Stop. Independent post-Stop service absence verified. No diagnostic audio/raw transcript collection or all-day endurance claim. Optional lifecycle event extraction retained none; no counts inferred.
