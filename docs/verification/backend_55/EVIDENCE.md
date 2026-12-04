@@ -22,3 +22,5 @@ Private cache holds only the last controlled-stop report: requested/elapsed dura
 Daily candidate review, guarded installation and real unplugged extended-mode acceptance remain pending. A brief successful 60-minute-mode run will establish selection/start/turn/Stop/report behavior, not completion of a full hour or all-day endurance.
 
 `candidate_review.json`: final daily build/preflight exit 0; all 32 natives, 20 old/custom wake assets and voice-model manifest preserved without exceptions. `backup_space_precheck.json` is an approximate live size check; the existing updater still enforces its exact quiescent disk guard. Source scanner exited 0.
+
+`promotion.json`: guarded update succeeded with all native/model bytes and private account data preserved. `post_update_defaults.json`: independently verified installed hash, reminder/profile preservation, inactive background mode before owner activation and absent prior report. Real unplugged extended-mode acceptance/report pending. Source checkpoint 90dce6b verified on origin/main.

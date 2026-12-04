@@ -1,0 +1,11 @@
+{
+  "installed_hash_verified": true,
+  "candidate_sha256": "0fa758cfd27efc8451949f74aee6aa4c0c00e59011be83930a82cd9803d8f855",
+  "reminder_preferences_preserved": true,
+  "active_profile_preserved": true,
+  "background_service_running": false,
+  "assistant_granted_or_started_microphone": false,
+  "prior_completed_report_sha256": null,
+  "new_owner_run_pending": true,
+  "host_free_bytes": 688791552
+}
