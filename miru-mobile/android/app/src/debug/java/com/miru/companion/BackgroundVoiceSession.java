@@ -18,7 +18,7 @@ final class BackgroundVoiceSession {
     final long started, deadline;
     private final Power initial;
     private boolean powerContaminated, finished;
-    private int wakes, replies, noSpeech;
+    private int wakes, replies, noSpeech, captureNoSpeech;
 
     static long durationMillis(int minutes) {
         if (minutes != 15 && minutes != 60) throw new IllegalArgumentException("Choose 15 or 60 minutes");
@@ -35,6 +35,7 @@ final class BackgroundVoiceSession {
         if (!finished) powerContaminated |= !power.known || power.plugged;
     }
     synchronized void wake() { if (!finished) wakes++; }
+    synchronized void captureNoSpeech() { if (!finished) captureNoSpeech++; }
     synchronized void reply(int code) {
         if (!finished) { if (code == 200) replies++; else if (code == 422) noSpeech++; }
     }
@@ -46,10 +47,11 @@ final class BackgroundVoiceSession {
         }
         observe(end); finished = true;
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("version", 1); result.put("requested_minutes", minutes);
+        result.put("version", 2); result.put("requested_minutes", minutes);
         result.put("elapsed_ms", Math.max(0, now - started));
         result.put("stop_reason", expired(now) ? "time_limit" : reason);
         result.put("wake_count", wakes); result.put("reply_count", replies); result.put("no_speech_count", noSpeech);
+        result.put("capture_no_speech_count", captureNoSpeech);
         result.put("start_battery_percent", initial.percent); result.put("end_battery_percent", end.percent);
         result.put("start_device_charge_uah", initial.chargeUah); result.put("end_device_charge_uah", end.chargeUah);
         result.put("charging_or_unknown_during_session", powerContaminated);

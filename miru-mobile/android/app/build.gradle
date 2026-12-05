@@ -113,6 +113,17 @@ if (debugVoiceLibs) {
     }
 }
 
+def voiceLevelProbe = providers.gradleProperty('soraVoiceLevelProbe').map { it.toBoolean() }.getOrElse(false)
+if (voiceLevelProbe) {
+    if (backgroundVoiceEnabled || wakeRuntimeDir != null || providers.gradleProperty('soraOnnxWakeLiveDir').isPresent()
+            || providers.gradleProperty('soraOnnxWakeRuntimeDir').isPresent()) throw new GradleException('Use an isolated voice-level probe build')
+    android.sourceSets.debug.java.srcDir('src/voiceLevelProbe/java')
+    android.sourceSets.debug.manifest.srcFile('src/voiceLevelProbe/AndroidManifest.xml')
+    android.sourceSets.androidTest.java.srcDir('src/voiceLevelProbeTest/java')
+    def levelExperiment = providers.gradleProperty('soraVoiceLevelAsrExperimentDir').orNull
+    if (levelExperiment != null) android.sourceSets.debug.jniLibs.srcDir(file(levelExperiment))
+}
+
 chaquopy {
     defaultConfig {
         version = "3.12"

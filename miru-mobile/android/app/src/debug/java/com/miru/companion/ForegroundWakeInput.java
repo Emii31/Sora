@@ -9,6 +9,7 @@ interface ForegroundWakeInput extends AutoCloseable {
         void state(String value);
         void wake();
         void clip(byte[] pcm);
+        void noSpeech();
         void failed();
     }
     boolean active();

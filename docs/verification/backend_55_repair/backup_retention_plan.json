@@ -1,0 +1,90 @@
+{
+  "not_authorized_or_applied": true,
+  "keep_newest": 3,
+  "keep": [
+    {
+      "directory": "phone-update-61d265d5de844a06a457d819eb2ebe4c",
+      "bytes": 1935595520,
+      "modified_ns": 1796407193250096459,
+      "tar_sha256": "6a77551c809d6e4e830f07d9807860a0b79fb4c84472e6c632d8fff192d39d5a",
+      "candidate_apk_sha256": "0fa758cfd27efc8451949f74aee6aa4c0c00e59011be83930a82cd9803d8f855",
+      "time_dhaka": "2026-12-04T23:59:53+06:00"
+    },
+    {
+      "directory": "phone-update-a1d868b771eb487c9b73e428b84dfef2",
+      "bytes": 1935570944,
+      "modified_ns": 1796403964946443340,
+      "tar_sha256": "afef85c78b2067874de67d4368dad62ac430bd92f474420841a7f191aad47859",
+      "candidate_apk_sha256": "8cf50c4785760373c8860ab3961d53b88bdf2e6713010be7f9a0b91bfa555c01",
+      "time_dhaka": "2026-12-04T23:06:04+06:00"
+    },
+    {
+      "directory": "phone-update-b83f16dc31e24b97b340e115cfa5040a",
+      "bytes": 1932868608,
+      "modified_ns": 1796371690841564976,
+      "tar_sha256": "4713b9fb0fe68f70e65d1e28477de0e892d0a64d5beeb824d3747f68d494b6c3",
+      "candidate_apk_sha256": "443f2556abf84ad0de9598de692ab8283dfcf69f0bd2e029562b071169f35bf9",
+      "time_dhaka": "2026-12-04T14:08:10+06:00"
+    }
+  ],
+  "remove_only_after_owner_approval": [
+    {
+      "directory": "phone-update-92ee09cb106b44b8918e0a22d4eefc53",
+      "bytes": 1861873664,
+      "modified_ns": 1796328091399908846,
+      "tar_sha256": "e30c3a0a405a61837696e8643a3f3d9d7acf63373f061ae053fc03644eaf781e",
+      "candidate_apk_sha256": "9ff79290e55c5cb580526d8ce81953d644e041c308d177c72e02de8027fe77ae",
+      "time_dhaka": "2026-12-04T02:01:31+06:00"
+    },
+    {
+      "directory": "phone-update-66593966478142bc874a6fd41c729edd",
+      "bytes": 1861801984,
+      "modified_ns": 1796321837224281501,
+      "tar_sha256": "b08c42e26183142e25c43143b5918de3124a1d6b069c192cee357a1e49375bbe",
+      "candidate_apk_sha256": "baf6160cbe8f7694b6fb698a5afcd7857937ac2c782294ba0196f7e9f24df51e",
+      "time_dhaka": "2026-12-04T00:17:17+06:00"
+    },
+    {
+      "directory": "phone-update-d77f8cd8af8547be8d1ff547da7b1fd4",
+      "bytes": 1857401856,
+      "modified_ns": 1796279755868872155,
+      "tar_sha256": "f7b8bbcc7a4cbd7dc1bb4f01143f9b0ab6c0bb3120539ae5f4c3e5b84a0749a6",
+      "candidate_apk_sha256": "64b1c6ba0dbaa7bc3d37dfeea3f910b779c0e018edf73c8895bfb58f63e29135",
+      "time_dhaka": "2026-12-03T12:35:55+06:00"
+    },
+    {
+      "directory": "phone-update-8bff24af0e534b5b8ae1d076cdef3b80",
+      "bytes": 1857384960,
+      "modified_ns": 1796274812370483903,
+      "tar_sha256": "401c5c79d9c6d92e5c43e717dc95a42d5b8de4751c712795476d008c5fed7a95",
+      "candidate_apk_sha256": "98a99fda7a5c8088a758e0e66193f6a17e873f2126439e1e123b135430730293",
+      "time_dhaka": "2026-12-03T11:13:32+06:00"
+    },
+    {
+      "directory": "phone-update-d90aba9079d6448fbc076f9274a8a135",
+      "bytes": 1744947712,
+      "modified_ns": 1796240715169042891,
+      "tar_sha256": "60d13614105df4bff3b166baf6ba251db9f3a5f2a20a1fec4b0c3c9d4db7e56f",
+      "candidate_apk_sha256": "c06cb3afbd3f3461722fd76e0c2992af72b5f7d18ffe077f086f21fda6b9692d",
+      "time_dhaka": "2026-12-03T01:45:15+06:00"
+    },
+    {
+      "directory": "phone-update-3e1b18c8f3854f57b9e0850681573c31",
+      "bytes": 1744886784,
+      "modified_ns": 1796238814325340708,
+      "tar_sha256": "147c635fbcf206b0cd36464b1f434a7e0b92e70ad4394923adab502d5507641b",
+      "candidate_apk_sha256": "15a07fcb4515faa0b41c6c48cd55a8bb65b5d1263b602f36deace5d692df7f89",
+      "time_dhaka": "2026-12-03T01:13:34+06:00"
+    },
+    {
+      "directory": "phone-update-98a2f40e4e214b2aa693ce3514162d4a",
+      "bytes": 1744370688,
+      "modified_ns": 1796237089063711780,
+      "tar_sha256": "486f3481ea13dd92fad3e12d0ccfa404fd16ee6aaffd61e1de7fa42fcfa3692b",
+      "candidate_apk_sha256": "4c71a1b6ee7208ac422a0fd2da4a5e96ce06a18a451ae0bda93bba3f8c02feff",
+      "time_dhaka": "2026-12-03T00:44:49+06:00"
+    }
+  ],
+  "estimated_bytes_recovered": 12672667648,
+  "current_host_free_bytes": 21765214208
+}

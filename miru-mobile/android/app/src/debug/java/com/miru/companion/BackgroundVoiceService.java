@@ -130,6 +130,10 @@ public final class BackgroundVoiceService extends Service {
                             String token = MiruProfileStore.globals(BackgroundVoiceService.this).getString("miru_auth_token", "");
                             if (!active()) return;
                             runtime.start(token, true);
+                            main.post(() -> show("Preparing conversation before listening…"));
+                            int warmup = VoiceChatWarmup.run(token, MiruProfileStore.getOrCreateClientSecret(BackgroundVoiceService.this),
+                                    thisServiceActive(), connection -> inFlight = connection);
+                            android.util.Log.i("SoraBackgroundVoice", "chat_warmup_http_" + warmup);
                             main.post(BackgroundVoiceService.this::listen);
                         } catch (Exception | LinkageError error) { main.post(() -> finishSession("startup_failed")); }
                     });
@@ -147,6 +151,7 @@ public final class BackgroundVoiceService extends Service {
                 .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
                 .addAction(new Notification.Action.Builder(null, "Stop listening", stop).build()).build();
     }
+    private java.util.function.BooleanSupplier thisServiceActive() { return this::active; }
     private void show(String text) {
         if (!active()) { finishSession(); return; }
         summary = text;
@@ -174,12 +179,13 @@ public final class BackgroundVoiceService extends Service {
                     int plugged = battery == null ? -1 : battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1);
                     turns.execute(() -> send(pcm, released, plugged));
                 }); }
+                public void noSpeech() { main.post(() -> { if(active()) { session.captureNoSpeech(); retryAfterNoSpeech(); } }); }
                 public void failed() { main.post(() -> finishSession("microphone_unavailable")); }
             });
         } catch (Exception | LinkageError error) { finishSession("microphone_unavailable"); }
     }
     private void send(byte[] pcm, long released, int plugged) {
-        HttpURLConnection c = null; boolean rearm = false;
+        HttpURLConnection c = null; boolean rearm = false; int status = -1;
         try {
             if (!active() || !permitted(this)) return;
             c = (HttpURLConnection) new URL(DebugVoiceRuntime.BRIDGE + "/utterance").openConnection(Proxy.NO_PROXY);
@@ -193,6 +199,7 @@ public final class BackgroundVoiceService extends Service {
             if (!active()) return;
             try (OutputStream out = c.getOutputStream()) { out.write(pcm); }
             int code = c.getResponseCode();
+            status = code;
             session.reply(code);
             android.util.Log.i("SoraBackgroundVoice", "reply_http_" + code);
             rearm = code == 200 || code == 422;
@@ -205,11 +212,24 @@ public final class BackgroundVoiceService extends Service {
         } finally {
             if (c != null) c.disconnect(); inFlight = null;
             final boolean completed = rearm;
-            main.post(() -> { if (completed && active() && input != null) input.resume(); else finishSession("turn_failed"); });
+            final int finalStatus = status;
+            main.post(() -> {
+                if (completed && active() && input != null) { if(finalStatus==422)retryAfterNoSpeech();else input.resume(); }
+                else finishSession("turn_failed");
+            });
         }
     }
     private void finishSession() {
         finishSession("service_stopped");
+    }
+    private void retryAfterNoSpeech() {
+        if(!active() || input==null)return;
+        ForegroundWakeInput source=input;
+        show("I didn't catch the question. Say Hey Sora and try again.");
+        Vibrator v=getSystemService(Vibrator.class);
+        if(v!=null && v.hasVibrator())v.vibrate(VibrationEffect.createWaveform(new long[]{0,40,80,40},-1),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).build());
+        main.postDelayed(()->{if(active() && input==source)source.resume();},500);
     }
     private void finishSession(String reason) {
         if (closing) return;

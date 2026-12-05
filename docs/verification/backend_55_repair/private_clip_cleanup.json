@@ -1,0 +1,9 @@
+{
+  "consented_clip_deleted": true,
+  "normalized_clip_and_private_asr_log_deleted": true,
+  "diagnostic_packages_uninstalled": true,
+  "raw_audio_copied_to_host": false,
+  "raw_transcripts_collected_or_uploaded": false,
+  "daily_app_apk_unchanged": true,
+  "recognition_context_experiment_not_deployed": true
+}

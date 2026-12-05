@@ -1,0 +1,10 @@
+{
+  "strict_validation_passed": true,
+  "candidate_sha256": "6c3462d4b94bd649faf80fca6cc15ffd7ac817eb361ae9d6e46ec15653f047bc",
+  "experimental_asr_context_deployed": false,
+  "approved_speaking_voice_unchanged": true,
+  "jvm_tests_passed": 45,
+  "updater_tests_passed": 20,
+  "phone_no_microphone_guard_tests_passed": 3,
+  "unchanged_approved_native_libraries": 32
+}

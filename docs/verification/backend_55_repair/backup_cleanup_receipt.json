@@ -1,0 +1,11 @@
+{
+  "owner_explicitly_authorized": true,
+  "automatic_future_deletion_authorized": false,
+  "retained_verified_archives": 3,
+  "older_archive_payloads_removed": 7,
+  "bytes_removed": 12672667648,
+  "all_ten_archives_rehashed_before_action": true,
+  "all_backup_metadata_and_receipts_preserved": true,
+  "phone_data_changed": false,
+  "host_free_bytes_immediate": 21781569536
+}

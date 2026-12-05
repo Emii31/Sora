@@ -101,7 +101,8 @@ public final class BackgroundVoiceGuardInstrumentedTest {
             assertTrue((Boolean) method(evidence, "save", Context.class, java.util.Map.class).invoke(null, c, report));
             org.json.JSONObject value = new org.json.JSONObject(new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8));
             assertEquals(60, value.getInt("requested_minutes")); assertEquals(1, value.getInt("reply_count"));
-            assertEquals("owner_stop", value.getString("stop_reason")); assertEquals(15, value.length());
+            assertEquals("owner_stop", value.getString("stop_reason")); assertEquals(16, value.length());
+            assertEquals(2,value.getInt("version"));assertEquals(0,value.getInt("capture_no_speech_count"));
             assertTrue(value.isNull("device_charge_drop_uah"));
             assertTrue(value.getBoolean("charging_or_unknown_during_session"));
             assertFalse(value.has("token")); assertFalse(value.has("profile")); assertFalse(value.has("text"));

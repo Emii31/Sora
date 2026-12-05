@@ -83,9 +83,9 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
                     if(custom!=null)custom.reset();
                     listener.state("Opening foreground microphone…");
                     byte[] command=capture(engine,custom);
-                    if(command!=null && active()){
+                    if(active()){
                         synchronized(lock){paused=true;}
-                        listener.clip(command);
+                        if(command!=null)listener.clip(command);else listener.noSpeech();
                     }
                 }
             }
@@ -108,15 +108,21 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
             listener.state("Say Hey Sora, pause for the vibration, then speak.");
             byte[] frame=new byte[5120];
             while(active()){
-                check();int n=mic.read(frame,0,frame.length);if(n<=0)throw new IOException("Microphone stopped");
+                check();int n=mic.read(frame,0,woke?Math.min(frame.length,320000-commandBytes):frame.length);if(n<=0)throw new IOException("Microphone stopped");
                 if(!woke){if(custom!=null?custom.accept(frame,n):engine.wake(frame,n)){
                     android.util.Log.i("SoraForegroundWake","wake_matched");
                     woke=true;engine.resetCommand();listener.wake();
                 }continue;}
                 command.write(frame,0,n);commandBytes+=n;
-                boolean ended=engine.command(frame,n);
-                if(ended || commandBytes>=320000 || (!engine.heardSpeech() && commandBytes>=192000))
-                    return engine.heardSpeech() && commandBytes>=4800?command.toByteArray():null;
+                engine.command(frame,n);
+                if(engine.endpointReached() || commandBytes>=192000) {
+                    SpeechCaptureDecision decision=SpeechCaptureDecision.evaluate(command.toByteArray(),engine.endpointReached(),engine.heardSpeech());
+                    if(decision.state==SpeechCaptureDecision.State.ACCEPT) {
+                        android.util.Log.i("SoraForegroundWake","prepared_capture input_bytes="+commandBytes+" output_bytes="+decision.prepared.pcm.length+" gain_milli="+(int)(decision.prepared.gain*1000));
+                        return decision.prepared.pcm;
+                    }
+                    if(decision.state==SpeechCaptureDecision.State.NO_SPEECH)return null;
+                }
             }
             return null;
         }finally{
@@ -125,7 +131,7 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
     }
     /** Shared real decoder for microphone use and synthetic integration tests. */
     public static final class Engine implements AutoCloseable {
-        private final Model model;private final Recognizer wake,command;private boolean speech,closed;
+        private final Model model;private final Recognizer wake,command;private boolean speech,closed,endpoint;
         private static final Set<String> MATCHES=new HashSet<>(Arrays.asList("hey sore uh","hey saw ra","hey so ra","hey sore ra"));
         public Engine(File root)throws IOException{
             LibVosk.vosk_set_log_level(-1);Model m=null;Recognizer w=null,c=null;
@@ -142,13 +148,14 @@ public final class VoskForegroundWake implements ForegroundWakeInput {
             valid(pcm,n);
             return wake.acceptWaveForm(pcm,n)&&MATCHES.contains(new JSONObject(wake.getResult()).optString("text","").trim());
         }
-        public synchronized void resetCommand(){valid(new byte[0],0);command.reset();speech=false;}
+        public synchronized void resetCommand(){valid(new byte[0],0);command.reset();speech=false;endpoint=false;}
         public synchronized boolean command(byte[] pcm,int n)throws JSONException{
             valid(pcm,n);
-            boolean ended=command.acceptWaveForm(pcm,n);String value=new JSONObject(ended?command.getResult():command.getPartialResult()).optString(ended?"text":"partial","");
+            boolean ended=command.acceptWaveForm(pcm,n);endpoint=ended;String value=new JSONObject(ended?command.getResult():command.getPartialResult()).optString(ended?"text":"partial","");
             speech|=!value.trim().isEmpty();return ended && speech;
         }
         public boolean heardSpeech(){return speech;}
+        public boolean endpointReached(){return endpoint;}
         @Override public synchronized void close(){if(closed)return;closed=true;command.close();wake.close();model.close();}
     }
 }

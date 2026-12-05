@@ -23,13 +23,13 @@ public class BackgroundVoiceSessionTest {
     }
     @Test public void recordsOnlySupportedCountersAndWholeDeviceDrain() {
         BackgroundVoiceSession s = new BackgroundVoiceSession(60, 100, battery(80, 4000000));
-        s.wake(); s.wake(); s.reply(200); s.reply(422); s.reply(500);
+        s.wake(); s.wake(); s.reply(200); s.reply(422); s.reply(500); s.captureNoSpeech();
         Map<String,Object> r = s.finish(60100, "owner_stop", battery(79, 3990000));
         assertEquals(60000L, r.get("elapsed_ms")); assertEquals(2, r.get("wake_count"));
         assertEquals(1, r.get("reply_count")); assertEquals(1, r.get("no_speech_count"));
         assertEquals(10000, r.get("device_charge_drop_uah")); assertEquals(1, r.get("device_battery_percent_drop"));
         assertEquals(true, r.get("whole_device_battery_measurement"));
-        assertEquals(15, r.size());
+        assertEquals(16, r.size()); assertEquals(2, r.get("version")); assertEquals(1, r.get("capture_no_speech_count"));
         s.reply(200); s.wake(); assertEquals(1, r.get("reply_count"));
         try { s.finish(60101, "owner_stop", battery(79, 3990000)); fail(); } catch (IllegalStateException expected) {}
     }

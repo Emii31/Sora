@@ -1,0 +1,8 @@
+{
+  "no_internet_permission": true,
+  "fresh_standard_package_only": true,
+  "native_libraries_identical_to_approved_app": 28,
+  "microphone_requires_owner_button_and_permission": true,
+  "daily_app_replaced": false,
+  "raw_recording_collected": false
+}

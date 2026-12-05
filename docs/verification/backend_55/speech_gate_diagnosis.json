@@ -1,0 +1,46 @@
+{
+  "last_ten_numeric_outcomes": [
+    {
+      "result": "played",
+      "release_to_speaker_s": 13.367215725000278
+    },
+    {
+      "result": "played",
+      "release_to_speaker_s": 7.670510987001762
+    },
+    {
+      "result": "played",
+      "release_to_speaker_s": 7.0431660909998755
+    },
+    {
+      "result": "played",
+      "release_to_speaker_s": 7.404524372001106
+    },
+    {
+      "result": "no_speech",
+      "capture_s": 4.32
+    },
+    {
+      "result": "no_speech",
+      "capture_s": 4.0
+    },
+    {
+      "result": "played",
+      "release_to_speaker_s": 6.068690258000061
+    },
+    {
+      "result": "played",
+      "release_to_speaker_s": 7.0607039040005475
+    },
+    {
+      "result": "played",
+      "release_to_speaker_s": 7.289282236999497
+    },
+    {
+      "result": "no_speech",
+      "capture_s": 3.52
+    }
+  ],
+  "acoustic_gate_rejections": 3,
+  "raw_text_or_audio_collected": false
+}

@@ -244,3 +244,8 @@ The debug-only `soraBackgroundVoice` flag requires the accepted custom wake runt
 ## Phase 55 — Explicit session budget and private evidence (deployed, acceptance pending)
 
 BackgroundVoiceSession is a pure Java 15/60-minute monotonic budget and non-content counter/sample model. The visible Activity selects a duration before its existing native-worker handoff; the service consumes it from the same private in-memory pending owner admission. Intent extras cannot select duration. Foreground notification, handler timeout and CPU lock use the chosen bound. Battery broadcasts observe charging during the session; BatteryManager supplies supported charge samples. Controlled shutdown writes one atomic private-cache report through BackgroundVoiceSessionEvidence after workers close. The file contains no owner identifiers, credentials, transcripts or audio, is OS-clearable, and never controls restart. After abrupt process death it may still describe the prior completed run; callers require freshness and independently check actual service state.
+
+
+## Phase 55 repair capture path (2026-12-05)
+
+Custom wake → bounded PCM capture → SpeechInputLeveler/SpeechCaptureDecision → unchanged native bridge/Whisper → local chat → unchanged approved Sopro playback. Endpoint words are hints only. Both capture rejection and bridge 422 give retry feedback and guarded rearm. Background startup runs a bounded authenticated VoiceChatWarmup first. Session report v2 adds capture_no_speech_count while retaining existing counters. Diagnostic short-context ASR remains outside the daily build.

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "requested_minutes": 60,
+  "elapsed_ms": 266217,
+  "stop_reason": "service_stopped",
+  "wake_count": 12,
+  "reply_count": 7,
+  "no_speech_count": 3,
+  "charging_or_unknown_during_session": false,
+  "device_charge_drop_uah": 35819,
+  "device_battery_percent_drop": 1,
+  "whole_device_battery_measurement": true,
+  "report_sha256": "6cfc1ff118bf57483f0b600cb3800df44b1067a4ec24e082358f703b407ef21d"
+}

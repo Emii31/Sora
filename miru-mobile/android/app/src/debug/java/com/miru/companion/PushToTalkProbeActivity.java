@@ -255,6 +255,13 @@ public final class PushToTalkProbeActivity extends Activity {
                     });
                 });}
                 public void failed(){runOnUiThread(()->{if(generation==wakeGeneration){stopHandsFree();status.setText("Hands-free paused. Check microphone access, then enable again.");}});}
+                public void noSpeech(){runOnUiThread(()->{
+                    if(!active() || wakeInput==null)return;
+                    ForegroundWakeInput source=wakeInput;
+                    status.setText("I didn't catch the question. Say Hey Sora and try again.");
+                    handsFree.performHapticFeedback(HapticFeedbackConstants.REJECT);
+                    backgroundUi.postDelayed(()->{if(active() && wakeInput==source)source.resume();},500);
+                });}
             });
         }catch(Exception|LinkageError error){stopHandsFree();status.setText("Hands-free unavailable. Hold to talk still works.");}
     }

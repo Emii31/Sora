@@ -1,0 +1,130 @@
+{
+  "last_played_turns": [
+    {
+      "capture_s": 3.2,
+      "asr_s": 2.524865831999705,
+      "chat_s": 7.635989059999702,
+      "speech_request_to_first_pcm_s": 2.743395051000334,
+      "first_pcm_to_speaker_s": 0.25785380200068175,
+      "release_to_speaker_s": 13.367215725000278,
+      "audio_s": 3.7866666666666666,
+      "history_messages": 76,
+      "release_plugged": 0
+    },
+    {
+      "capture_s": 3.68,
+      "asr_s": 2.2201816140004667,
+      "chat_s": 3.000382706999517,
+      "speech_request_to_first_pcm_s": 2.1631161980003526,
+      "first_pcm_to_speaker_s": 0.2189371350013971,
+      "release_to_speaker_s": 7.670510987001762,
+      "audio_s": 3.7866666666666666,
+      "history_messages": 78,
+      "release_plugged": 0
+    },
+    {
+      "capture_s": 3.52,
+      "asr_s": 2.4851085400005104,
+      "chat_s": 2.334316458000103,
+      "speech_request_to_first_pcm_s": 1.9263656240000273,
+      "first_pcm_to_speaker_s": 0.23531744799947774,
+      "release_to_speaker_s": 7.0431660909998755,
+      "audio_s": 3.1893333333333334,
+      "history_messages": 80,
+      "release_plugged": 0
+    },
+    {
+      "capture_s": 3.68,
+      "asr_s": 2.431693748998441,
+      "chat_s": 2.6837132290002046,
+      "speech_request_to_first_pcm_s": 1.9588891130006232,
+      "first_pcm_to_speaker_s": 0.2615353130004223,
+      "release_to_speaker_s": 7.404524372001106,
+      "audio_s": 3.445333333333333,
+      "history_messages": 82,
+      "release_plugged": 0
+    },
+    {
+      "capture_s": 4.32,
+      "asr_s": 2.269316769999932,
+      "chat_s": 1.8624876550002227,
+      "speech_request_to_first_pcm_s": 1.5978063540005678,
+      "first_pcm_to_speaker_s": 0.29040927099958935,
+      "release_to_speaker_s": 6.068690258000061,
+      "audio_s": 3.232,
+      "history_messages": 84,
+      "release_plugged": 0
+    },
+    {
+      "capture_s": 4.8,
+      "asr_s": 2.493330519000665,
+      "chat_s": 2.3127720309985307,
+      "speech_request_to_first_pcm_s": 1.9548880719994486,
+      "first_pcm_to_speaker_s": 0.21923114600031113,
+      "release_to_speaker_s": 7.0607039040005475,
+      "audio_s": 3.530666666666667,
+      "history_messages": 86,
+      "release_plugged": 0
+    },
+    {
+      "capture_s": 6.72,
+      "asr_s": 2.557506873999955,
+      "chat_s": 2.4811366129997623,
+      "speech_request_to_first_pcm_s": 1.9119410929997684,
+      "first_pcm_to_speaker_s": 0.2644800519992714,
+      "release_to_speaker_s": 7.289282236999497,
+      "audio_s": 3.36,
+      "history_messages": 88,
+      "release_plugged": 0
+    }
+  ],
+  "stage_summary": {
+    "capture_s": {
+      "min": 3.2,
+      "median": 3.68,
+      "max": 6.72
+    },
+    "asr_s": {
+      "min": 2.2201816140004667,
+      "median": 2.4851085400005104,
+      "max": 2.557506873999955
+    },
+    "chat_s": {
+      "min": 1.8624876550002227,
+      "median": 2.4811366129997623,
+      "max": 7.635989059999702
+    },
+    "speech_request_to_first_pcm_s": {
+      "min": 1.5978063540005678,
+      "median": 1.9548880719994486,
+      "max": 2.743395051000334
+    },
+    "first_pcm_to_speaker_s": {
+      "min": 0.2189371350013971,
+      "median": 0.25785380200068175,
+      "max": 0.29040927099958935
+    },
+    "release_to_speaker_s": {
+      "min": 6.068690258000061,
+      "median": 7.289282236999497,
+      "max": 13.367215725000278
+    },
+    "audio_s": {
+      "min": 3.1893333333333334,
+      "median": 3.445333333333333,
+      "max": 3.7866666666666666
+    },
+    "history_messages": {
+      "min": 76,
+      "median": 82,
+      "max": 88
+    },
+    "release_plugged": {
+      "min": 0,
+      "median": 0,
+      "max": 0
+    }
+  },
+  "raw_text_or_audio_collected": false,
+  "selection": "last seven played records; session attribution requires time correlation"
+}

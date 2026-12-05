@@ -1,0 +1,85 @@
+{
+  "input_seconds": 8,
+  "prepared_seconds": 6.4,
+  "gain": 1,
+  "original_gate_voiced_frames": 69,
+  "prepared_gate_voiced_frames": 67,
+  "original_passes_fixed_gate": true,
+  "prepared_passes_fixed_gate": true,
+  "original_asr_nonempty": true,
+  "prepared_asr_nonempty": true,
+  "same_recognized_words": true,
+  "original_matches_requested_line": true,
+  "prepared_matches_requested_line": true,
+  "original_asr_seconds": [
+    2.518462915,
+    2.421564842
+  ],
+  "prepared_baseline_context_seconds": [
+    2.608149322,
+    2.408094114
+  ],
+  "prepared_short_context_seconds": [
+    1.753722187,
+    1.767952551
+  ],
+  "actual_audio_contexts": [
+    512,
+    512,
+    344,
+    344,
+    512,
+    512
+  ],
+  "synthetic_warmup_words_match": true,
+  "matched_order": "raw512_prepared512_prepared256_prepared256_prepared512_raw512",
+  "synthetic_warmup_excluded": true,
+  "raw_text_or_audio_in_report": false,
+  "public_synthetic_comparison": [
+    {
+      "id": "public_0",
+      "word_errors_512": 0,
+      "seconds_512": 2.409976093,
+      "actual_context_512": 512,
+      "word_errors_256": 0,
+      "seconds_256": 1.260748124,
+      "actual_context_256": 256
+    },
+    {
+      "id": "public_1",
+      "word_errors_256": 0,
+      "seconds_256": 1.550446978,
+      "actual_context_256": 256,
+      "word_errors_512": 0,
+      "seconds_512": 2.624046613,
+      "actual_context_512": 512
+    },
+    {
+      "id": "public_2",
+      "word_errors_512": 1,
+      "seconds_512": 2.509907395,
+      "actual_context_512": 512,
+      "word_errors_256": 1,
+      "seconds_256": 1.453214166,
+      "actual_context_256": 256
+    },
+    {
+      "id": "public_3",
+      "word_errors_256": 0,
+      "seconds_256": 1.348553281,
+      "actual_context_256": 256,
+      "word_errors_512": 0,
+      "seconds_512": 2.618591301,
+      "actual_context_512": 512
+    },
+    {
+      "id": "public_4",
+      "word_errors_512": 0,
+      "seconds_512": 2.534541561,
+      "actual_context_512": 512,
+      "word_errors_256": 0,
+      "seconds_256": 1.42885375,
+      "actual_context_256": 256
+    }
+  ]
+}

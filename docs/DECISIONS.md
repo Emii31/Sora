@@ -261,3 +261,13 @@ Start only from an explicit visible owner control, with microphone/visible-notif
 ## 2026-12-04 — Explicit duration and non-content endurance evidence
 
 Offer only 15/60-minute owner choices, retain the 15-minute default call and bind duration to the private pending admission, not intent extras. No saved enable flag, unlimited mode or automatic renewal. Keep accepted speaking/wake assets unchanged. Cache only a last controlled-stop numeric summary; charging/unknown power invalidates device-drain calculations, and whole-device samples are not isolated Sora power or an all-day estimate. Detect report freshness and check live service state independently. Longer real-device endurance remains distinct from a brief extended-mode acceptance.
+
+
+## 2026-12-05 — One-time explicit backup retention approval
+
+Owner approved exact seven older verified archive payload deletions from the recorded plan, retaining the newest three verified payloads and all metadata. This is not a general retention policy or future deletion authorization. Two incomplete-attempt archives outside the plan remain untouched. Require a new verified private backup before repair installation.
+
+
+## 2026-12-05 — Repair capture before replacing accepted voice components
+
+Preserve every approved native/model byte in the daily repair. Use bounded signal preparation and independent acoustic evidence to pass candidate audio to the authoritative recognizer; do not use endpoint text as task input. Return explicit retry feedback instead of silently discarding a post-wake capture. Prewarm authenticated local chat before ready-to-listen. Keep measured smaller Whisper contexts diagnostic-only until separately reviewed; do not weaken the updater or conflate ASR microbenchmarks with live conversation readiness.

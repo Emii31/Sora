@@ -1,0 +1,25 @@
+{
+  "input_seconds": 8,
+  "prepared_seconds": 7.78,
+  "gain": 1,
+  "original_gate_voiced_frames": 69,
+  "prepared_gate_voiced_frames": 69,
+  "original_passes_fixed_gate": true,
+  "prepared_passes_fixed_gate": true,
+  "original_asr_nonempty": true,
+  "prepared_asr_nonempty": true,
+  "same_recognized_words": true,
+  "original_matches_requested_line": true,
+  "prepared_matches_requested_line": true,
+  "original_asr_seconds": [
+    2.512042603,
+    2.505709427
+  ],
+  "prepared_asr_seconds": [
+    2.518125728,
+    2.527651509
+  ],
+  "matched_order": "original_prepared_prepared_original",
+  "synthetic_warmup_excluded": true,
+  "raw_text_or_audio_in_report": false
+}
