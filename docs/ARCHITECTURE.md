@@ -279,3 +279,14 @@ spoken_tasks dispatches existing note/phone/reminder handlers before spoken_skil
 ## Phase 61 spoken reminder management
 
 Completed voice dispatch adds explicit upcoming-list/read-title/cancel-title handling after existing note/phone handlers. ReminderStore keeps title selection and cancellation in its existing BEGIN IMMEDIATE transaction, searches all history with bounded results and refuses duplicate/punctuation-ambiguous matches. Cancelled unique rows replay unchanged; delivered rows remain protected and active leases are invalidated by existing cancellation. No schema/HTTP revision API/consumer activation changes. Spoken lists contain up to five active schedules with an upfront overflow notice.
+
+
+## Phase 62 executable coding plane
+
+CodeEngine is separate from fixed checklist proposals. The owner supplies a task/example contract or makes a natural coding request. A local model writes a JSON-to-JSON JavaScript function; the host runs expected-output checks in AndroidX JavaScriptSandbox, outside the owner process. It sends only source/input to execution, compares returned JSON externally, repairs malformed candidates or failing code with bounded retries, preserves existing regression examples and stores tested immutable source/digests. Active pointers use revision checks and selection history, including previous-active rollback that skips unselected candidates. Source diffs and old versions remain inspectable.
+
+PhoneCodeSandbox requires bounded heap/result support, fresh execution state, a two-second evaluation deadline and sandbox close. There is no Python exec/eval fallback for generated code. PhoneCodingModel uses the existing verified text weights/worker in an on-demand authenticated loopback process, with a random endpoint alias/key and no proxy/redirect transport. Learning sessions serialize and stop their own model worker; voice/microphone/speech workers are separate and untouched.
+
+CodingJobs admits at most two background jobs for the verified local owner, deduplicates identical in-progress requests, rechecks authority before writes, retains result/status and reports old-process jobs interrupted without automatic replay. Voice and typed handlers admit “Learn a coding skill to …”, report progress, execute a learned text function, improve it and restore the previous active version. Host-owned example tests are distinct from model-proposed natural-language test contracts; passing examples does not prove universal correctness. Generic fast conversational routing/automatic unknown-task detection is not changed in this checkpoint.
+
+This layer updates Sora's learned executable modules, not the signed APK/native core. Full source patching, imported-skill acquisition and controlled core builds remain larger follow-up work. Phase 62 is implemented awaiting real phone qualification; do not equate mocked host runners or compilation with actual on-device execution.

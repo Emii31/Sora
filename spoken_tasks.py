@@ -34,6 +34,9 @@ def handler_for(text):
     from spoken_skills import recognizes as skill_request, response as skill_response
     if skill_request(text):
         return skill_response
+    from spoken_code import recognizes as code_request, response as code_response
+    if code_request(text):
+        return code_response
     return None
 
 

@@ -296,3 +296,12 @@ Allow supported checklist proposal preparation and listing through completed voi
 ## 2026-12-06 — Explicit spoken reminder title authority
 
 An explicit cancel-by-title voice command may cancel only one exact uniquely matched account-local reminder inside a single immediate transaction. Do not fuzzy-match speech or silently select a duplicate, including finished-history duplicates; owner uses existing Reminders controls for ambiguity. Consider terminal ASR punctuation as an alternative only when it does not create a second match. Preserve delivered/lease/revision behavior, native paused state and separate typed chat behavior. Owner accepted two actual post-update conversation turns as clear and prompt; this is not a measured all-day latency guarantee.
+
+
+## 2026-12-06 — Owner redirects work to genuine coding/self-improvement
+
+Stop extending checklist templates/tiny manual acceptance slices as a substitute for code generation. Implement one coherent code → external tests → automatic repair → version → activation/rollback workflow and natural owner request path. Reserve human interaction for actual hardware/permission/important acceptance needs; the earlier reminder roundtrip is deferred by owner steering and does not block coding work.
+
+Choose the stable AndroidX JavaScriptEngine 1.1.1 out-of-process runtime and raise the build's minimum SDK to 26 as required by that library; the target Motorola was previously measured at SDK 37. Do not force an unsafe manifest override or execute generated Python under the owner UID. Keep all approved voice/ASR/wake libraries and weights frozen. Pure bounded task-module updates may activate after tests on an explicit owner learning request. They cannot grant OS permissions or silently rewrite signed/native app code.
+
+Model-proposed examples are labelled as proposed, never called owner-confirmed. Failed candidates cannot replace working code; conflicting old/new expected outputs stop for contract review. Rollback restores a previous active version rather than an arbitrary unselected candidate. Jobs acknowledge admission, not successful learning, and historical completion receipts do not assert the same version remains selected forever.

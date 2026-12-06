@@ -28,6 +28,8 @@ final class MiruPythonRuntime {
 
     static void start(Context context, StartCallback callback) {
         Context appContext = context.getApplicationContext();
+        PhoneCodeSandbox.initialize(appContext);
+        PhoneCodingModel.initialize(appContext);
         if (ready && !launchUrl.isEmpty()) {
             // The embedded backend survives Activity recreation (for example
             // while granting MediaProjection). Its active account may have

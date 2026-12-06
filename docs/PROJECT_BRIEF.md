@@ -13,5 +13,5 @@ Sora is an affectionate female companion AI project derived from Miru.
 - **Interface**: Dynamic-island-style interface on Linux and Android.
 - **Functional Features**: Notes, reminders, calls/messages, and device tasks delegated by the owner.
 - **Memory**: Durable phone-local memory, review and correction first. Shared phone/laptop memory remains a future goal, deferred by the owner.
-- **Development**: Skill acquisition through isolated changes, validation, version history, and rollback.
-- **Safety**: Do not promise arbitrary code changes always succeed. No unreviewed code installation.
+- **Development priority**: Genuine executable-code generation, automatic test-driven repair, learned-code version history and rollback. Checklist configuration is not this capability. Prefer substantial end-to-end milestones over repeated tiny manual fixes. On-phone coded task modules are the first layer; broader source/core patching and skill imports remain part of the goal.
+- **Code execution**: Generate and test programs outside the privileged owner-app interpreter. An explicit authenticated learning request may activate a sandboxed module after host-controlled checks, without per-fix approval dialogs. Preserve working versions and rollback. Android-native/core changes still require a validated build/update; do not promise arbitrary self-modification always succeeds.

@@ -223,3 +223,8 @@ Combined Skills controls and bounded spoken preparation are installed in daily A
 ## Phase 61 deployed checkpoint (2026-12-06)
 
 Spoken reminder list/read-title/cancel-title shipped in ce992ab2 after 105 Python tests, strengthened physical embedded-route qualification and guarded fresh-backup deployment. Terminal speech punctuation is compared without rewriting titles; duplicate matches are refused and cancellation/lease protections preserved. Actual owner roundtrip pending. After that acceptance, assess the unmet explicit-request phone camera/vision capability; do not return to voice auditions or final visual design.
+
+
+## Phase 62 priority override — 2026-12-06
+
+Owner explicitly prioritizes real coding/self-improvement. Implemented a substantial executable module workflow, automated test/repair, immutable versions/diffs, previous-active rollback, local on-demand coding inference, owner API/agent tools and background typed/voice admission/progress/use. 94 selected host tests passed; Android builds passed. Phone qualification has not executed: ADB disconnected during read-only preflight before installation. No daily update occurred. Finish the prepared complete real-model/sandbox/repair/rollback/restart qualification after reconnection, then guard the combined daily promotion. Do not return to tiny reminder/translation/voice-tuning slices or mark self-improvement complete from these host tests. Broader automatic missing-capability routing, core-source patches and imported skills remain subsequent coding milestones; camera and final design stay deferred behind this priority.

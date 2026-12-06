@@ -1,0 +1,21 @@
+{
+  "source_implementation_status": "verified_disposable_phone_qualification_not_daily_deployed",
+  "host_tests_passed": 96,
+  "host_tests_use_test_double_model_and_runner": true,
+  "android_build_passed": true,
+  "android_build_seconds": 67,
+  "artifact_sha256": {
+    "coding-engine-test.apk": "8235d6daa3fca0bef266e95c9a3f19958f86011ce55e53373f1314baa32e8941",
+    "coding-engine.apk": "cee644bf2d1790b1ce5cef6b17ade70536c57cf0095920886f10000236a0009a"
+  },
+  "real_phone_coding_executed": true,
+  "phone_preflight_result": "Reformatted Motorola accepted disposable qualification; real model generation/repair/rollback/restart passed.",
+  "daily_app_modified_by_this_phase": false,
+  "microphone_used": false,
+  "speaker_used": false,
+  "last_verified_daily_apk_sha256": "ce992ab209a5bcb4e89e0ab05ae24730bbf8535fc9ed612376ab188820db4fcb",
+  "cached_text_weights_match_approved_manifest": true,
+  "pending": [
+    "guarded daily APK promotion"
+  ]
+}

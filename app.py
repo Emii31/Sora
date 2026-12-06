@@ -61,6 +61,7 @@ from local_phone_actions_api import local_phone_actions_bp as _local_phone_actio
 from local_phone_actions_api import is_local_phone_command, chat_response as local_phone_chat_response
 from local_contacts_api import local_contacts_bp as _local_contacts_bp
 from skill_proposals_api import skill_proposals_bp as _skill_proposals_bp
+from code_engine_api import coding_bp as _coding_bp
 from skill_chat import is_skill_command, skill_chat_response
 from memory_sync_api import sync_bp as _memory_sync_bp
 from replica_transport_api import transport_bp as _replica_transport_bp
@@ -72,6 +73,7 @@ app.register_blueprint(_phone_drafts_bp)
 app.register_blueprint(_local_phone_actions_bp)
 app.register_blueprint(_local_contacts_bp)
 app.register_blueprint(_skill_proposals_bp)
+app.register_blueprint(_coding_bp)
 app.register_blueprint(_memory_sync_bp)
 app.register_blueprint(_replica_transport_bp)
 
@@ -1778,6 +1780,10 @@ def api_chat():
             return completed_task_reply(raw_text, handler, has_attachment=image_file is not None,
                                         remote_launcher=_is_client_mode and not _is_local_single_device_mode())
 
+    from spoken_code import recognizes as is_coding_request, response as coding_request_response
+    if is_coding_request(text):
+        return coding_request_response(text, has_attachment=image_file is not None,
+                                       remote_launcher=_is_client_mode and not _is_local_single_device_mode())
     if is_reminder_command(text):
         return reminder_chat_response(text, has_attachment=image_file is not None,
                                       remote_launcher=_is_client_mode and not _is_local_single_device_mode())
