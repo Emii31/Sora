@@ -62,6 +62,7 @@ from local_phone_actions_api import is_local_phone_command, chat_response as loc
 from local_contacts_api import local_contacts_bp as _local_contacts_bp
 from skill_proposals_api import skill_proposals_bp as _skill_proposals_bp
 from code_engine_api import coding_bp as _coding_bp
+from self_improvement_api import self_improvement_bp as _self_improvement_bp
 from skill_chat import is_skill_command, skill_chat_response
 from memory_sync_api import sync_bp as _memory_sync_bp
 from replica_transport_api import transport_bp as _replica_transport_bp
@@ -74,6 +75,7 @@ app.register_blueprint(_local_phone_actions_bp)
 app.register_blueprint(_local_contacts_bp)
 app.register_blueprint(_skill_proposals_bp)
 app.register_blueprint(_coding_bp)
+app.register_blueprint(_self_improvement_bp)
 app.register_blueprint(_memory_sync_bp)
 app.register_blueprint(_replica_transport_bp)
 

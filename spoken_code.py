@@ -7,10 +7,11 @@ from werkzeug.exceptions import HTTPException
 import code_engine
 import coding_jobs
 import skill_agent
+import self_improvement
 
 
 def recognizes(text):
-    return bool(re.match(r'(?:learn a coding skill\b|improve my latest coding skill\b|how is my coding task\b|use my latest coding skill\b|show my coding skills\b|roll back my latest coding skill\b)', text.strip(), re.I))
+    return bool(re.match(r'(?:improve yourself\b|make yourself able to\b|learn how to\b|learn a coding skill\b|improve my latest coding skill\b|how is my coding task\b|use my latest coding skill\b|show my coding skills\b|roll back my latest coding skill\b)', text.strip(), re.I))
 
 
 def response(text, *, has_attachment, remote_launcher):
@@ -19,6 +20,8 @@ def response(text, *, has_attachment, remote_launcher):
         if has_attachment or remote_launcher:
             raise code_engine.CodingError('Use phone-local coding requests without attachments.')
         value = text.strip()
+        if re.match(r'(?:improve yourself\b|make yourself able to\b|learn how to\b)', value, re.I):
+            return jsonify(self_improvement.submit(value, activate=True))
         learn = re.fullmatch(r'learn a coding skill (?:(?:to|that|which)\s+|[:：]\s*)(.+)', value, re.I | re.S)
         improve = re.fullmatch(r'improve my latest coding skill\s*[:：]?\s+(.+)', value, re.I | re.S)
         if learn:

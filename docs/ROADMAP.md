@@ -228,3 +228,7 @@ Spoken reminder list/read-title/cancel-title shipped in ce992ab2 after 105 Pytho
 ## Phase 62 priority override — 2026-12-06
 
 Owner explicitly prioritizes real coding/self-improvement. Implemented a substantial executable module workflow, automated test/repair, immutable versions/diffs, previous-active rollback, local on-demand coding inference, owner API/agent tools and background typed/voice admission/progress/use. 94 selected host tests passed; Android builds passed. Phone qualification has not executed: ADB disconnected during read-only preflight before installation. No daily update occurred. Finish the prepared complete real-model/sandbox/repair/rollback/restart qualification after reconnection, then guard the combined daily promotion. Do not return to tiny reminder/translation/voice-tuning slices or mark self-improvement complete from these host tests. Broader automatic missing-capability routing, core-source patches and imported skills remain subsequent coding milestones; camera and final design stay deferred behind this priority.
+
+## Phase 63 — explicit self-improvement (2026-12-07)
+
+Host-verified bridge from deliberate owner requests to the Phase 62 coding engine. Bounded learned modules can be generated, tested, repaired, versioned, activated, and rolled back. Core/device/native/GitHub-install requests stop at staged review. Next: trusted GitHub skill acquisition and signed core-change workflow.

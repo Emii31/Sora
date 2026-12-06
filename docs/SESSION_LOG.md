@@ -1594,3 +1594,7 @@ After the Motorola ROM change, the disposable coding APK and matching test APK w
 ## 2026-12-07 — Restored last verified daily APK after ROM change
 
 The last verified Phase 61 daily APK was restored as `com.miru.companion.phoneprobe`; source and installed SHA256 both equal `ce992ab209a5bcb4e89e0ab05ae24730bbf8535fc9ed612376ab188820db4fcb`. The Phase 62 coding APK remains a separate test artifact and was not installed as the daily app.
+
+## 2026-12-07 — Phase 63 explicit self-improvement bridge
+
+Added explicit owner admission for self-improvement. Deliberate requests route bounded learned capabilities to the tested coding/test/repair/version/rollback engine; ordinary inability replies do not trigger generation. Core/device/native/GitHub-install requests return `needs_staged_build` and never silently activate. Added owner-only API and spoken-command integration. Host verification: 58 focused tests passed. Trusted GitHub skill import and signed core-source changes remain future work.

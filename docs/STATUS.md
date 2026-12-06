@@ -1,10 +1,14 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 62 real coding/self-repair engine verified in disposable apps on the reformatted Motorola; not deployed to the daily app. Owner explicitly prioritizes this over tiny manual fixes.
+- **Phase**: Phase 63 explicit owner-authorized self-improvement bridge host-verified; bounded learned modules route to the tested coding engine, while core/device changes require staged build/install. Phone deployment is pending.
 - **Results**: 96 selected host tests passed and the complete Android app/test build passed. The real phone qualification passed model-generated code, automatic repair, retained regressions, failed-upgrade protection, rollback, natural coding request/deduplication, isolated JS timeout recovery, and process-restart persistence. Disposable packages/model were removed; no microphone, speaker, or owner data was changed. The last verified Phase 61 daily APK was restored after the ROM change (SHA256 ce992ab2); the new coding engine has not been promoted into it.
 - **Limitations**: Owner chooses 15 or 60 minutes; no persistent enablement/automatic renewal. A short extended-mode check does not prove a full hour, all-day battery or Sora-only energy. Reports describe the last controlled stop, may be stale after abrupt process death and require freshness checks. Reminders stay paused; singing is unimplemented. One-time owner-approved cleanup removed seven older verified archive payloads (12.67 GB), preserving the newest three planned verified snapshots, newly verified update backups, every receipt and two unrelated incomplete-attempt archives. Backup capacity is now available; no automatic future deletion is authorized.
-- **Next action**: Build and guard a daily candidate from the verified source using the existing background/wake inputs, then install only after a fresh private backup. Do not resume reminder/translation/voice-tuning micro-slices. Broader core-source self-patching, imported skills and automatic missing-capability routing remain follow-up coding work; final design/camera stay deferred.
+- **Next action**: Add trusted GitHub skill importing and signed core-change review. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
+
+## Phase 63 — Explicit self-improvement bridge (2026-12-07)
+
+Implemented and host-verified. Explicit owner phrases now submit bounded learned-capability requests to the Phase 62 coding/test/repair/rollback engine. Ordinary inability text does not trigger code generation. Requests involving Android, permissions, camera, microphone, phone actions, GitHub installation, native/core changes are staged for review/build rather than activated silently. GitHub skill import and signed core-source changes remain the next boundary.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

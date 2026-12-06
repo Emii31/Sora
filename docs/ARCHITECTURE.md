@@ -290,3 +290,7 @@ PhoneCodeSandbox requires bounded heap/result support, fresh execution state, a 
 CodingJobs admits at most two background jobs for the verified local owner, deduplicates identical in-progress requests, rechecks authority before writes, retains result/status and reports old-process jobs interrupted without automatic replay. Voice and typed handlers admit “Learn a coding skill to …”, report progress, execute a learned text function, improve it and restore the previous active version. Host-owned example tests are distinct from model-proposed natural-language test contracts; passing examples does not prove universal correctness. Generic fast conversational routing/automatic unknown-task detection is not changed in this checkpoint.
 
 This layer updates Sora's learned executable modules, not the signed APK/native core. Full source patching, imported-skill acquisition and controlled core builds remain larger follow-up work. Phase 62 is implemented awaiting real phone qualification; do not equate mocked host runners or compilation with actual on-device execution.
+
+## 2026-12-07 — Phase 63 self-improvement boundary
+
+`self_improvement.py` is the explicit owner-admission layer above `coding_jobs.py`. It routes bounded learned modules to the tested engine and marks core/device/native/GitHub-install requests as `needs_staged_build`. Ordinary inability replies never invoke code generation. Trusted skill import and signed core-source mutation remain follow-up work.

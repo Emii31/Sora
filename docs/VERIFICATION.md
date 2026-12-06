@@ -1437,3 +1437,7 @@ Phone reconnection is the important remaining dependency. Qualify actual generat
 ## 2026-12-07 — Phase 62 disposable phone verification
 
 The final Motorola qualification completed successfully. Real on-device Qwen generation produced a sum function; a deliberately faulty candidate was repaired; prior regressions were retained; a failed improvement left working code active; rollback restored the previously active version; a natural reverse-string request was planned, queued, deduplicated, generated and executed; isolated JavaScript state and timeout recovery passed; and the active module survived a force-stop/process restart. Cleanup removed only the disposable coding packages and staged model. No daily app was present after the ROM change, so no daily installation occurred. Evidence: docs/verification/backend_62/device_coding.json; 96 selected host tests passed; no microphone or speaker was used.
+
+## 2026-12-07 — Phase 63 verification
+
+Focused suite: 58 passed (`test_self_improvement.py`, code engine/jobs, spoken tasks, and voice task commands). Explicit owner authorization is required; ordinary inability text is rejected. Core/device/native/GitHub-install requests are staged and inactive. No phone deployment was performed in this host-only slice.
