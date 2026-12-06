@@ -244,3 +244,7 @@ GitHub manifest imports now require an explicit SHA-256 pin and verify bytes bef
 ## Phase 66 — trusted Ed25519 signatures (2026-12-07)
 
 Optional Ed25519 verification is layered onto digest-pinned imports using a preconfigured device trust allowlist. Next: phone review and explicit approval UX.
+
+## Phase 67 — phone-reviewable provenance (2026-12-07)
+
+Persist repository/ref/path, digest, URL, and signature status with imported proposals so the phone can show exactly what will be reviewed. Next: explicit phone approval UX.

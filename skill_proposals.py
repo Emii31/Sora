@@ -86,6 +86,13 @@ def _database(account_dir):
         )""")
         conn.execute("""CREATE INDEX IF NOT EXISTS skill_control_by_skill
                         ON skill_control_events (skill_id, revision DESC)""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS proposal_sources (
+            skill_id TEXT NOT NULL, version INTEGER NOT NULL, digest TEXT NOT NULL,
+            repository TEXT NOT NULL, ref TEXT NOT NULL, path TEXT NOT NULL,
+            url TEXT NOT NULL, source_sha256 TEXT NOT NULL, source_signed INTEGER NOT NULL,
+            PRIMARY KEY (skill_id, version),
+            FOREIGN KEY (skill_id, version) REFERENCES proposals (skill_id, version)
+        )""")
         yield conn
 
 
@@ -100,6 +107,30 @@ def _proposal(row):
     if row["approved_at"] is not None:
         result.update(status="approved", approved_at=row["approved_at"])
     return result
+
+
+def _attach_source(conn, proposal):
+    row = conn.execute(
+        "SELECT repository, ref, path, url, source_sha256, source_signed FROM proposal_sources WHERE skill_id=? AND version=?",
+        (proposal["skill_id"], proposal["version"]),
+    ).fetchone()
+    if row:
+        proposal["source"] = {"repository": row["repository"], "ref": row["ref"], "path": row["path"], "url": row["url"]}
+        proposal["source_sha256"] = row["source_sha256"]
+        proposal["source_signed"] = bool(row["source_signed"])
+    return proposal
+
+
+def record_source(account_dir, proposal, source):
+    """Persist verified provenance for a pending proposal only."""
+    required = {"repository", "ref", "path", "url", "source_sha256", "source_signed"}
+    if not isinstance(source, dict) or set(source) != required or source["source_sha256"] != proposal["digest"]:
+        raise ValueError("Verified source metadata does not match the proposal digest.")
+    with _database(account_dir) as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO proposal_sources VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (proposal["skill_id"], proposal["version"], proposal["digest"], source["repository"], source["ref"], source["path"], source["url"], source["source_sha256"], int(bool(source["source_signed"]))),
+        )
 
 
 def submit_proposal(account_dir, body):
@@ -126,16 +157,16 @@ def list_proposals(account_dir, offset):
     with _database(account_dir) as conn:
         rows = conn.execute(_PROPOSALS_WITH_APPROVAL + " ORDER BY proposals.rowid DESC LIMIT ? OFFSET ?",
                             (PAGE_SIZE + 1, offset)).fetchall()
-    return {
-        "proposals": [_proposal(row) for row in rows[:PAGE_SIZE]],
-        "next_offset": offset + PAGE_SIZE if len(rows) > PAGE_SIZE else None,
-    }
+        return {
+            "proposals": [_attach_source(conn, _proposal(row)) for row in rows[:PAGE_SIZE]],
+            "next_offset": offset + PAGE_SIZE if len(rows) > PAGE_SIZE else None,
+        }
 
 
 def read_proposal(account_dir, skill_id, version):
     with _database(account_dir) as conn:
         row = _find_version(conn, skill_id, version)
-    return _proposal(row) if row else None
+        return _attach_source(conn, _proposal(row)) if row else None
 
 
 def _find_version(conn, skill_id, version):

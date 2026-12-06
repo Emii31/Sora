@@ -1453,3 +1453,7 @@ Focused suite: 38 passed. Valid, malformed, missing, and mismatched SHA-256 pins
 ## 2026-12-07 — Phase 66 verification
 
 Focused suite: 40 passed. Valid trusted signatures, invalid signatures, untrusted keys, malformed encodings, and unsigned digest-only compatibility were verified. No external repository was imported during testing.
+
+## 2026-12-07 — Phase 67 verification
+
+Focused suite: 40 passed. Source provenance persistence and proposal read/list exposure were verified without changing approval or execution behavior.

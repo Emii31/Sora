@@ -102,7 +102,7 @@ def import_manifest(repository, ref, path, expected_sha256, public_key=None, sig
         proposal, created = skill_proposals.submit_proposal(skill_agent.owner_directory(), body)
     except (ValueError, TypeError) as error:
         raise GitHubImportError(f"Manifest rejected: {error}") from None
-    return {
+    result = {
         "imported": True,
         "created": created,
         "proposal": proposal,
@@ -113,3 +113,7 @@ def import_manifest(repository, ref, path, expected_sha256, public_key=None, sig
         "execution_performed": False,
         "reply": "Imported a pending skill proposal. Review its exact digest before approving; nothing was executed.",
     }
+    skill_proposals.record_source(skill_agent.owner_directory(), proposal, {
+        **result["source"], "source_sha256": actual_sha256, "source_signed": signed,
+    })
+    return result

@@ -36,6 +36,7 @@ def test_import_saves_pending_proposal_without_execution(monkeypatch):
         "submit_proposal",
         lambda directory, body: (saved.append((directory, body)) or ({"status": "pending"}, True)),
     )
+    monkeypatch.setattr(github_skill_import.skill_proposals, "record_source", lambda directory, proposal, source: None)
     result = github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", sha256(content).hexdigest())
     assert result["created"] is True
     assert result["approval_changed"] is False
@@ -67,6 +68,7 @@ def test_import_accepts_trusted_ed25519_signature(monkeypatch):
     monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: (MANIFEST, content))
     monkeypatch.setattr(github_skill_import.skill_agent, "owner_directory", lambda: "/tmp/owner")
     monkeypatch.setattr(github_skill_import.skill_proposals, "submit_proposal", lambda directory, body: ({"status": "pending"}, True))
+    monkeypatch.setattr(github_skill_import.skill_proposals, "record_source", lambda directory, proposal, source: None)
     result = github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", sha256(content).hexdigest(), public_key, signature)
     assert result["source_signed"] is True
 

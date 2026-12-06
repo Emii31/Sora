@@ -1610,3 +1610,7 @@ Required an explicit owner-supplied SHA-256 digest for GitHub manifest imports. 
 ## 2026-12-07 — Phase 66 trusted Ed25519 signatures
 
 Added optional Ed25519 verification over exact downloaded manifest bytes. Signed imports require a preconfigured trusted public key; untrusted or invalid signatures are rejected. No automatic key enrollment or proposal approval was added. Focused verification: 40 passed.
+
+## 2026-12-07 — Phase 67 phone-reviewable provenance
+
+Persisted verified GitHub source metadata alongside imported proposals and exposed it through existing proposal reads/lists. Approval and execution remain explicit. Focused verification: 40 passed.

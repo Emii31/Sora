@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 66 trusted Ed25519 GitHub manifest signatures host-verified; imports remain pending proposals and never execute or install automatically.
+- **Phase**: Phase 67 phone-reviewable skill provenance host-verified; imports remain pending proposals and never execute or install automatically.
 - **Results**: 96 selected host tests passed and the complete Android app/test build passed. The real phone qualification passed model-generated code, automatic repair, retained regressions, failed-upgrade protection, rollback, natural coding request/deduplication, isolated JS timeout recovery, and process-restart persistence. Disposable packages/model were removed; no microphone, speaker, or owner data was changed. The last verified Phase 61 daily APK was restored after the ROM change (SHA256 ce992ab2); the new coding engine has not been promoted into it.
 - **Limitations**: Owner chooses 15 or 60 minutes; no persistent enablement/automatic renewal. A short extended-mode check does not prove a full hour, all-day battery or Sora-only energy. Reports describe the last controlled stop, may be stale after abrupt process death and require freshness checks. Reminders stay paused; singing is unimplemented. One-time owner-approved cleanup removed seven older verified archive payloads (12.67 GB), preserving the newest three planned verified snapshots, newly verified update backups, every receipt and two unrelated incomplete-attempt archives. Backup capacity is now available; no automatic future deletion is authorized.
-- **Next action**: Add a phone review surface and explicit approval UX. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
+- **Next action**: Connect the provenance to a phone review surface and explicit approval UX. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
 
 ## Phase 63 — Explicit self-improvement bridge (2026-12-07)
 
