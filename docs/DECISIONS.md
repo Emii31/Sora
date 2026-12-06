@@ -276,3 +276,8 @@ Preserve every approved native/model byte in the daily repair. Use bounded signa
 ## 2026-12-06 — Exact recognition-worker exception after actual-phone qualification
 
 To address the authorized reply-speed repair, permit only an explicit separately reviewed replacement of libvoice_asr.so, bound to both complete APK digests, both worker digests and the unchanged full model manifest. Preserve every other native/model/wake byte and package/signer/data/backup checks; reject combined exceptions. Default validation still refuses every replacement. The 256-floor worker keeps the same Small recognition weights and every synthesis byte, reproduced from cached Whisper 1.8.5 libraries and qualified on 28 generated inputs plus the earlier consented short-context diagnosis. Remaining eight fixture word errors and pending live human acceptance must remain explicit. No generic ignore-hash flag or alternate voice.
+
+
+## 2026-12-06 — Continue independent phone capabilities while owner acceptance waits
+
+Owner explicitly requests sequential unattended phases. Preserve Phase 55 live acceptance as pending while adding functional supported-skill controls, not a final app redesign. Keep sample preview/approval/control separate from input execution and never approve or install code automatically. Respect keyguard: locked phones refuse foreground review qualification before install; explicit synthetic client-only checks may run without UI. The existing Motorola FLAG_SECURE limitation is unchanged; requesting it is not evidence of screenshot protection.

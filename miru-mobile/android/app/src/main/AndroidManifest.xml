@@ -46,6 +46,7 @@
             android:excludeFromRecents="true" android:taskAffinity="" />
         <activity android:name=".PhoneReminderControlsActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".PhoneRequestsActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity android:name=".PhoneSkillsActivity" android:exported="false" android:excludeFromRecents="true" />
         <activity android:name=".SoraContactSelectionActivity" android:exported="false"
             android:excludeFromRecents="true" />
 

@@ -254,3 +254,8 @@ Custom wake → bounded PCM capture → SpeechInputLeveler/SpeechCaptureDecision
 ## Recognition-window follow-up (2026-12-06)
 
 Canonical scripts/android_voice/asr_worker.cpp preserves the bridge JSON-lines protocol; build_asr_worker.sh defaults to the original 512 floor, with explicit separately qualified 256 builds. Only recognition context changes, retaining 4 threads, English greedy decoding, no prior context and the same weights/library. Reviewed promotion requires exact APK/worker/model-manifest hashes and freezes every other native/wake/model byte. No speaker or microphone is required for synthetic production-worker qualification.
+
+
+## Phase 56 native skill review
+
+PhoneSkillsActivity reads existing declarative proposals through LocalPhoneActionClient, binding all HTTP operations to current local origin, profile and bearer. SkillReview validates immutable IDs/version/digest/settings. Sample preview has no note effect; approval, selected version and disable changes require explicit native confirmation and server revision/digest checks. No downloads, model calls or execution are added by this review layer. Account changes close the private view; leaving stops review. Foreground tests require an unlocked phone; separate client-only tests use a fresh synthetic app without opening an Activity.

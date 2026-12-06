@@ -123,7 +123,12 @@ public final class PushToTalkProbeActivity extends Activity {
         layout.addView(reminders,new LinearLayout.LayoutParams(-1,-2));
         Button phoneRequests=new Button(this);phoneRequests.setText("Phone requests");
         phoneRequests.setOnClickListener(v->{cancelCapture();startActivity(new Intent(this,PhoneRequestsActivity.class));});
-        layout.addView(phoneRequests,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout taskViews=new LinearLayout(this);
+        taskViews.addView(phoneRequests,new LinearLayout.LayoutParams(0,-2,1));
+        Button skills=new Button(this);skills.setText("Skills");
+        skills.setOnClickListener(v->{stopHandsFree();cancelCapture();startActivity(new Intent(this,PhoneSkillsActivity.class));});
+        taskViews.addView(skills,new LinearLayout.LayoutParams(0,-2,1));
+        layout.addView(taskViews,new LinearLayout.LayoutParams(-1,-2));
         handsFree=new Button(this);handsFree.setText("Enable hands-free (screen open)");
         handsFree.setVisibility(BuildConfig.SORA_WAKE?android.view.View.VISIBLE:android.view.View.GONE);
         handsFree.setEnabled(false);handsFree.setOnClickListener(v->toggleHandsFree());

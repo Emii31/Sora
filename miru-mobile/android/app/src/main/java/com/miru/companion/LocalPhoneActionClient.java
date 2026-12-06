@@ -136,6 +136,54 @@ final class LocalPhoneActionClient {
     JSONObject coreMemorySnapshot() throws Exception {
         return requestAt("GET","/api/core-memory",null);
     }
+    static SkillReview skillReview(JSONObject row) throws Exception {
+        if(integer(row,"schema_version")!=1)throw new IOException("Unsupported skill schema");
+        JSONObject settings=row.getJSONObject("settings");
+        boolean note="notes.checklist".equals(text(row,"capability"));
+        if(settings.length()!=(note?2:1) || !settings.has("heading") || (note!=settings.has("title")))throw new IOException("Unsupported skill settings");
+        return new SkillReview(text(row,"skill_id"),integer(row,"version"),text(row,"digest"),text(row,"name"),
+            text(row,"description"),text(row,"capability"),text(settings,"heading"),settings.has("title")?text(settings,"title"):"",text(row,"status"));
+    }
+    JSONObject skills(int offset) throws Exception {
+        if(offset<0)throw new IOException("Invalid skill offset");
+        return requestAt("GET","/api/skill-proposals?offset="+offset,null);
+    }
+    SkillReview skill(SkillReview reviewed) throws Exception {
+        SkillReview value=skillReview(requestAt("GET",reviewed.path(),null));
+        if(!reviewed.samePayload(value))throw new IOException("Skill changed; review again");
+        return value;
+    }
+    JSONObject previewSkill(SkillReview reviewed) throws Exception {
+        skill(reviewed);
+        JSONObject preview=requestAt("GET",reviewed.path()+"/preview",null);
+        if(!reviewed.id.equals(text(preview,"skill_id")) || reviewed.version!=integer(preview,"version")
+                || !reviewed.digest.equals(text(preview,"digest")) || !Boolean.TRUE.equals(preview.get("synthetic")))throw new IOException("Skill preview changed");
+        return preview;
+    }
+    SkillReview approveSkill(SkillReview reviewed) throws Exception {
+        skill(reviewed);
+        SkillReview saved=skillReview(requestAt("POST",reviewed.path()+"/approve",new JSONObject().put("digest",reviewed.digest).put("confirm",true)));
+        if(!reviewed.samePayload(saved) || !"approved".equals(saved.status))throw new IOException("Skill approval changed");
+        return saved;
+    }
+    JSONObject skillControl(SkillReview reviewed) throws Exception {
+        JSONObject value=requestAt("GET","/api/skill-proposals/"+reviewed.id+"/control",null);
+        if(!reviewed.id.equals(text(value,"skill_id")) || integer(value,"revision")<0
+                || !java.util.Arrays.asList("approved_versions","selected","disabled").contains(text(value,"mode")))throw new IOException("Invalid skill control");
+        return value;
+    }
+    JSONObject setSkillControl(SkillReview reviewed,long revision,boolean selected) throws Exception {
+        if(revision<0)throw new IOException("Invalid skill control revision");
+        SkillReview current=skill(reviewed);
+        if(selected && !"approved".equals(current.status))throw new IOException("Approve this skill first");
+        JSONObject body=new JSONObject().put("mode",selected?"selected":"disabled").put("revision",revision).put("confirm",true);
+        if(selected)body.put("version",reviewed.version).put("digest",reviewed.digest);
+        JSONObject value=requestAt("PUT","/api/skill-proposals/"+reviewed.id+"/control",body);
+        if(!reviewed.id.equals(text(value,"skill_id")) || !body.getString("mode").equals(text(value,"mode"))
+                || integer(value,"revision")<revision || (selected && (integer(value,"version")!=reviewed.version || !reviewed.digest.equals(text(value,"digest")))))
+            throw new IOException("Skill control changed");
+        return value;
+    }
     JSONObject reminders(int offset) throws Exception {
         if(offset<0)throw new IOException("Invalid reminder offset");
         return requestAt("GET","/api/reminders?offset="+offset,null);

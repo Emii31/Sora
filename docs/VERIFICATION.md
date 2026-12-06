@@ -1319,3 +1319,26 @@ Promotion verified private bytes unchanged immediately after install and convers
 Then closed only the approved foreground app normally and through the existing exact-UID controlled stop; no approved app/native processes remain. Sleep handoff evidence: sleep_handoff_state.json. No microphone, speaker, new private clip, real contact, outgoing message/call or background listening was used/enabled during unattended qualification. Disposable apps and generated public staging were removed. The three original retained verified snapshots and both new verified update backups remain; no further archive deletion.
 
 Status: implemented awaiting owner live verification. Recognition-only matched median improved 2.711 → 1.518 s, exact production-worker median 1.485 s; both settings retain eight fixture word errors/22 exact cases. Do not claim error-free recognition, live conversation latency, full-hour endurance or all-day battery. Next necessary boundary is owner-enabled foreground/background wake-and-question acceptance, fresh v2 report/capture-vs-bridge counters and new turn timings; do not start listening while the owner sleeps. Approved Sopro speaking voice remains unchanged.
+
+
+## 2026-12-06 — Phase 56 authorized continuation
+
+Owner explicitly asks to continue phases sequentially while asleep. Start independent phone-local skill review controls over existing supported declarative skill backend, followed by controlled input execution in Phase 57. Keep Phase 55 real voice acceptance pending, final visual design deferred, microphone/speaker off and all test data synthetic. Baseline 2a64043; source backups: recovery/backend_56/before.
+
+
+## 2026-12-06 — Phase 56 implementation and locked-phone boundary
+
+Implemented immutable supported-skill review snapshots, account-bound native list/read/sample-preview/approval/select/disable methods, a private functional Skills Activity and entry in the existing phone task row. No execution endpoint is exposed by these controls. Added five JVM review-policy tests; full Android unit suite: 50 passed. Backend/qualification suite: 50 passed, including preflight refusal for existing/daily apps, occupied backend and locked foreground testing.
+
+The first synthetic foreground test timed out at its first controls; disposable cleanup completed and installed daily APK stayed unchanged. Read-only window-policy evidence then confirmed keyguard showing=true, inputRestricted=true, INTERACTIVE_STATE_SLEEP. Do not unlock, bypass keyguard or keep retrying foreground UI while the owner sleeps. Added a pre-install locked-phone refusal and a separate explicit client-only qualifier with no Activity/microphone/speaker. Native UI verification remains pending an unlocked phone; client/API behavior can be physically qualified independently.
+
+Phase 55 installed voice repair remains awaiting owner live acceptance. Phase 57 input execution preparation may proceed independently after client qualification; neither source completion nor backend tests waive manual UI/voice boundaries.
+
+
+## 2026-12-06 — Phase 56 source/client checkpoint
+
+Client-only real Motorola qualification passed with no Activity, microphone, speaker, real owner data or note execution. Verified synthetic preview leaves notes empty, exact approval, selected version/idempotent retry, explicit disable, stale revision rejection, digest mismatch rejection and ended-session refusal. Test packages removed; installed daily voice APK unchanged and not stopped. Native foreground UI remains unverified because the phone is locked/asleep; the default foreground qualifier now refuses that state before installation. No daily promotion of this UI was attempted.
+
+Commands: cached Gradle `-PsoraLive2d=false :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest` and final client-test compile, exit 0; 50 JVM tests passed. `PYTHONPATH=. .venv/bin/python -m pytest tests/test_phone_skills_qualification.py tests/test_skill_proposals.py tests/test_skill_chat.py tests/test_note_skill.py -q`: 50 passed. `PYTHONPATH=. .venv/bin/python -u scripts/qualify_phone_skills.py --client-only` with frozen skills-client APK/test, fixed SDK aapt, private recovery/backend_56/client_device_logs and docs/verification/backend_56/device_client.json: exit 0, one device method, eight client checks true.
+
+Evidence: docs/verification/backend_56/{jvm_results.json,python_results.txt,device_client.json}. Backups/builds/raw logs stay in recovery/backend_56 outside Git. Review-only controls have no /run route or code download. Proceed to independent Phase 57 exact-input preview and persisted execution retry identity under the owner's explicit continuation authorization; preserve pending Phase 55 live acceptance and Phase 56 foreground UI verification. Final visual design remains deferred.

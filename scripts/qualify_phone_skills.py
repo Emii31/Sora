@@ -1,0 +1,104 @@
+"""Qualify native skill review with a fresh synthetic Android account only."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import time
+from uuid import uuid4
+from scripts.qualify_android_reminders import adb, packages, voice_fingerprint, apk_identity, TARGET, TEST
+
+CHECKS = {'sample_preview_has_no_note_effect', 'cancel_does_not_approve', 'exact_version_approval',
+          'selection_and_idempotent_retry', 'cancel_does_not_disable', 'explicit_disable',
+          'stale_revision_refused', 'account_change_closes_view', 'no_skill_execution'}
+CLIENT_CHECKS = {'sample_preview_has_no_note_effect','exact_version_approval','selection_and_idempotent_retry',
+                 'explicit_disable','stale_revision_refused','account_session_refused','digest_mismatch_refused','no_skill_execution'}
+
+
+def qualify(apk, test_apk, aapt, raw_logs, client_only=False):
+    if apk_identity(aapt, apk) != TARGET or apk_identity(aapt, test_apk) != TEST:
+        raise ValueError('Use only disposable standard-package app/test APKs')
+    if {TARGET, TEST} & packages():
+        raise RuntimeError('Refusing to replace existing app or test data')
+    busy = subprocess.run(['adb', '-d', 'shell', 'curl', '--silent', '--max-time', '2',
+                           'http://127.0.0.1:5001/api/health'], capture_output=True, timeout=6)
+    if busy.returncode == 0:
+        raise RuntimeError('Phone backend occupied; do not stop its owner')
+    if not client_only:
+        policy = adb('shell','dumpsys','window','policy')
+        if not re.search(r'\bshowing=false\b',policy) or not re.search(r'\binputRestricted=false\b',policy):
+            raise RuntimeError('Unlock the phone before foreground review testing; no app was installed')
+    approved = voice_fingerprint()
+    serial = adb('get-serialno')
+    hashes = {TARGET: hashlib.sha256(apk.read_bytes()).hexdigest(), TEST: hashlib.sha256(test_apk.read_bytes()).hexdigest()}
+    raw_logs.mkdir(parents=True, exist_ok=True)
+    log = '/data/local/tmp/sora-skills-' + uuid4().hex + '.log'
+    receipt = {'serial': serial, 'apk_hashes': hashes, 'owned_log': log, 'cleanup_complete': False}
+    def save_receipt():
+        (raw_logs / 'control_resources.json').write_text(json.dumps(receipt, indent=2)+'\n')
+    save_receipt()
+    try:
+        adb('install', apk, timeout=120)
+        adb('install', test_apk, timeout=90)
+        adb('shell', 'run-as', TARGET, 'mkdir', '-p', 'files')
+        adb('shell', 'run-as', TARGET, 'touch', 'files/sora-skills-review-test-only')
+        method = 'clientReviewWithoutForeground' if client_only else 'reviewPreviewApprovalSelectionAndSessionRefusal'
+        adb('shell', 'umask 077; nohup am instrument -w -r -e sora_disposable_skills_test 1 '
+            '-e class com.miru.companion.PhoneSkillsInstrumentedTest#'+method+' '+TEST+
+            '/androidx.test.runner.AndroidJUnitRunner > '+log+' 2>&1 < /dev/null &')
+        end = time.monotonic()+240
+        while time.monotonic() < end:
+            result = subprocess.run(['adb', '-d', 'shell', 'cat', log], capture_output=True, text=True, timeout=8)
+            text = result.stdout+result.stderr
+            if result.returncode == 0 and ('INSTRUMENTATION_CODE:' in text or 'INSTRUMENTATION_FAILED' in text):
+                (raw_logs/'instrumentation.txt').write_text(text)
+                if 'OK (1 test)' not in text or 'FAILURES' in text:
+                    raise RuntimeError('Native skill review test failed; inspect local evidence')
+                break
+            time.sleep(.5)
+        else:
+            raise RuntimeError('Native skill review test timed out')
+        filename = 'skills-client-report.json' if client_only else 'skills-review-report.json'
+        checks = CLIENT_CHECKS if client_only else CHECKS
+        report = json.loads(adb('exec-out', 'run-as', TARGET, 'cat', 'files/'+filename))
+        if (set(report) != checks | {'real_owner_data_accessed', 'microphone_used', 'speaker_used'}
+                or any(report[key] is not True for key in checks)
+                or any(report[key] is not False for key in ('real_owner_data_accessed', 'microphone_used', 'speaker_used'))):
+            raise RuntimeError('Incomplete skill review report')
+    finally:
+        if adb('get-serialno') != serial:
+            raise RuntimeError('Reconnect the same phone for disposable cleanup')
+        installed = packages()
+        for package in (TEST, TARGET):
+            if package not in installed:
+                continue
+            location = adb('shell', 'pm', 'path', package).removeprefix('package:')
+            if (not re.fullmatch(r'/data/app/[A-Za-z0-9_~/=.+-]+/base\.apk', location)
+                    or adb('shell', 'sha256sum', location).split()[0] != hashes[package]):
+                raise RuntimeError('Refusing to remove an unrecognized test package')
+        if TARGET in installed:
+            adb('shell', 'am', 'force-stop', TARGET)
+        adb('shell', 'rm', '-f', log)
+        for package in (TEST, TARGET):
+            if package in installed:
+                adb('uninstall', package, timeout=45)
+        receipt['cleanup_complete'] = True
+        save_receipt()
+    if {TARGET, TEST} & packages() or voice_fingerprint() != approved:
+        raise RuntimeError('Cleanup or approved voice preservation failed')
+    return {'ok': True, **report, 'disposable_apps_removed': True, 'approved_voice_apk_unchanged': True,
+            'approved_app_not_stopped': True, 'foreground_ui_tested':not client_only,'wifi_or_peer_used': False, 'apk_hashes': hashes}
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ('apk', 'test-apk', 'aapt', 'raw-logs', 'output'):
+        parser.add_argument('--'+key, type=Path, required=True)
+    parser.add_argument('--client-only',action='store_true',help='No Activity or foreground interaction; UI verification stays pending')
+    args = parser.parse_args()
+    result = qualify(args.apk, args.test_apk, args.aapt, args.raw_logs,args.client_only)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(result, indent=2)+'\n'
+    args.output.write_text(text)
+    print(text, end='')
