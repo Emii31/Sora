@@ -249,3 +249,8 @@ BackgroundVoiceSession is a pure Java 15/60-minute monotonic budget and non-cont
 ## Phase 55 repair capture path (2026-12-05)
 
 Custom wake → bounded PCM capture → SpeechInputLeveler/SpeechCaptureDecision → unchanged native bridge/Whisper → local chat → unchanged approved Sopro playback. Endpoint words are hints only. Both capture rejection and bridge 422 give retry feedback and guarded rearm. Background startup runs a bounded authenticated VoiceChatWarmup first. Session report v2 adds capture_no_speech_count while retaining existing counters. Diagnostic short-context ASR remains outside the daily build.
+
+
+## Recognition-window follow-up (2026-12-06)
+
+Canonical scripts/android_voice/asr_worker.cpp preserves the bridge JSON-lines protocol; build_asr_worker.sh defaults to the original 512 floor, with explicit separately qualified 256 builds. Only recognition context changes, retaining 4 threads, English greedy decoding, no prior context and the same weights/library. Reviewed promotion requires exact APK/worker/model-manifest hashes and freezes every other native/wake/model byte. No speaker or microphone is required for synthetic production-worker qualification.

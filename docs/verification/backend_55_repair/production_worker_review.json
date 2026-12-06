@@ -1,0 +1,20 @@
+{
+  "status": "installed_awaiting_owner_live_acceptance",
+  "baseline_worker_sha256": "16aa578133b1fda17372950a1978157c2329d09e0a6643d94050d69ec8ad193b",
+  "candidate_worker_sha256": "2a507ff2573cea4a81380bc8595fa458744a7a16d295e8dcd9ae63283d0e6560",
+  "unchanged_approved_model_manifest_sha256": "3c31dc526cb5ff62f70c8a865c4bd453a0832571ac596425d8a43ad6348f2319",
+  "context_floor": 256,
+  "source_default_floor": 512,
+  "threads": 4,
+  "recognition_weights_changed": false,
+  "synthesis_changed": false,
+  "updater_preservation_rules_changed": true,
+  "exact_worker_phone_qualification_pending": false,
+  "raw_unstripped_worker_sha256": "e3a83b85b4b0112418c85f9c586848746476440c68e9b5c19e0ee959082ca3a5",
+  "source_rebuild_matches_packaged_binary": true,
+  "updater_change_scope": "explicit exact-ASR-worker-only allowance; default still refuses any replacement",
+  "exact_worker_generated_cases_evaluated": 28,
+  "exact_case_count": 22,
+  "total_word_errors": 8,
+  "installed_after_guarded_promotion": true
+}

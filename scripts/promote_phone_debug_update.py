@@ -1,8 +1,8 @@
 """Promote a same-identity debug phone update with a verified private backup.
 
 Only the existing approved phone app is eligible. Every existing native library
-and synthesis model must match its saved APK. Explicit ASR-only replacement or
-supplemental pinned wake additions are separately reviewed and cannot be combined.
+and synthesis model must match its saved APK. Explicit ASR model/worker replacement
+or supplemental pinned wake additions are separately reviewed and cannot be combined.
 Never uninstall, clear data or change networks.
 """
 import argparse
@@ -49,7 +49,9 @@ def asr_metadata(apk):
         return json.loads(archive.read('assets/debug-voice-models.json'))['whisper.bin']
 
 
-def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None,custom_wake_additions=None):
+def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None,custom_wake_additions=None,asr_worker=None):
+    if asr_worker is not None and any(x is not None for x in (asr_model,wake_additions,custom_wake_additions)):
+        raise ValueError('Do not combine ASR worker replacement with another allowance')
     if custom_wake_additions is not None and (asr_model is not None or wake_additions is not None):
         raise ValueError('Do not combine custom wake additions with another replacement allowance')
     versions=[];certs=[]
@@ -64,7 +66,22 @@ def validate(candidate,previous,aapt,signer,asr_model=None,wake_additions=None,c
     with zipfile.ZipFile(previous) as old,zipfile.ZipFile(candidate) as new:
         libs=[name for name in old.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')]
         new_libs={name for name in new.namelist() if name.startswith('lib/arm64-v8a/') and name.endswith('.so')}
-        if not libs or not set(libs)<=new_libs or any(hashlib.sha256(old.read(name)).digest()!=hashlib.sha256(new.read(name)).digest() for name in libs):
+        if not libs or not set(libs)<=new_libs:
+            raise ValueError('An approved native library changed or is missing')
+        changed={name for name in libs if hashlib.sha256(old.read(name)).digest()!=hashlib.sha256(new.read(name)).digest()}
+        if asr_worker is not None:
+            approved=json.loads(Path(asr_worker).read_text())
+            worker='lib/arm64-v8a/libvoice_asr.so'
+            keys={'library','previous_sha256','candidate_sha256','previous_apk_sha256','candidate_apk_sha256','model_manifest_sha256'}
+            if (set(approved)!=keys or approved.get('library')!=worker or changed!={worker} or set(libs)!=new_libs
+                    or any(not isinstance(approved[k],str) or not re.fullmatch('[a-f0-9]{64}',approved[k]) for k in keys-{'library'})
+                    or digest(previous)!=approved['previous_apk_sha256'] or digest(candidate)!=approved['candidate_apk_sha256']
+                    or hashlib.sha256(old.read(worker)).hexdigest()!=approved['previous_sha256']
+                    or hashlib.sha256(new.read(worker)).hexdigest()!=approved['candidate_sha256']
+                    or old.read('assets/debug-voice-models.json')!=new.read('assets/debug-voice-models.json')
+                    or hashlib.sha256(old.read('assets/debug-voice-models.json')).hexdigest()!=approved['model_manifest_sha256']):
+                raise ValueError('ASR worker replacement does not match the exact reviewed APKs, worker and unchanged models')
+        elif changed:
             raise ValueError('An approved native library changed or is missing')
         extra=new_libs-set(libs)
         wake_asset='assets/foreground-wake/manifest.json'
@@ -282,8 +299,8 @@ def replace_asr_weight(model):
         subprocess.run(['adb','-d','shell','run-as',PACKAGE,'rm','-f',staging],capture_output=True,timeout=15)
 
 
-def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=None,custom_wake_additions=None):
-    count=validate(candidate,previous,aapt,signer,asr_model,wake_additions,custom_wake_additions)
+def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=None,custom_wake_additions=None,asr_worker=None):
+    count=validate(candidate,previous,aapt,signer,asr_model,wake_additions,custom_wake_additions,asr_worker)
     installed=adb('shell','pm','path',PACKAGE).decode().strip().removeprefix('package:')
     if not re.fullmatch(r'/data/app/[A-Za-z0-9_~/=.+-]+/base\.apk',installed):raise ValueError('Unexpected installed APK')
     if adb('shell','sha256sum',installed).decode().split()[0]!=digest(previous):raise ValueError('Installed APK changed; review again')
@@ -319,8 +336,12 @@ def promote(candidate,previous,parent,aapt,signer,asr_model=None,wake_additions=
     # Start with the normal reviewed warmup behavior for daily use.
     quiesce_for_backup();ready(False)
     return {'ok':True,'same_package_and_signer':True,'approved_native_library_count':count,
-            'native_voice_libraries_and_model_manifest_identical':asr_model is None,
-            'all_native_libraries_identical':wake_additions is None and custom_wake_additions is None,'all_existing_native_libraries_identical':True,
+            'native_voice_libraries_and_model_manifest_identical':asr_model is None and asr_worker is None,
+            'all_native_libraries_identical':wake_additions is None and custom_wake_additions is None and asr_worker is None,
+            'all_existing_native_libraries_identical':asr_worker is None,
+            'asr_worker_replaced':asr_worker is not None,'unchanged_existing_native_library_count':count-(1 if asr_worker is not None else 0),
+            'synthesis_and_other_existing_native_libraries_identical':True,
+            'all_model_manifest_entries_identical':asr_model is None,
             'added_supplemental_wake_native_libraries':2 if wake_additions is not None else 0,
             'added_supplemental_custom_wake_native_libraries':2 if custom_wake_additions is not None else 0,
             'all_non_asr_model_manifest_entries_identical':True,
@@ -339,9 +360,10 @@ def main():
     parser.add_argument('--replace-asr-model',type=Path,help='Explicitly replace recognition weights only, matching the candidate manifest; preserve all synthesis/native bytes')
     parser.add_argument('--allow-wake-additions',type=Path,help='Explicit reviewed hashes for supplemental Vosk/JNA and wake assets only; every existing native/model byte must remain intact')
     parser.add_argument('--allow-custom-wake-additions',type=Path,help='Reviewed supplemental ORT libraries/custom wake assets only; preserves every current native and voice/wake model byte')
+    parser.add_argument('--allow-asr-worker-replacement',type=Path,help='Exact reviewed old/new APK and ASR-worker hashes; every other native and all model/wake bytes must match')
     parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     if not args.apply:parser.error('Explicit --apply is required after reviewing candidate and backup destination')
-    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model,args.allow_wake_additions,args.allow_custom_wake_additions)
+    result=promote(args.candidate,args.previous,args.private_backup_parent,args.aapt,args.apksigner,args.replace_asr_model,args.allow_wake_additions,args.allow_custom_wake_additions,args.allow_asr_worker_replacement)
     args.output.parent.mkdir(parents=True,exist_ok=True);text=json.dumps(result,indent=2)+'\n';args.output.write_text(text);print(text,end='')
 
 

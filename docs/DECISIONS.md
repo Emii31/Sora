@@ -271,3 +271,8 @@ Owner approved exact seven older verified archive payload deletions from the rec
 ## 2026-12-05 — Repair capture before replacing accepted voice components
 
 Preserve every approved native/model byte in the daily repair. Use bounded signal preparation and independent acoustic evidence to pass candidate audio to the authoritative recognizer; do not use endpoint text as task input. Return explicit retry feedback instead of silently discarding a post-wake capture. Prewarm authenticated local chat before ready-to-listen. Keep measured smaller Whisper contexts diagnostic-only until separately reviewed; do not weaken the updater or conflate ASR microbenchmarks with live conversation readiness.
+
+
+## 2026-12-06 — Exact recognition-worker exception after actual-phone qualification
+
+To address the authorized reply-speed repair, permit only an explicit separately reviewed replacement of libvoice_asr.so, bound to both complete APK digests, both worker digests and the unchanged full model manifest. Preserve every other native/model/wake byte and package/signer/data/backup checks; reject combined exceptions. Default validation still refuses every replacement. The 256-floor worker keeps the same Small recognition weights and every synthesis byte, reproduced from cached Whisper 1.8.5 libraries and qualified on 28 generated inputs plus the earlier consented short-context diagnosis. Remaining eight fixture word errors and pending live human acceptance must remain explicit. No generic ignore-hash flag or alternate voice.

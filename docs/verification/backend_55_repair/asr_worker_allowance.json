@@ -1,0 +1,8 @@
+{
+  "library": "lib/arm64-v8a/libvoice_asr.so",
+  "previous_sha256": "16aa578133b1fda17372950a1978157c2329d09e0a6643d94050d69ec8ad193b",
+  "candidate_sha256": "2a507ff2573cea4a81380bc8595fa458744a7a16d295e8dcd9ae63283d0e6560",
+  "previous_apk_sha256": "6c3462d4b94bd649faf80fca6cc15ffd7ac817eb361ae9d6e46ec15653f047bc",
+  "candidate_apk_sha256": "0f16f3c5aee9861e82b9f560a97d0572debc6a2a25b446a7bc20e3a9e8f5cd89",
+  "model_manifest_sha256": "3c31dc526cb5ff62f70c8a865c4bd453a0832571ac596425d8a43ad6348f2319"
+}

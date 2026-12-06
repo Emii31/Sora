@@ -1,0 +1,7 @@
+{
+  "approved_app_left_closed_on_home": true,
+  "approved_uid_has_no_processes": true,
+  "microphone_started": false,
+  "background_listening_enabled": false,
+  "reason": "Owner is asleep; preserve battery and wait for manual live acceptance"
+}

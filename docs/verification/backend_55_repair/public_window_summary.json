@@ -1,0 +1,19 @@
+{
+  "generated_cases": 28,
+  "measured_model_calls": 56,
+  "warmups_excluded": true,
+  "median_seconds_512": 2.7111755200000003,
+  "median_seconds_256": 1.5179405205,
+  "total_word_errors_512": 8,
+  "total_word_errors_256": 8,
+  "exact_case_count_512": 22,
+  "exact_case_count_256": 22,
+  "new_per_case_error_regressions": [],
+  "critical_cases_not_exact_256": [],
+  "quiet_cases_prepared_gate_pass_count": 4,
+  "quiet_cases_with_bounded_gain_count": 3,
+  "shorter_window_eligible_for_further_review": true,
+  "daily_recognition_window_changed": false,
+  "human_voice_or_accent_acceptance_proven": false,
+  "live_end_to_end_latency_measured": false
+}

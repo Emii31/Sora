@@ -28,6 +28,86 @@ def test_only_same_identity_and_native_voice_can_pass_preflight(candidates):
     with pytest.raises(ValueError,match='native library'):update.validate(new,old,Path('aapt'),Path('signer'))
 
 
+@pytest.fixture
+def reviewed_asr_worker(candidates,tmp_path):
+    import hashlib,json
+    old,new=candidates
+    def build(path,worker,voice=b'approved',manifest=b'{}',extra=False):
+        with zipfile.ZipFile(path,'w') as z:
+            z.writestr('lib/arm64-v8a/libvoice_speech.so',voice)
+            z.writestr('lib/arm64-v8a/libvoice_asr.so',worker)
+            z.writestr('assets/debug-voice-models.json',manifest)
+            if extra:z.writestr('lib/arm64-v8a/extra.so',b'unreviewed')
+    build(old,b'old recognizer');build(new,b'qualified recognizer')
+    allowance=tmp_path/'worker.json'
+    allowance.write_text(json.dumps({'library':'lib/arm64-v8a/libvoice_asr.so',
+        'previous_sha256':hashlib.sha256(b'old recognizer').hexdigest(),
+        'candidate_sha256':hashlib.sha256(b'qualified recognizer').hexdigest(),
+        'previous_apk_sha256':update.digest(old),'candidate_apk_sha256':update.digest(new),
+        'model_manifest_sha256':hashlib.sha256(b'{}').hexdigest()}))
+    return old,new,allowance,build
+
+
+def test_asr_worker_requires_explicit_exact_review(reviewed_asr_worker):
+    old,new,allowance,_=reviewed_asr_worker
+    with pytest.raises(ValueError,match='native library'):update.validate(new,old,Path('aapt'),Path('signer'))
+    assert update.validate(new,old,Path('aapt'),Path('signer'),asr_worker=allowance)==2
+
+
+@pytest.mark.parametrize('key',['library','previous_sha256','candidate_sha256','previous_apk_sha256','candidate_apk_sha256','model_manifest_sha256'])
+def test_asr_worker_review_is_bound_to_every_exact_digest(reviewed_asr_worker,key):
+    import json
+    old,new,allowance,_=reviewed_asr_worker;value=json.loads(allowance.read_text())
+    value[key]='lib/arm64-v8a/libvoice_speech.so' if key=='library' else '0'*64
+    allowance.write_text(json.dumps(value))
+    with pytest.raises(ValueError,match='exact reviewed'):update.validate(new,old,Path('aapt'),Path('signer'),asr_worker=allowance)
+
+
+@pytest.mark.parametrize('mutation',['voice','manifest','extra'])
+def test_asr_worker_allowance_never_authorizes_other_bytes(reviewed_asr_worker,mutation):
+    import json
+    old,new,allowance,build=reviewed_asr_worker
+    args={'voice':b'changed synthesis'} if mutation=='voice' else {'manifest':b'changed models'} if mutation=='manifest' else {'extra':True}
+    build(new,b'qualified recognizer',**args)
+    value=json.loads(allowance.read_text());value['candidate_apk_sha256']=update.digest(new);allowance.write_text(json.dumps(value))
+    with pytest.raises(ValueError,match='exact reviewed'):update.validate(new,old,Path('aapt'),Path('signer'),asr_worker=allowance)
+
+
+@pytest.mark.parametrize('other',['asr_model','wake_additions','custom_wake_additions'])
+def test_asr_worker_allowance_cannot_be_combined(reviewed_asr_worker,other):
+    old,new,allowance,_=reviewed_asr_worker
+    with pytest.raises(ValueError,match='Do not combine'):
+        update.validate(new,old,Path('aapt'),Path('signer'),asr_worker=allowance,**{other:allowance})
+
+
+def test_asr_worker_promotion_reports_one_changed_worker_honestly(tmp_path,monkeypatch):
+    from unittest.mock import Mock
+    old=tmp_path/'old.apk';old.write_bytes(b'old');new=tmp_path/'new.apk';new.write_bytes(b'new')
+    parent=tmp_path/'private';parent.mkdir(mode=0o700);allowance=tmp_path/'review.json'
+    validate=Mock(return_value=32);monkeypatch.setattr(update,'validate',validate)
+    monkeypatch.setattr(update,'ready',lambda *_:'synthetic-token')
+    monkeypatch.setattr(update,'snapshot',lambda _:{'history_count':1})
+    monkeypatch.setattr(update,'quiesce_for_backup',lambda:None)
+    monkeypatch.setattr(update,'root_directories',lambda:['files','shared_prefs'])
+    monkeypatch.setattr(update,'backup_data',lambda *_:'a'*64)
+    monkeypatch.setattr(update,'tar_digest',lambda *_:'a'*64)
+    def adb(*args,**kwargs):
+        if args[:3]==('shell','pm','path'):return b'package:/data/app/synthetic/base.apk'
+        if args[:2]==('shell','sha256sum'):return (update.digest(old)+' file').encode()
+        if args[:3]==('exec-out','run-as',update.PACKAGE):return b'1 files\n1 shared_prefs\n'
+        raise AssertionError('Unexpected device operation')
+    monkeypatch.setattr(update,'adb',adb)
+    monkeypatch.setattr(update.subprocess,'run',Mock(return_value=type('Result',(),{'returncode':0})()))
+    result=update.promote(new,old,parent,Path('aapt'),Path('signer'),asr_worker=allowance)
+    assert validate.call_args.args[-1]==allowance
+    assert result['asr_worker_replaced'] and result['unchanged_existing_native_library_count']==31
+    assert not result['all_native_libraries_identical'] and not result['all_existing_native_libraries_identical']
+    assert not result['native_voice_libraries_and_model_manifest_identical']
+    assert result['synthesis_and_other_existing_native_libraries_identical']
+    assert result['all_model_manifest_entries_identical']
+    assert result['complete_private_backup_verified'] and result['private_data_unchanged_immediately_after_install']
+
+
 def test_model_manifest_cannot_be_silently_replaced(candidates):
     old,new=candidates;apk(new,manifest=b'changed')
     with pytest.raises(ValueError,match='model manifest'):update.validate(new,old,Path('aapt'),Path('signer'))

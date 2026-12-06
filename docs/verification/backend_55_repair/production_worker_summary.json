@@ -1,0 +1,12 @@
+{
+  "exact_production_protocol": true,
+  "generated_cases": 28,
+  "median_asr_seconds": 1.485407317,
+  "total_word_errors": 8,
+  "per_case_error_regression_from_diagnostic": false,
+  "exact_case_count": 22,
+  "microphone_used": false,
+  "speaker_used": false,
+  "compiled_worker_reproduced_byte_for_byte": true,
+  "human_voice_acceptance_pending": true
+}

@@ -1,10 +1,10 @@
 # Phase 55 repair — Quiet input and background first-reply latency
 
-Status: in progress. Baseline `b515d887e6bbd26532e980a71fad24a7bec7377f`. Owner reports slow replies and unanswered questions after successful wake/vibration; do not mark Phase 55 fully accepted.
+Status: implemented awaiting owner live verification. Installed repair: `0f16f3c5`. Baseline `b515d887e6bbd26532e980a71fad24a7bec7377f`. Owner reports slow replies and unanswered questions after successful wake/vibration; do not mark Phase 55 fully accepted.
 
 Existing non-content evidence: 266.217-second unplugged run, 60-minute selection, 12 wakes, 7 replies, 3 HTTP no-speech results. Bridge numeric events confirm all three were rejected by the pre-ASR fixed energy gate. Last seven played records: release-to-speaker median 7.289 s, max 13.367 s; median ASR 2.485 s, chat 2.481 s, speech-first-PCM 1.955 s. These timings start after capture ends, not at the end of the owner's spoken sentence. Java can also discard a post-wake command when its endpoint recognizer never produces words; the two other wakes are not automatically assumed to be valid unanswered questions.
 
-Prepare a bounded input-only level/trim helper and synthetic tests, preserving the original gate for noise/low-confidence waveforms. Reuse existing authenticated, no-history-write voice chat warmup after the background worker restarts. Keep all approved synthesis/native/model bytes unchanged. Validate the same clip locally before promoting any level change.
+Prepare a bounded input-only level/trim helper and synthetic tests, preserving the original gate for noise/low-confidence waveforms. Reuse existing authenticated, no-history-write voice chat warmup after the background worker restarts. The initial capture repair keeps all approved bytes unchanged. The separately qualified follow-up replaces only the exact reviewed ASR worker, freezing all synthesis/model/wake bytes and the other 31 natives. Validate the same clip locally before promoting any level change.
 
 Owner explicitly consented to one private diagnostic question in a separate offline app, local comparison, no uploads, then deletion. Diagnostic app must be fresh, lack Internet permission, record only after the owner's explicit button press, and never touch the daily app's data or execute a conversational task. The one approved recording was subsequently collected, compared locally and deleted; see the dated evidence below. No further recording is authorized or retained.
 
@@ -40,3 +40,39 @@ First updater attempt refused before backup/install because the old runtime did 
 Independent post-install check: SHA256 6c3462d4b94bd649faf80fca6cc15ffd7ac817eb361ae9d6e46ec15653f047bc; profile/auth fields preserved; reminder preference bytes identical and paused; background voice off. All 32 approved native libraries, ASR/speaking models and wake assets remain unchanged. Owner is sleeping and explicitly authorized continued work. Do not start microphone, retain another private clip or play test replies while they sleep. Live missed-question acceptance and end-to-end timing are pending, not inferred from JVM/guard tests or ASR microbenchmarks.
 
 The original three retained verified restore points remain, plus the newly verified pre-repair backup. No further old-archive deletion was performed or authorized. Independent numeric evidence: independent_post_install.json; prior report hash and trace row count recorded for fresh owner testing later.
+
+
+## 2026-12-06 — Generated-only recognition-window qualification in progress
+
+Installed capture/prewarm repair checkpoint 0e29859a73387a3d96a40fa8ee12c0506bd9b511 was pushed and live origin/main matched. Owner is asleep and authorizes continued unattended work. Broaden the diagnostic-only smaller recognition window check to 28 generated English fixtures: ordinary questions, note/reminder commands, very short stop/cancel/no, explicit negations, longer sentences, two synthetic voices and four low-amplitude variants. Use an isolated fresh offline package with microphone permission absent, no speaker/chat/tasks, same approved recognition weights/library, alternating 512/256 order and numeric-only report. Generator: scripts/generate_public_asr_fixtures.py. Daily speaking voice/model/native bytes remain unchanged. Do not infer human-accent acceptance or promote a shorter window merely because synthetic medians improve; check per-case word errors/critical commands first.
+
+
+## 2026-12-06 — Broader generated ASR result and separate candidate preparation
+
+Generated-only Motorola run completed: 28 cases/56 measured calls, warmups excluded, alternating order. Median 512-floor ASR 2.711 s vs 256-floor 1.518 s (recognition only). Both settings have eight word errors over six cases, 22 exact cases; no per-case error regression. All nine selected stop/cancel/negation cases are exact. All four quiet prepared fixtures pass the unchanged energy gate, three using bounded gain. This is not error-free recognition, human-accent acceptance or end-to-end conversation timing. Seven backend completed-turn/warmup tests also passed.
+
+First generated-only harness attempt refused a fixture checksum before model comparison; disposable packages were removed and daily APK stayed unchanged. Retry used individually checksum-verified ADB push/private copies of public synthetic fixtures and public weights, then removed the unique public staging directory and both disposable apps. No personal clip, microphone, speaker, task/chat operation or upload. Numeric reports: public_window_comparison.json, public_window_summary.json, public_window_cleanup.json; instrumentation: public_window_instrumentation.txt.
+
+Prepare canonical bridge-compatible ASR source/build instructions and a separate 256-floor candidate, using existing Whisper 1.8.5 static libraries and unchanged Small model. Default source build remains 512; 256 requires explicit build argument. Qualification must also exercise the exact production-protocol worker before considering any updater allowance. The installed daily APK remains 6c3462d4; its native guard has not been relaxed and no faster recognition worker is installed.
+
+
+## 2026-12-06 — Exact faster recognition worker qualified for guarded promotion
+
+Exact production-protocol worker completed 28 generated fixtures with 22 exact cases and eight total word errors, identical per-case error counts to the diagnostic setting. Median ASR 1.485 s; this is not live send-to-speaker timing. Canonical source/build script reproduces the NDK-stripped packaged binary byte-for-byte. Unstripped-vs-packaged hash refusal was resolved by proving the standard NDK symbol-stripped binary exactly matches the APK; no hash guard was bypassed. One successful run's host report filename was wrong, so results were not claimed until a fresh generated-only run completed and was collected. Disposable apps/public staging removed; no recording or playback.
+
+Prepared daily candidate 0f16f3c5aee9861e82b9f560a97d0572debc6a2a25b446a7bc20e3a9e8f5cd89 against installed 6c3462d4. Exact APK/native review changes only libvoice_asr.so; 31 other existing native libraries, every model-manifest byte and wake asset remain identical. Source default remains 512; explicit qualified build selects 256.
+
+Added an explicit ASR-worker-only updater allowance bound to old/new APK hashes, old/new worker hashes and unchanged model manifest. Default guard still refuses replacement. No extra/removed/other changed natives, model changes, wake changes, signer/package mismatch or combined exception is accepted. Updated receipts report one changed worker and 31 unchanged libraries rather than claiming all natives identical. All 34 updater tests passed, preserving the original 20 tests; seven backend warmup/completed-turn tests also pass. Model/synthesis bytes are not changed.
+
+Owner authorizes continued repair while asleep. Proceed only through a new verified private backup and guarded in-place installation; keep microphone/listening off, reminders paused, do not play audio. Live owner acceptance stays pending.
+
+
+## 2026-12-06 — Faster recognition repair installed and independently preserved
+
+Guarded promotion completed with a new verified full private backup and in-place install. Installed APK SHA256 `0f16f3c5aee9861e82b9f560a97d0572debc6a2a25b446a7bc20e3a9e8f5cd89`; previous capture/prewarm repair `6c3462d4b94bd649faf80fca6cc15ffd7ac817eb361ae9d6e46ec15653f047bc`. Exactly one reviewed ASR native worker changed, SHA256 `2a507ff2573cea4a81380bc8595fa458744a7a16d295e8dcd9ae63283d0e6560`; 31 other existing natives, full model manifest and wake assets identical. Source rebuild reproduces that binary. All 34 updater tests and seven backend warmup tests passed; capture qualification remains 45 JVM/three phone guard tests passed.
+
+Promotion verified private bytes unchanged immediately after install and conversation/core snapshots preserved. Independent check verified installed hash, unchanged profile/auth fields and reminder bytes, reminders paused, background voice off and RECORD_AUDIO app-op not running. Personal trace still has 49 rows and prior session report hash is unchanged: no synthetic turns were added to owner history. Evidence: fast_asr_promotion.json, fast_asr_independent_post_install.json, fast_asr_apk_review.json and asr_worker_allowance.json.
+
+Then closed only the approved foreground app normally and through the existing exact-UID controlled stop; no approved app/native processes remain. Sleep handoff evidence: sleep_handoff_state.json. No microphone, speaker, new private clip, real contact, outgoing message/call or background listening was used/enabled during unattended qualification. Disposable apps and generated public staging were removed. The three original retained verified snapshots and both new verified update backups remain; no further archive deletion.
+
+Status: implemented awaiting owner live verification. Recognition-only matched median improved 2.711 → 1.518 s, exact production-worker median 1.485 s; both settings retain eight fixture word errors/22 exact cases. Do not claim error-free recognition, live conversation latency, full-hour endurance or all-day battery. Next necessary boundary is owner-enabled foreground/background wake-and-question acceptance, fresh v2 report/capture-vs-bridge counters and new turn timings; do not start listening while the owner sleeps. Approved Sopro speaking voice remains unchanged.
