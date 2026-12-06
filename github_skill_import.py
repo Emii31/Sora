@@ -5,10 +5,15 @@ packages, or approves a skill. It converts one small JSON manifest into the
 existing pending proposal store for explicit owner review.
 """
 import json
+import base64
 from hashlib import sha256
+import os
 import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
+
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 import skill_agent
 import skill_proposals
@@ -59,7 +64,29 @@ def _read_manifest(url):
         raise GitHubImportError("GitHub skill manifest must be valid UTF-8 JSON.") from None
 
 
-def import_manifest(repository, ref, path, expected_sha256):
+def _verify_signature(content, public_key, signature):
+    if public_key is None and signature is None:
+        return False
+    if not isinstance(public_key, str) or not isinstance(signature, str):
+        raise GitHubImportError("Provide both public_key and signature for a signed manifest.")
+    try:
+        key_bytes = base64.b64decode(public_key, validate=True)
+        signature_bytes = base64.b64decode(signature, validate=True)
+    except (ValueError, base64.binascii.Error):
+        raise GitHubImportError("Signed manifest keys must be base64 encoded.") from None
+    if len(key_bytes) != 32 or len(signature_bytes) != 64:
+        raise GitHubImportError("Use an Ed25519 public key and signature.")
+    trusted = {value.strip() for value in os.environ.get("SORA_TRUSTED_GITHUB_ED25519_KEYS", "").split(",") if value.strip()}
+    if public_key not in trusted:
+        raise GitHubImportError("The signing key is not trusted on this device.")
+    try:
+        Ed25519PublicKey.from_public_bytes(key_bytes).verify(signature_bytes, content)
+    except InvalidSignature:
+        raise GitHubImportError("GitHub manifest signature verification failed.") from None
+    return True
+
+
+def import_manifest(repository, ref, path, expected_sha256, public_key=None, signature=None):
     """Fetch one declarative manifest and save it as a pending proposal."""
     url = manifest_url(repository, ref, path)
     if not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected_sha256):
@@ -68,6 +95,7 @@ def import_manifest(repository, ref, path, expected_sha256):
     actual_sha256 = sha256(content).hexdigest()
     if actual_sha256 != expected_sha256.lower():
         raise GitHubImportError("GitHub manifest digest mismatch; nothing was imported.")
+    signed = _verify_signature(content, public_key, signature)
     if not isinstance(body, dict) or set(body) != {"schema_version", "skill_id", "name", "description", "capability", "settings"}:
         raise GitHubImportError("Manifest must contain exactly the supported proposal fields.")
     try:
@@ -80,6 +108,7 @@ def import_manifest(repository, ref, path, expected_sha256):
         "proposal": proposal,
         "source": {"repository": repository, "ref": ref, "path": path, "url": url},
         "source_sha256": actual_sha256,
+        "source_signed": signed,
         "approval_changed": False,
         "execution_performed": False,
         "reply": "Imported a pending skill proposal. Review its exact digest before approving; nothing was executed.",

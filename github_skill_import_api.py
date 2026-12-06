@@ -16,9 +16,9 @@ def guard():
 @github_skill_import_bp.post("")
 def import_pending():
     body = _read_body(4096)
-    if not isinstance(body, dict) or set(body) != {"repository", "ref", "path", "sha256"}:
-        return jsonify({"error": "Supply repository, ref, path, and pinned sha256 for one JSON manifest."}), 400
+    if not isinstance(body, dict) or set(body) not in ({"repository", "ref", "path", "sha256"}, {"repository", "ref", "path", "sha256", "public_key", "signature"}):
+        return jsonify({"error": "Supply repository, ref, path, and pinned sha256; signed imports may add public_key and signature."}), 400
     try:
-        return jsonify(github_skill_import.import_manifest(body["repository"], body["ref"], body["path"], body["sha256"])), 202
+        return jsonify(github_skill_import.import_manifest(body["repository"], body["ref"], body["path"], body["sha256"], body.get("public_key"), body.get("signature"))), 202
     except github_skill_import.GitHubImportError as error:
         return jsonify({"error": str(error)}), 400

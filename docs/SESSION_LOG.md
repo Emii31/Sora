@@ -1606,3 +1606,7 @@ Added a narrow owner-only import route for one validated JSON skill manifest fro
 ## 2026-12-07 — Phase 65 digest-pinned trusted sources
 
 Required an explicit owner-supplied SHA-256 digest for GitHub manifest imports. Downloaded bytes are verified before JSON/schema acceptance; mismatches leave the proposal store unchanged. The verified digest is returned with source metadata. Focused verification: 38 passed.
+
+## 2026-12-07 — Phase 66 trusted Ed25519 signatures
+
+Added optional Ed25519 verification over exact downloaded manifest bytes. Signed imports require a preconfigured trusted public key; untrusted or invalid signatures are rejected. No automatic key enrollment or proposal approval was added. Focused verification: 40 passed.

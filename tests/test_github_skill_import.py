@@ -1,5 +1,7 @@
 import pytest
 from hashlib import sha256
+import base64
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 import github_skill_import
 
@@ -54,3 +56,26 @@ def test_import_rejects_digest_mismatch(monkeypatch):
     monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: (MANIFEST, content))
     with pytest.raises(github_skill_import.GitHubImportError, match="digest mismatch"):
         github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", "0" * 64)
+
+
+def test_import_accepts_trusted_ed25519_signature(monkeypatch):
+    content = b'{"signed": true}'
+    private = Ed25519PrivateKey.generate()
+    public_key = base64.b64encode(private.public_key().public_bytes_raw()).decode()
+    signature = base64.b64encode(private.sign(content)).decode()
+    monkeypatch.setenv("SORA_TRUSTED_GITHUB_ED25519_KEYS", public_key)
+    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: (MANIFEST, content))
+    monkeypatch.setattr(github_skill_import.skill_agent, "owner_directory", lambda: "/tmp/owner")
+    monkeypatch.setattr(github_skill_import.skill_proposals, "submit_proposal", lambda directory, body: ({"status": "pending"}, True))
+    result = github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", sha256(content).hexdigest(), public_key, signature)
+    assert result["source_signed"] is True
+
+
+def test_import_rejects_untrusted_signature(monkeypatch):
+    content = b'{}'
+    private = Ed25519PrivateKey.generate()
+    public_key = base64.b64encode(private.public_key().public_bytes_raw()).decode()
+    signature = base64.b64encode(private.sign(content)).decode()
+    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: (MANIFEST, content))
+    with pytest.raises(github_skill_import.GitHubImportError, match="not trusted"):
+        github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", sha256(content).hexdigest(), public_key, signature)

@@ -1449,3 +1449,7 @@ Focused suite: 57 passed across GitHub import, skill proposals/agent/drafting, a
 ## 2026-12-07 — Phase 65 verification
 
 Focused suite: 38 passed. Valid, malformed, missing, and mismatched SHA-256 pins were tested; digest verification occurs before persistence, and imported skills remain pending with execution and approval unchanged.
+
+## 2026-12-07 — Phase 66 verification
+
+Focused suite: 40 passed. Valid trusted signatures, invalid signatures, untrusted keys, malformed encodings, and unsigned digest-only compatibility were verified. No external repository was imported during testing.

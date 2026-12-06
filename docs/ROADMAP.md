@@ -240,3 +240,7 @@ Added a read-only, owner-authenticated importer for bounded declarative JSON man
 ## Phase 65 — digest-pinned sources (2026-12-07)
 
 GitHub manifest imports now require an explicit SHA-256 pin and verify bytes before saving a pending proposal. Next: optional signed manifests and a phone review surface.
+
+## Phase 66 — trusted Ed25519 signatures (2026-12-07)
+
+Optional Ed25519 verification is layered onto digest-pinned imports using a preconfigured device trust allowlist. Next: phone review and explicit approval UX.
