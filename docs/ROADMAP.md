@@ -252,3 +252,7 @@ Persist repository/ref/path, digest, URL, and signature status with imported pro
 ## Phase 68 — phone review bundle (2026-12-07)
 
 Added a read-only owner-authenticated review contract exposing proposal provenance, control state, and safe next actions. Next: implement the phone review UI and explicit approval controls.
+
+## Phase 69 — guarded daily promotion blocked (2026-12-07)
+
+Candidate build and identity checks passed, but promotion stopped before backup/install because approved foreground-wake runtime/AAR inputs were unavailable. Restore verified inputs before retrying; do not weaken preservation checks.

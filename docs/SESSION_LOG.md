@@ -1618,3 +1618,7 @@ Persisted verified GitHub source metadata alongside imported proposals and expos
 ## 2026-12-07 — Phase 68 phone review bundle
 
 Added a read-only owner-authenticated review endpoint returning imported proposal details, source provenance, control state, and safe next actions. The route changes no state; exact-digest approval and execution endpoints remain separate. Focused verification: 41 passed.
+
+## 2026-12-07 — Phase 69 guarded promotion blocked
+
+The connected Motorola accepted read-only identity checks. A phoneprobe candidate was rebuilt with all 32 approved native libraries, but the guarded updater stopped before backup/install because foreground-wake manifest/model assets were unavailable. No phone data or APK state changed.
