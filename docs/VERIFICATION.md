@@ -1445,3 +1445,7 @@ Focused suite: 58 passed (`test_self_improvement.py`, code engine/jobs, spoken t
 ## 2026-12-07 — Phase 64 verification
 
 Focused suite: 57 passed across GitHub import, skill proposals/agent/drafting, and self-improvement. Traversal, non-JSON/non-declarative manifests, size limits, owner authentication, pending-only persistence, and no-execution behavior were verified. External GitHub access was mocked; no repository content was imported during testing.
+
+## 2026-12-07 — Phase 65 verification
+
+Focused suite: 38 passed. Valid, malformed, missing, and mismatched SHA-256 pins were tested; digest verification occurs before persistence, and imported skills remain pending with execution and approval unchanged.

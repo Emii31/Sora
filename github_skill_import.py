@@ -5,6 +5,7 @@ packages, or approves a skill. It converts one small JSON manifest into the
 existing pending proposal store for explicit owner review.
 """
 import json
+from hashlib import sha256
 import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -38,7 +39,7 @@ def manifest_url(repository, ref, path):
     return f"https://raw.githubusercontent.com/{repository}/{ref}/{path}"
 
 
-def _read_manifest(url):
+def _read_manifest_bytes(url):
     request = Request(url, headers={"Accept": "application/json", "User-Agent": "Sora-skill-import/1"})
     try:
         with urlopen(request, timeout=_TIMEOUT) as response:
@@ -47,16 +48,26 @@ def _read_manifest(url):
         raise GitHubImportError("GitHub skill manifest could not be fetched.") from None
     if len(content) > _MAX_BYTES:
         raise GitHubImportError("GitHub skill manifest is too large.")
+    return content
+
+
+def _read_manifest(url):
+    content = _read_manifest_bytes(url)
     try:
-        return json.loads(content.decode("utf-8"))
+        return json.loads(content.decode("utf-8")), content
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise GitHubImportError("GitHub skill manifest must be valid UTF-8 JSON.") from None
 
 
-def import_manifest(repository, ref, path):
+def import_manifest(repository, ref, path, expected_sha256):
     """Fetch one declarative manifest and save it as a pending proposal."""
     url = manifest_url(repository, ref, path)
-    body = _read_manifest(url)
+    if not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected_sha256):
+        raise GitHubImportError("Supply the expected 64-character lowercase SHA-256 digest.")
+    body, content = _read_manifest(url)
+    actual_sha256 = sha256(content).hexdigest()
+    if actual_sha256 != expected_sha256.lower():
+        raise GitHubImportError("GitHub manifest digest mismatch; nothing was imported.")
     if not isinstance(body, dict) or set(body) != {"schema_version", "skill_id", "name", "description", "capability", "settings"}:
         raise GitHubImportError("Manifest must contain exactly the supported proposal fields.")
     try:
@@ -68,6 +79,7 @@ def import_manifest(repository, ref, path):
         "created": created,
         "proposal": proposal,
         "source": {"repository": repository, "ref": ref, "path": path, "url": url},
+        "source_sha256": actual_sha256,
         "approval_changed": False,
         "execution_performed": False,
         "reply": "Imported a pending skill proposal. Review its exact digest before approving; nothing was executed.",

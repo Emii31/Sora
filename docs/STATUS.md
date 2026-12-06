@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 64 trusted GitHub skill-manifest import host-verified; imports remain pending proposals and never execute or install automatically.
+- **Phase**: Phase 65 digest-pinned GitHub skill import host-verified; imports remain pending proposals and never execute or install automatically.
 - **Results**: 96 selected host tests passed and the complete Android app/test build passed. The real phone qualification passed model-generated code, automatic repair, retained regressions, failed-upgrade protection, rollback, natural coding request/deduplication, isolated JS timeout recovery, and process-restart persistence. Disposable packages/model were removed; no microphone, speaker, or owner data was changed. The last verified Phase 61 daily APK was restored after the ROM change (SHA256 ce992ab2); the new coding engine has not been promoted into it.
 - **Limitations**: Owner chooses 15 or 60 minutes; no persistent enablement/automatic renewal. A short extended-mode check does not prove a full hour, all-day battery or Sora-only energy. Reports describe the last controlled stop, may be stale after abrupt process death and require freshness checks. Reminders stay paused; singing is unimplemented. One-time owner-approved cleanup removed seven older verified archive payloads (12.67 GB), preserving the newest three planned verified snapshots, newly verified update backups, every receipt and two unrelated incomplete-attempt archives. Backup capacity is now available; no automatic future deletion is authorized.
-- **Next action**: Define signed/trusted-source policy and owner review flow before any imported skill can execute. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
+- **Next action**: Add optional signed-manifest support and a phone review surface. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
 
 ## Phase 63 — Explicit self-improvement bridge (2026-12-07)
 
@@ -13,6 +13,10 @@ Implemented and host-verified. Explicit owner phrases now submit bounded learned
 ## Phase 64 — Trusted GitHub manifest import (2026-12-07)
 
 Implemented and host-verified. Explicit owner requests can fetch one bounded JSON manifest from raw GitHub and save it as a pending proposal. Repository/ref/path validation, size limits, schema validation, owner authentication, and no-execution/no-install guarantees are enforced. 57 focused tests passed.
+
+## Phase 65 — Digest-pinned trusted sources (2026-12-07)
+
+Implemented and host-verified. GitHub imports require a valid owner-supplied SHA-256 pin and verify downloaded bytes before parsing or persistence. Digest mismatches are rejected; verified source digests are recorded. 38 focused tests passed.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

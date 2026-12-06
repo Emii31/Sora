@@ -1602,3 +1602,7 @@ Added explicit owner admission for self-improvement. Deliberate requests route b
 ## 2026-12-07 — Phase 64 trusted GitHub manifest import
 
 Added a narrow owner-only import route for one validated JSON skill manifest from raw GitHub. The response is bounded to 32 KiB, validated against the existing declarative proposal schema, and saved as pending only. No downloaded content is executed, approved, installed, or used for native/core changes. Focused verification: 57 passed; network fetches mocked.
+
+## 2026-12-07 — Phase 65 digest-pinned trusted sources
+
+Required an explicit owner-supplied SHA-256 digest for GitHub manifest imports. Downloaded bytes are verified before JSON/schema acceptance; mismatches leave the proposal store unchanged. The verified digest is returned with source metadata. Focused verification: 38 passed.

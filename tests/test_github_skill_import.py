@@ -1,4 +1,5 @@
 import pytest
+from hashlib import sha256
 
 import github_skill_import
 
@@ -24,7 +25,8 @@ def test_locator_allows_only_raw_github_manifest_paths():
 
 
 def test_import_saves_pending_proposal_without_execution(monkeypatch):
-    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: MANIFEST)
+    content = b'{"schema_version": 1}'
+    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: (MANIFEST, content))
     monkeypatch.setattr(github_skill_import.skill_agent, "owner_directory", lambda: "/tmp/owner")
     saved = []
     monkeypatch.setattr(
@@ -32,14 +34,23 @@ def test_import_saves_pending_proposal_without_execution(monkeypatch):
         "submit_proposal",
         lambda directory, body: (saved.append((directory, body)) or ({"status": "pending"}, True)),
     )
-    result = github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json")
+    result = github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", sha256(content).hexdigest())
     assert result["created"] is True
     assert result["approval_changed"] is False
     assert result["execution_performed"] is False
+    assert result["source_sha256"] == sha256(content).hexdigest()
     assert saved == [("/tmp/owner", MANIFEST)]
 
 
 def test_import_rejects_non_declarative_manifest(monkeypatch):
-    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: {"run": "python setup.py"})
+    content = b'{"run": "python setup.py"}'
+    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: ({"run": "python setup.py"}, content))
     with pytest.raises(github_skill_import.GitHubImportError, match="exactly"):
-        github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json")
+        github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", sha256(content).hexdigest())
+
+
+def test_import_rejects_digest_mismatch(monkeypatch):
+    content = b'{}'
+    monkeypatch.setattr(github_skill_import, "_read_manifest", lambda url: (MANIFEST, content))
+    with pytest.raises(github_skill_import.GitHubImportError, match="digest mismatch"):
+        github_skill_import.import_manifest("owner/repo", "main", "sora-skill.json", "0" * 64)

@@ -236,3 +236,7 @@ Host-verified bridge from deliberate owner requests to the Phase 62 coding engin
 ## Phase 64 — trusted GitHub manifest import (2026-12-07)
 
 Added a read-only, owner-authenticated importer for bounded declarative JSON manifests from raw GitHub. Imported content becomes a pending proposal only; no cloning, execution, package installation, approval, or native/core mutation occurs. Next: signed/trusted-source policy and explicit review flow.
+
+## Phase 65 — digest-pinned sources (2026-12-07)
+
+GitHub manifest imports now require an explicit SHA-256 pin and verify bytes before saving a pending proposal. Next: optional signed manifests and a phone review surface.
