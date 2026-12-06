@@ -4,6 +4,7 @@ import android.app.*;
 import android.content.*;
 import android.content.pm.PackageManager;
 import android.os.SystemClock;
+import android.util.AtomicFile;
 import android.view.*;
 import android.widget.*;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -15,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.UUID;
 import org.json.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -161,6 +163,76 @@ public final class PhoneSkillsInstrumentedTest {
                 .put("account_session_refused",true).put("digest_mismatch_refused",true).put("no_skill_execution",true)
                 .put("real_owner_data_accessed",false).put("microphone_used",false).put("speaker_used",false);
             Files.write(new File(c.getFilesDir(),"skills-client-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
+        }finally{call(client,"close",new Class<?>[]{});}
+    }
+    private Object invocation(Object review,String text,String id)throws Exception{
+        Constructor<?> ctor=type("SkillInvocation").getDeclaredConstructor(type("SkillReview"),String.class,String.class);ctor.setAccessible(true);return ctor.newInstance(review,text,id);
+    }
+    private Object store(Object client)throws Exception{
+        Constructor<?> ctor=type("SkillInvocationStore").getDeclaredConstructor(Context.class,type("LocalPhoneActionClient"));ctor.setAccessible(true);return ctor.newInstance(context(),client);
+    }
+    private Object client()throws Exception{
+        String profile=(String)stat("MiruProfileStore","activeProfileKey",new Class<?>[]{Context.class},context());
+        return stat("LocalPhoneActionClient","current",new Class<?>[]{Context.class,String.class},context(),profile);
+    }
+    @Test public void prepareRunForRestart()throws Exception{
+        String token=bootstrap().getString("token");Context c=context();Object client=client();
+        try{
+            JSONObject proposal=request("POST","/api/skill-proposals",new JSONObject().put("schema_version",1).put("skill_id","synthetic-run")
+                .put("name","Synthetic run").put("description","Synthetic execution fixture").put("capability","notes.checklist")
+                .put("settings",new JSONObject().put("heading","Packing").put("title","Synthetic run note")),token,null,201);
+            Class<?> review=type("SkillReview"),inv=type("SkillInvocation");
+            Object value=stat("LocalPhoneActionClient","skillReview",new Class<?>[]{JSONObject.class},proposal);
+            Object approved=call(client,"approveSkill",new Class<?>[]{review},value);
+            String id=UUID.randomUUID().toString();Object run=invocation(approved,"  Tea 🌸\r\nCharger\n",id),saved=store(client);
+            JSONObject preview=(JSONObject)call(client,"previewSkillInput",new Class<?>[]{inv},run);
+            assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            call(saved,"prepare",new Class<?>[]{inv},run);
+            Object restored=call(store(client),"load",new Class<?>[]{});assertEquals(id,field(field(restored,"invocation"),"requestId"));
+            Object other=invocation(approved,"Different text",UUID.randomUUID().toString());
+            try{call(saved,"prepare",new Class<?>[]{inv},other);fail("Pending run overwritten");}catch(InvocationTargetException conflict){assertTrue(conflict.getCause() instanceof IOException);}
+            JSONObject result=(JSONObject)call(client,"runSkill",new Class<?>[]{inv,String.class,String.class},run,preview.getString("markdown"),preview.getString("input_sha256"));
+            assertEquals("created",result.getString("outcome"));String note=result.getString("note_id");
+            request("PUT","/api/notes/"+note,new JSONObject().put("title","Owner edits").put("content","Keep owner edits").put("revision",1),token,null,200);
+            // Simulate a lost acknowledgement and an interrupted local write before process death.
+            assertNull(field(call(saved,"load",new Class<?>[]{}),"receipt"));
+            AtomicFile disk=(AtomicFile)field(saved,"file");try(FileOutputStream out=disk.startWrite()){out.write("interrupted".getBytes(StandardCharsets.UTF_8));out.getFD().sync();}
+            JSONObject state=new JSONObject().put("pid",android.os.Process.myPid()).put("request_id",id).put("note_id",note);
+            Files.write(new File(c.getFilesDir(),"skill-run-restart-state.json").toPath(),state.toString().getBytes(StandardCharsets.UTF_8));
+        }finally{call(client,"close",new Class<?>[]{});}
+    }
+    @Test public void afterProcessRestartReplaysWithoutDuplicate()throws Exception{
+        String token=bootstrap().getString("token");Context c=context();Object client=client();
+        try{
+            JSONObject state=new JSONObject(new String(Files.readAllBytes(new File(c.getFilesDir(),"skill-run-restart-state.json").toPath()),StandardCharsets.UTF_8));
+            assertNotEquals(state.getInt("pid"),android.os.Process.myPid());
+            Object saved=store(client),record=call(saved,"load",new Class<?>[]{}),run=field(record,"invocation");Class<?> inv=type("SkillInvocation"),review=type("SkillReview");
+            assertEquals(state.getString("request_id"),field(run,"requestId"));assertEquals("  Tea 🌸\r\nCharger\n",field(run,"input"));assertNull(field(record,"receipt"));
+            Object approved=field(run,"review");JSONObject preview=(JSONObject)call(client,"previewSkillInput",new Class<?>[]{inv},run);
+            JSONObject result=(JSONObject)call(client,"runSkill",new Class<?>[]{inv,String.class,String.class},run,preview.getString("markdown"),preview.getString("input_sha256"));
+            assertEquals("existing_note",result.getString("outcome"));assertTrue(result.getBoolean("replayed"));assertEquals(state.getString("note_id"),result.getString("note_id"));
+            JSONArray notes=request("GET","/api/notes",null,token,null,200).getJSONArray("notes");assertEquals(1,notes.length());
+            assertEquals("Keep owner edits",request("GET","/api/notes/"+state.getString("note_id"),null,token,null,200).getString("content"));
+            call(saved,"complete",new Class<?>[]{inv,JSONObject.class},run,result);
+            assertEquals("existing_note",((JSONObject)field(call(store(client),"load",new Class<?>[]{}),"receipt")).getString("outcome"));
+            call(client,"setSkillControl",new Class<?>[]{review,long.class,boolean.class},approved,0L,false);
+            try{call(client,"runSkill",new Class<?>[]{inv,String.class,String.class},run,preview.getString("markdown"),preview.getString("input_sha256"));fail("Disabled replay accepted");}
+            catch(InvocationTargetException denied){assertEquals(409,field(denied.getCause(),"status"));}
+            call(client,"setSkillControl",new Class<?>[]{review,long.class,boolean.class},approved,1L,true);
+            HttpURLConnection deletion=(HttpURLConnection)new URL(BASE+"/api/notes/"+state.getString("note_id")+"?revision=2").openConnection(java.net.Proxy.NO_PROXY);
+            try{deletion.setRequestMethod("DELETE");deletion.setRequestProperty("Authorization","Bearer "+token);deletion.setReadTimeout(5000);assertEquals(204,deletion.getResponseCode());}finally{deletion.disconnect();}
+            JSONObject deleted=(JSONObject)call(client,"runSkill",new Class<?>[]{inv,String.class,String.class},run,preview.getString("markdown"),preview.getString("input_sha256"));
+            assertEquals("note_deleted",deleted.getString("outcome"));call(saved,"complete",new Class<?>[]{inv,JSONObject.class},run,deleted);
+            assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            try{call(saved,"discard",new Class<?>[]{String.class},UUID.randomUUID().toString());fail("Different run discarded");}catch(InvocationTargetException conflict){assertTrue(conflict.getCause() instanceof IOException);}
+            c.getSharedPreferences("miru_prefs",0).edit().putString("miru_auth_token","invalidated-synthetic-run").commit();
+            try{call(saved,"load",new Class<?>[]{});fail("Old profile input exposed");}catch(InvocationTargetException denied){assertTrue(denied.getCause() instanceof IOException);}
+            JSONObject report=new JSONObject().put("exact_input_preview_no_note_effect",true).put("saved_before_execution",true).put("different_pending_run_refused",true)
+                .put("actual_process_restart",true).put("interrupted_atomic_write_recovered",true).put("same_uuid_replayed_once",true)
+                .put("owner_edits_preserved",true).put("completed_receipt_persisted",true).put("disabled_replay_refused",true)
+                .put("deleted_note_not_recreated",true).put("different_discard_refused",true).put("account_change_blocks_saved_input",true)
+                .put("real_owner_data_accessed",false).put("microphone_used",false).put("speaker_used",false);
+            Files.write(new File(c.getFilesDir(),"skills-execution-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
         }finally{call(client,"close",new Class<?>[]{});}
     }
 }

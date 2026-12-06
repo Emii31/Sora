@@ -281,3 +281,8 @@ To address the authorized reply-speed repair, permit only an explicit separately
 ## 2026-12-06 — Continue independent phone capabilities while owner acceptance waits
 
 Owner explicitly requests sequential unattended phases. Preserve Phase 55 live acceptance as pending while adding functional supported-skill controls, not a final app redesign. Keep sample preview/approval/control separate from input execution and never approve or install code automatically. Respect keyguard: locked phones refuse foreground review qualification before install; explicit synthetic client-only checks may run without UI. The existing Motorola FLAG_SECURE limitation is unchanged; requesting it is not evidence of screenshot protection.
+
+
+## 2026-12-06 — Save retry identity before any note execution
+
+Keep exact input and UUID in one app-private atomic record per local profile before network execution, with account checks and compare-before-discard. Reuse the existing server note ledger; do not silently generate new IDs after uncertain responses or overwrite owner edits. Cache only a bounded receipt and describe it as a historical result. Preview formatting is side-effect-free and separate from explicit confirmation. A warned local discard cannot claim server cancellation or undo. Do not weaken selected/disabled gates just to replay an older run.

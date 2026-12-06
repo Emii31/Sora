@@ -184,6 +184,57 @@ final class LocalPhoneActionClient {
             throw new IOException("Skill control changed");
         return value;
     }
+    JSONObject previewSkillInput(SkillInvocation value) throws Exception {
+        skill(value.review);
+        JSONObject result=requestAt("POST",value.review.path()+"/preview-input",new JSONObject().put("digest",value.review.digest).put("text",value.input));
+        if(!value.review.id.equals(text(result,"skill_id")) || value.review.version!=integer(result,"version")
+                || !value.review.digest.equals(text(result,"digest")) || !value.review.capability.equals(text(result,"capability"))
+                || !value.inputDigest().equals(text(result,"input_sha256")) || !Boolean.FALSE.equals(result.get("synthetic")))throw new IOException("Input preview changed");
+        String markdown=text(result,"markdown");if(markdown.length()>16384)throw new IOException("Preview too large");
+        JSONArray effects=result.getJSONArray("side_effects");boolean note="notes.checklist".equals(value.review.capability);
+        if((note && (effects.length()!=1 || !"personal_note.create".equals(effects.get(0)) || !value.review.title.equals(text(result,"note_title"))))
+                || (!note && effects.length()!=0))throw new IOException("Preview effects changed");
+        return result;
+    }
+    JSONObject runSkill(SkillInvocation value,String reviewedMarkdown,String reviewedInputDigest) throws Exception {
+        if(!value.inputDigest().equals(reviewedInputDigest) || reviewedMarkdown==null || reviewedMarkdown.length()>16384)throw new IOException("Review the exact input first");
+        SkillReview current=skill(value.review);if(!"approved".equals(current.status))throw new IOException("Skill is not approved");
+        boolean note="notes.checklist".equals(value.review.capability);
+        JSONObject body=new JSONObject().put("digest",value.review.digest).put("text",value.input);
+        if(note)body.put("request_id",value.requestId);
+        JSONObject result=requestAt("POST",value.review.path()+"/run",body);
+        if(!value.review.id.equals(text(result,"skill_id")) || value.review.version!=integer(result,"version")
+                || !value.review.digest.equals(text(result,"digest")) || !reviewedMarkdown.equals(text(result,"markdown")))throw new IOException("Run result changed; retain the same request");
+        JSONObject receipt=new JSONObject().put("kind",note?"note":"text").put("skill_id",value.review.id).put("version",value.review.version)
+            .put("digest",value.review.digest).put("input_sha256",reviewedInputDigest).put("markdown",reviewedMarkdown);
+        if(note){
+            String id=PhoneActionPolicy.uuid(text(result,"note_id")),outcome=text(result,"outcome");
+            Object replay=result.get("replayed");
+            if(!value.requestId.equals(text(result,"request_id")) || !(replay instanceof Boolean)
+                    || !java.util.Arrays.asList("created","existing_note","note_deleted").contains(outcome)
+                    || ("created".equals(outcome)==((Boolean)replay)))throw new IOException("Invalid note receipt");
+            if("note_deleted".equals(outcome)){if(!result.isNull("note"))throw new IOException("Deleted note receipt changed");}
+            else {
+                JSONObject saved=result.getJSONObject("note");
+                if(!id.equals(text(saved,"id")) || ("created".equals(outcome)
+                        && (!value.review.title.equals(text(saved,"title")) || !reviewedMarkdown.equals(text(saved,"content")))))throw new IOException("Saved note changed");
+            }
+            receipt.put("request_id",value.requestId).put("note_id",id).put("outcome",outcome).put("replayed",replay);
+        }
+        validateSkillReceipt(value,receipt);return receipt;
+    }
+    static void validateSkillReceipt(SkillInvocation value,JSONObject receipt)throws Exception {
+        boolean note="notes.checklist".equals(value.review.capability);
+        if(!value.review.id.equals(text(receipt,"skill_id")) || value.review.version!=integer(receipt,"version")
+                || !value.review.digest.equals(text(receipt,"digest")) || !value.inputDigest().equals(text(receipt,"input_sha256"))
+                || !(note?"note":"text").equals(text(receipt,"kind")) || text(receipt,"markdown").length()>16384)throw new IOException("Saved receipt does not match this run");
+        if(note){
+            PhoneActionPolicy.uuid(text(receipt,"note_id"));
+            if(!value.requestId.equals(text(receipt,"request_id")) || !(receipt.get("replayed") instanceof Boolean)
+                    || !java.util.Arrays.asList("created","existing_note","note_deleted").contains(text(receipt,"outcome"))
+                    || ("created".equals(text(receipt,"outcome"))==((Boolean)receipt.get("replayed"))))throw new IOException("Invalid saved note receipt");
+        }
+    }
     JSONObject reminders(int offset) throws Exception {
         if(offset<0)throw new IOException("Invalid reminder offset");
         return requestAt("GET","/api/reminders?offset="+offset,null);

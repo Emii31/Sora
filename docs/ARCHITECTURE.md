@@ -259,3 +259,8 @@ Canonical scripts/android_voice/asr_worker.cpp preserves the bridge JSON-lines p
 ## Phase 56 native skill review
 
 PhoneSkillsActivity reads existing declarative proposals through LocalPhoneActionClient, binding all HTTP operations to current local origin, profile and bearer. SkillReview validates immutable IDs/version/digest/settings. Sample preview has no note effect; approval, selected version and disable changes require explicit native confirmation and server revision/digest checks. No downloads, model calls or execution are added by this review layer. Account changes close the private view; leaving stops review. Foreground tests require an unlocked phone; separate client-only tests use a fresh synthetic app without opening an Activity.
+
+
+## Phase 57 exact-input execution
+
+Owner-only preview-input formats approved/enabled supported input without notes/run writes and returns raw UTF-8 input SHA256 plus declared effect. Native SkillInvocation binds immutable proposal, exact input and canonical UUID. App-private per-profile SkillInvocationStore atomically persists before HTTP execution and retains a bounded receipt; it is not an extra encryption layer. Existing transactional note_skill ledger remains authoritative for retry, edits, deletion and disabled/selected controls. Native UI never automatically retries/resumes; discarding a local link does not undo server work. Screen-free device qualification proves real process/AtomicFile recovery; native confirmation rendering remains pending.

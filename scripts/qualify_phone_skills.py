@@ -14,9 +14,14 @@ CHECKS = {'sample_preview_has_no_note_effect', 'cancel_does_not_approve', 'exact
           'stale_revision_refused', 'account_change_closes_view', 'no_skill_execution'}
 CLIENT_CHECKS = {'sample_preview_has_no_note_effect','exact_version_approval','selection_and_idempotent_retry',
                  'explicit_disable','stale_revision_refused','account_session_refused','digest_mismatch_refused','no_skill_execution'}
+EXECUTION_CHECKS = {'exact_input_preview_no_note_effect','saved_before_execution','different_pending_run_refused',
+                    'actual_process_restart','interrupted_atomic_write_recovered','same_uuid_replayed_once',
+                    'owner_edits_preserved','completed_receipt_persisted','disabled_replay_refused',
+                    'deleted_note_not_recreated','different_discard_refused','account_change_blocks_saved_input'}
 
 
-def qualify(apk, test_apk, aapt, raw_logs, client_only=False):
+def qualify(apk, test_apk, aapt, raw_logs, client_only=False, execution_only=False):
+    if client_only and execution_only:raise ValueError('Choose one qualification mode')
     if apk_identity(aapt, apk) != TARGET or apk_identity(aapt, test_apk) != TEST:
         raise ValueError('Use only disposable standard-package app/test APKs')
     if {TARGET, TEST} & packages():
@@ -25,7 +30,7 @@ def qualify(apk, test_apk, aapt, raw_logs, client_only=False):
                            'http://127.0.0.1:5001/api/health'], capture_output=True, timeout=6)
     if busy.returncode == 0:
         raise RuntimeError('Phone backend occupied; do not stop its owner')
-    if not client_only:
+    if not client_only and not execution_only:
         policy = adb('shell','dumpsys','window','policy')
         if not re.search(r'\bshowing=false\b',policy) or not re.search(r'\binputRestricted=false\b',policy):
             raise RuntimeError('Unlock the phone before foreground review testing; no app was installed')
@@ -43,24 +48,27 @@ def qualify(apk, test_apk, aapt, raw_logs, client_only=False):
         adb('install', test_apk, timeout=90)
         adb('shell', 'run-as', TARGET, 'mkdir', '-p', 'files')
         adb('shell', 'run-as', TARGET, 'touch', 'files/sora-skills-review-test-only')
-        method = 'clientReviewWithoutForeground' if client_only else 'reviewPreviewApprovalSelectionAndSessionRefusal'
-        adb('shell', 'umask 077; nohup am instrument -w -r -e sora_disposable_skills_test 1 '
-            '-e class com.miru.companion.PhoneSkillsInstrumentedTest#'+method+' '+TEST+
-            '/androidx.test.runner.AndroidJUnitRunner > '+log+' 2>&1 < /dev/null &')
-        end = time.monotonic()+240
-        while time.monotonic() < end:
-            result = subprocess.run(['adb', '-d', 'shell', 'cat', log], capture_output=True, text=True, timeout=8)
-            text = result.stdout+result.stderr
-            if result.returncode == 0 and ('INSTRUMENTATION_CODE:' in text or 'INSTRUMENTATION_FAILED' in text):
-                (raw_logs/'instrumentation.txt').write_text(text)
-                if 'OK (1 test)' not in text or 'FAILURES' in text:
-                    raise RuntimeError('Native skill review test failed; inspect local evidence')
-                break
-            time.sleep(.5)
-        else:
-            raise RuntimeError('Native skill review test timed out')
-        filename = 'skills-client-report.json' if client_only else 'skills-review-report.json'
-        checks = CLIENT_CHECKS if client_only else CHECKS
+        methods = ('prepareRunForRestart','afterProcessRestartReplaysWithoutDuplicate') if execution_only else (
+            'clientReviewWithoutForeground' if client_only else 'reviewPreviewApprovalSelectionAndSessionRefusal',)
+        for index,method in enumerate(methods):
+            if index:adb('shell','am','force-stop',TARGET)
+            adb('shell','rm','-f',log)
+            adb('shell', 'umask 077; nohup am instrument -w -r -e sora_disposable_skills_test 1 '
+                '-e class com.miru.companion.PhoneSkillsInstrumentedTest#'+method+' '+TEST+
+                '/androidx.test.runner.AndroidJUnitRunner > '+log+' 2>&1 < /dev/null &')
+            end = time.monotonic()+240
+            while time.monotonic() < end:
+                result = subprocess.run(['adb', '-d', 'shell', 'cat', log], capture_output=True, text=True, timeout=8)
+                text = result.stdout+result.stderr
+                if result.returncode == 0 and ('INSTRUMENTATION_CODE:' in text or 'INSTRUMENTATION_FAILED' in text):
+                    (raw_logs/(method+'.txt')).write_text(text)
+                    if 'OK (1 test)' not in text or 'FAILURES' in text:
+                        raise RuntimeError('Native skill test failed; inspect local evidence: '+method)
+                    break
+                time.sleep(.5)
+            else:raise RuntimeError('Native skill test timed out')
+        filename = 'skills-execution-report.json' if execution_only else 'skills-client-report.json' if client_only else 'skills-review-report.json'
+        checks = EXECUTION_CHECKS if execution_only else CLIENT_CHECKS if client_only else CHECKS
         report = json.loads(adb('exec-out', 'run-as', TARGET, 'cat', 'files/'+filename))
         if (set(report) != checks | {'real_owner_data_accessed', 'microphone_used', 'speaker_used'}
                 or any(report[key] is not True for key in checks)
@@ -88,16 +96,18 @@ def qualify(apk, test_apk, aapt, raw_logs, client_only=False):
     if {TARGET, TEST} & packages() or voice_fingerprint() != approved:
         raise RuntimeError('Cleanup or approved voice preservation failed')
     return {'ok': True, **report, 'disposable_apps_removed': True, 'approved_voice_apk_unchanged': True,
-            'approved_app_not_stopped': True, 'foreground_ui_tested':not client_only,'wifi_or_peer_used': False, 'apk_hashes': hashes}
+            'approved_app_not_stopped': True, 'foreground_ui_tested':not(client_only or execution_only),'wifi_or_peer_used': False, 'apk_hashes': hashes}
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('apk', 'test-apk', 'aapt', 'raw-logs', 'output'):
         parser.add_argument('--'+key, type=Path, required=True)
-    parser.add_argument('--client-only',action='store_true',help='No Activity or foreground interaction; UI verification stays pending')
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument('--client-only',action='store_true',help='No Activity or foreground interaction; UI verification stays pending')
+    modes.add_argument('--execution-only',action='store_true',help='Synthetic execution/restart with no Activity, recording or playback')
     args = parser.parse_args()
-    result = qualify(args.apk, args.test_apk, args.aapt, args.raw_logs,args.client_only)
+    result = qualify(args.apk, args.test_apk, args.aapt, args.raw_logs,args.client_only,args.execution_only)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(result, indent=2)+'\n'
     args.output.write_text(text)

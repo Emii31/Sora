@@ -1,6 +1,7 @@
 """Read and submit pending skills with the laptop owner's account."""
 
 import json
+from hashlib import sha256
 import sqlite3
 
 from flask import Blueprint, abort, g, jsonify, request
@@ -128,6 +129,31 @@ def execute_reviewed_skill(skill_id, version, body):
 def preview(skill_id, version):
     version = _version_number(version)
     return jsonify(preview_reviewed_skill(skill_id, version))
+
+
+@skill_proposals_bp.post("/<skill_id>/<version>/preview-input")
+def preview_input(skill_id, version):
+    """Format the exact owner input without executing or recording a run."""
+    body = _read_body(64 * 1024)
+    if not isinstance(body, dict) or body.keys() != {"digest", "text"}:
+        abort(400, description="Supply the approved digest and exact checklist input.")
+    try:
+        proposal = skill_proposals.read_approved_proposal(storage.get_data_dir(), skill_id, _version_number(version), body["digest"])
+        if proposal is None:
+            abort(404)
+        if proposal["capability"] not in {"text.checklist", "notes.checklist"}:
+            abort(409, description="The approved capability is unavailable.")
+        markdown = format_checklist(body["text"], proposal["settings"]["heading"])
+        input_digest = sha256(body["text"].encode("utf-8")).hexdigest()
+    except skill_proposals.ApprovalConflict as error:
+        abort(409, description=str(error))
+    except ValueError as error:
+        abort(400, description=str(error))
+    return jsonify({"skill_id": skill_id, "version": proposal["version"], "digest": proposal["digest"],
+                    "capability": proposal["capability"], "synthetic": False,
+                    "input_sha256": input_digest, "markdown": markdown,
+                    "side_effects": ["personal_note.create"] if proposal["capability"] == "notes.checklist" else [],
+                    **({"note_title": proposal["settings"]["title"]} if proposal["capability"] == "notes.checklist" else {})})
 
 
 def preview_reviewed_skill(skill_id, version):

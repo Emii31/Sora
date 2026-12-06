@@ -1342,3 +1342,26 @@ Client-only real Motorola qualification passed with no Activity, microphone, spe
 Commands: cached Gradle `-PsoraLive2d=false :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest` and final client-test compile, exit 0; 50 JVM tests passed. `PYTHONPATH=. .venv/bin/python -m pytest tests/test_phone_skills_qualification.py tests/test_skill_proposals.py tests/test_skill_chat.py tests/test_note_skill.py -q`: 50 passed. `PYTHONPATH=. .venv/bin/python -u scripts/qualify_phone_skills.py --client-only` with frozen skills-client APK/test, fixed SDK aapt, private recovery/backend_56/client_device_logs and docs/verification/backend_56/device_client.json: exit 0, one device method, eight client checks true.
 
 Evidence: docs/verification/backend_56/{jvm_results.json,python_results.txt,device_client.json}. Backups/builds/raw logs stay in recovery/backend_56 outside Git. Review-only controls have no /run route or code download. Proceed to independent Phase 57 exact-input preview and persisted execution retry identity under the owner's explicit continuation authorization; preserve pending Phase 55 live acceptance and Phase 56 foreground UI verification. Final visual design remains deferred.
+
+
+## 2026-12-06 — Phase 57 started after published Phase 56 checkpoint
+
+Phase 56 source/client checkpoint 2b6ac34 was pushed and live origin/main matched. Proceed to exact-input preview and persistent execution identity, preserving native/voice acceptance gaps. Existing server note ledger provides idempotency; native input and UUID must persist before network execution. Synthetic-only, no foreground/microphone/speaker while phone is locked. Backups: recovery/backend_57/before.
+
+
+## 2026-12-06 — Phase 57 execution implementation ready for restart qualification
+
+Added local-owner POST skill preview-input for approved/enabled supported skills. It returns exact UTF-8 input SHA256, formatted output and declared note effect without writing notes or run receipts. Ten new preview tests plus existing skill/qualifier suites: 60 passed. Native SkillInvocation preserves exact Unicode/whitespace, enforces supported input bounds and a canonical UUID; SkillInvocationStore atomically saves one account-bound app-private retry record before execution, never silently overwrites another request, and stores only a bounded receipt. This is app-private storage, not an additional encryption claim. Existing server note ledger remains authoritative.
+
+Native controls preview the actual input and formatted result before explicit run confirmation, retain the same pending request after failure/restart, and provide an explicit warned discard that does not claim to undo/cancel server work. Replayed owner-edited notes are not overwritten; deleted-note outcomes are distinguished from creation. Formatting-only skills omit the server note request_id. Account changes stop local input access; old-profile callbacks are suppressed. No automatic retry, skill download or model inference.
+
+Initial Android build/unit checks passed (54 tests). Preparing screen-free two-process device qualification with a real synthetic saved note, simulated lost acknowledgement, interrupted AtomicFile write, restart, same-UUID retry, edit/deletion preservation and disabled/account refusal. All foreground UI acceptance remains pending while the phone sleeps; no daily promotion of the new controls.
+
+
+## 2026-12-06 — Phase 57 source/execution checkpoint
+
+54 JVM and 60 Python tests passed. Real Motorola execution qualification passed two distinct processes, with synthetic notes only and no Activity, microphone, speaker or daily APK/data change. It verified: input preview has no note effect; request persisted before execution; another pending request cannot overwrite it; actual PID change; interrupted AtomicFile write recovery; original UUID returns one note; owner edits preserved; completed receipt persists; disabled replay refused; deleted note not recreated; wrong-request discard refused; changed account blocks saved input. The lost acknowledgement was simulated after an actual successful server write, not a measured real network outage.
+
+Commands: cached Gradle `-PsoraLive2d=false :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest` and final instrumentation compile, exit 0. `PYTHONPATH=. .venv/bin/python -m pytest tests/test_skill_input_preview.py tests/test_phone_skills_qualification.py tests/test_skill_proposals.py tests/test_note_skill.py tests/test_skill_chat.py -q`: 60 passed. `scripts/qualify_phone_skills.py --execution-only` with frozen skills-execution APKs, fixed aapt and recovery/backend_57/device_logs: exit 0, report docs/verification/backend_57/device_execution.json. Temporary apps/logs removed; approved installed APK unchanged.
+
+Source implementation is awaiting unlocked foreground UI acceptance and later combined daily promotion; do not label those passed. Phase 55 real voice acceptance remains pending. Proceed independently to Phase 58 supported template creation so the owner need not use API/terminal commands. No arbitrary skill/code installation or final visual redesign.

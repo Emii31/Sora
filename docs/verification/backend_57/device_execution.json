@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "exact_input_preview_no_note_effect": true,
+  "saved_before_execution": true,
+  "different_pending_run_refused": true,
+  "actual_process_restart": true,
+  "interrupted_atomic_write_recovered": true,
+  "same_uuid_replayed_once": true,
+  "owner_edits_preserved": true,
+  "completed_receipt_persisted": true,
+  "disabled_replay_refused": true,
+  "deleted_note_not_recreated": true,
+  "different_discard_refused": true,
+  "account_change_blocks_saved_input": true,
+  "real_owner_data_accessed": false,
+  "microphone_used": false,
+  "speaker_used": false,
+  "disposable_apps_removed": true,
+  "approved_voice_apk_unchanged": true,
+  "approved_app_not_stopped": true,
+  "foreground_ui_tested": false,
+  "wifi_or_peer_used": false,
+  "apk_hashes": {
+    "com.miru.companion": "3c9f043800503167130692ce706ea09f827eca76820c1808813cfed3e2383d3f",
+    "com.miru.companion.test": "017f3b62678d7f4254cea8c98fe654f0900a709ef6d87530ebf4085eee231b8f"
+  }
+}
