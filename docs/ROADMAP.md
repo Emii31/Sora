@@ -203,3 +203,13 @@ Exact-input preview and persistent native run/retry implementation passed 54 JVM
 ## Phase 58 source checkpoint (2026-12-06)
 
 Phone-supported template creation and text-only execution qualified with 58 JVM, 60 Python and actual synthetic Motorola client checks. Native form/UI/combined daily promotion remain pending while keyguard is locked. Next Phase 59 exposes bounded spoken skill listing and pending checklist preparation through completed voice turns, keeping approval/execution in explicit reviewed controls. No code installation or voice-model change.
+
+
+## Phase 59 source/backend checkpoint (2026-12-06)
+
+Bounded spoken skill listing and pending checklist preparation passed 108 Python tests, 58 JVM tests and real synthetic completed-turn HTTP/history checks on Motorola. Combined native creation/review/preview/run/receipt-reopen UI qualification now compiles but remains unexecuted while keyguard is locked. Next important milestone is that combined foreground test and guarded daily promotion, followed by owner live acceptance of the existing voice repair and skill commands. Do not substitute further model tuning or unrelated UI design for that acceptance.
+
+
+## 2026-12-06 — Phase 59 verified checkpoint
+
+Baseline 392b394: 108 Python tests and 58 JVM tests passed; actual Motorola synthetic completed-voice HTTP preparation/list/refusal/deduplication/history checks passed without audio. Owner then unlocked the phone; combined foreground review/create/preview/cancel/run/receipt-reopen test exited 0. Temporary apps removed and daily app unchanged. Standard app/test compiled, and the daily candidate built offline (4m31s) and passed default strict validation with 32 unchanged native libraries and all model/wake assets preserved, no replacement exception. No owner-data/microphone/speaker use during qualification. Secret scan clean; no deletions. Evidence: docs/verification/backend_59/. Live voice acceptance stays pending. Next Phase 60 guarded daily promotion with fresh private backup.

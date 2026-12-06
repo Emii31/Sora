@@ -1381,3 +1381,13 @@ Added a functional New checklist skill form for human name/optional heading and 
 Commands: cached Gradle `-PsoraLive2d=false :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest` exit 0; selected skill/preview/qualifier Python suite 60 passed; `scripts/qualify_phone_skills.py --creation-only` with frozen skills-creation APKs, fixed aapt and recovery/backend_58/device_logs exit 0. Evidence: docs/verification/backend_58/{jvm_results.json,python_results.txt,device_creation.json}.
 
 Foreground form/confirmation usability and combined daily promotion remain pending an unlocked phone. Continue independent Phase 59 bounded spoken skill listing/pending preparation with no approval/run through voice. This is supported checklist configuration, not arbitrary autonomous self-modifying code. Final visual design and existing live voice acceptance remain deferred.
+
+
+## 2026-12-06 — Phase 59 started
+
+Phase 58 checkpoint 392b394 was pushed and live origin/main matched. Connect only bounded spoken skill listing and pending checklist preparation, preserving explicit approval/run controls. No voice synthesis/recording test or daily-app change; use synthetic completed HTTP turns. Backups: recovery/backend_59/before.
+
+
+## 2026-12-06 — Phase 59 verified checkpoint
+
+Baseline 392b394: 108 Python tests and 58 JVM tests passed; actual Motorola synthetic completed-voice HTTP preparation/list/refusal/deduplication/history checks passed without audio. Owner then unlocked the phone; combined foreground review/create/preview/cancel/run/receipt-reopen test exited 0. Temporary apps removed and daily app unchanged. Standard app/test compiled, and the daily candidate built offline (4m31s) and passed default strict validation with 32 unchanged native libraries and all model/wake assets preserved, no replacement exception. No owner-data/microphone/speaker use during qualification. Secret scan clean; no deletions. Evidence: docs/verification/backend_59/. Live voice acceptance stays pending. Next Phase 60 guarded daily promotion with fresh private backup.

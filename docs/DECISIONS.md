@@ -286,3 +286,8 @@ Owner explicitly requests sequential unattended phases. Preserve Phase 55 live a
 ## 2026-12-06 — Save retry identity before any note execution
 
 Keep exact input and UUID in one app-private atomic record per local profile before network execution, with account checks and compare-before-discard. Reuse the existing server note ledger; do not silently generate new IDs after uncertain responses or overwrite owner edits. Cache only a bounded receipt and describe it as a historical result. Preview formatting is side-effect-free and separate from explicit confirmation. A warned local discard cannot claim server cancellation or undo. Do not weaken selected/disabled gates just to replay an older run.
+
+
+## 2026-12-06 — Voice prepares skills; explicit review retains execution authority
+
+Allow supported checklist proposal preparation and listing through completed voice turns without model inference or code installation. Canonical metadata retries reuse the same proposal. Keep approval and execution in explicit reviewed controls, preserve earlier note/phone/reminder dispatch priority and do not claim general autonomous skill learning. Prepare a combined UI qualification and daily candidate while the phone is locked; never bypass keyguard or promote unqualified controls.

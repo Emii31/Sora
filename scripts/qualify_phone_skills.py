@@ -11,7 +11,9 @@ from scripts.qualify_android_reminders import adb, packages, voice_fingerprint, 
 
 CHECKS = {'sample_preview_has_no_note_effect', 'cancel_does_not_approve', 'exact_version_approval',
           'selection_and_idempotent_retry', 'cancel_does_not_disable', 'explicit_disable',
-          'stale_revision_refused', 'account_change_closes_view', 'no_skill_execution'}
+          'stale_revision_refused', 'account_change_closes_view', 'review_did_not_execute_skill',
+          'foreground_template_created_pending','foreground_input_cancel_no_effect','foreground_reviewed_run_saved_note',
+          'foreground_saved_run_reopened','foreground_local_forget_keeps_note'}
 CLIENT_CHECKS = {'sample_preview_has_no_note_effect','exact_version_approval','selection_and_idempotent_retry',
                  'explicit_disable','stale_revision_refused','account_session_refused','digest_mismatch_refused','no_skill_execution'}
 EXECUTION_CHECKS = {'exact_input_preview_no_note_effect','saved_before_execution','different_pending_run_refused',
@@ -21,11 +23,13 @@ EXECUTION_CHECKS = {'exact_input_preview_no_note_effect','saved_before_execution
 CREATION_CHECKS = {'creation_pending_only','same_id_repeat_idempotent','changed_template_new_immutable_version',
                    'pending_run_refused','explicit_approval_required','text_preview_has_no_note_effect',
                    'text_run_saves_no_note','text_receipt_persisted','note_template_pending_without_note','account_change_prevents_creation'}
+SPOKEN_CHECKS = {'completed_voice_route_without_audio','pending_only_preparation','same_spoken_request_deduplicated',
+                 'listing_reports_pending','voice_run_refused','exact_reply_persisted_for_bridge','no_note_or_approval_effect'}
 
 
-def qualify(apk, test_apk, aapt, raw_logs, client_only=False, execution_only=False,creation_only=False):
-    screen_free=client_only or execution_only or creation_only
-    if sum((client_only,execution_only,creation_only))>1:raise ValueError('Choose one qualification mode')
+def qualify(apk, test_apk, aapt, raw_logs, client_only=False, execution_only=False,creation_only=False,spoken_only=False):
+    screen_free=client_only or execution_only or creation_only or spoken_only
+    if sum((client_only,execution_only,creation_only,spoken_only))>1:raise ValueError('Choose one qualification mode')
     if apk_identity(aapt, apk) != TARGET or apk_identity(aapt, test_apk) != TEST:
         raise ValueError('Use only disposable standard-package app/test APKs')
     if {TARGET, TEST} & packages():
@@ -52,8 +56,8 @@ def qualify(apk, test_apk, aapt, raw_logs, client_only=False, execution_only=Fal
         adb('install', test_apk, timeout=90)
         adb('shell', 'run-as', TARGET, 'mkdir', '-p', 'files')
         adb('shell', 'run-as', TARGET, 'touch', 'files/sora-skills-review-test-only')
-        methods = ('clientTemplateCreationAndTextRunWithoutForeground',) if creation_only else ('prepareRunForRestart','afterProcessRestartReplaysWithoutDuplicate') if execution_only else (
-            'clientReviewWithoutForeground' if client_only else 'reviewPreviewApprovalSelectionAndSessionRefusal',)
+        methods = ('completedSpokenSkillPreparationWithoutAudio',) if spoken_only else ('clientTemplateCreationAndTextRunWithoutForeground',) if creation_only else ('prepareRunForRestart','afterProcessRestartReplaysWithoutDuplicate') if execution_only else (
+            ('clientReviewWithoutForeground',) if client_only else ('reviewPreviewApprovalSelectionAndSessionRefusal','foregroundCreationPreviewRunAndReceiptResume'))
         for index,method in enumerate(methods):
             if index:adb('shell','am','force-stop',TARGET)
             adb('shell','rm','-f',log)
@@ -71,8 +75,8 @@ def qualify(apk, test_apk, aapt, raw_logs, client_only=False, execution_only=Fal
                     break
                 time.sleep(.5)
             else:raise RuntimeError('Native skill test timed out')
-        filename = 'skills-creation-report.json' if creation_only else 'skills-execution-report.json' if execution_only else 'skills-client-report.json' if client_only else 'skills-review-report.json'
-        checks = CREATION_CHECKS if creation_only else EXECUTION_CHECKS if execution_only else CLIENT_CHECKS if client_only else CHECKS
+        filename = 'skills-spoken-report.json' if spoken_only else 'skills-creation-report.json' if creation_only else 'skills-execution-report.json' if execution_only else 'skills-client-report.json' if client_only else 'skills-review-report.json'
+        checks = SPOKEN_CHECKS if spoken_only else CREATION_CHECKS if creation_only else EXECUTION_CHECKS if execution_only else CLIENT_CHECKS if client_only else CHECKS
         report = json.loads(adb('exec-out', 'run-as', TARGET, 'cat', 'files/'+filename))
         if (set(report) != checks | {'real_owner_data_accessed', 'microphone_used', 'speaker_used'}
                 or any(report[key] is not True for key in checks)
@@ -111,8 +115,9 @@ if __name__ == '__main__':
     modes.add_argument('--client-only',action='store_true',help='No Activity or foreground interaction; UI verification stays pending')
     modes.add_argument('--execution-only',action='store_true',help='Synthetic execution/restart with no Activity, recording or playback')
     modes.add_argument('--creation-only',action='store_true',help='Synthetic template submission/text run with no Activity or recording')
+    modes.add_argument('--spoken-only',action='store_true',help='Synthetic completed-voice HTTP preparation; no recording or playback')
     args = parser.parse_args()
-    result = qualify(args.apk, args.test_apk, args.aapt, args.raw_logs,args.client_only,args.execution_only,args.creation_only)
+    result = qualify(args.apk, args.test_apk, args.aapt, args.raw_logs,args.client_only,args.execution_only,args.creation_only,args.spoken_only)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(result, indent=2)+'\n'
     args.output.write_text(text)

@@ -269,3 +269,8 @@ Owner-only preview-input formats approved/enabled supported input without notes/
 ## Phase 58 supported phone template creation
 
 SkillTemplate constructs only text.checklist or notes.checklist metadata. PhoneSkillsActivity retains one ID per open creation form and submits through the account-bound client. Backend immutable version/digest and deduplication rules remain authoritative; creation neither approves nor executes. Returned metadata is checked and displayed for separate review. No arbitrary imported code or model-generated settings are accepted. Source/client qualification is separate from pending foreground UI acceptance and daily promotion.
+
+
+## Phase 59 completed-voice skill preparation
+
+spoken_tasks dispatches existing note/phone/reminder handlers before spoken_skills. The latter accepts bounded explicit listing and supported text/note checklist creation, with canonical account-scoped metadata deduplication. It only prepares pending proposals and persists the ordinary completed-task reply for the unchanged voice bridge. Approval/control/run remain separate native-reviewed actions; unsupported or compound execution requests are rejected. Real embedded-backend HTTP checks use synthetic text, not microphone input or voice playback.

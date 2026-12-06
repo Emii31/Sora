@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.UUID;
+import java.util.ArrayList;
 import org.json.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -268,5 +269,85 @@ public final class PhoneSkillsInstrumentedTest {
                 .put("account_change_prevents_creation",true).put("real_owner_data_accessed",false).put("microphone_used",false).put("speaker_used",false);
             Files.write(new File(c.getFilesDir(),"skills-creation-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
         }finally{call(client,"close",new Class<?>[]{});}
+    }
+    private JSONObject spoken(String token,String text)throws Exception {
+        JSONObject result=request("POST","/api/chat",new JSONObject().put("text",text).put("turn_complete",true).put("voice_reply",true),token,null,200);
+        assertTrue(result.getBoolean("voice_task"));assertEquals("skill_command",result.getString("kind"));
+        HttpURLConnection c=(HttpURLConnection)new URL(BASE+"/api/chat/history").openConnection(java.net.Proxy.NO_PROXY);
+        try{
+            c.setRequestProperty("Authorization","Bearer "+token);c.setReadTimeout(5000);assertEquals(200,c.getResponseCode());
+            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){assertTrue(out.size()+n<1048576);out.write(b,0,n);}
+                JSONArray history=new JSONArray(out.toString("UTF-8"));int found=0;
+                for(int i=0;i<history.length();i++){
+                    JSONObject row=history.getJSONObject(i);
+                    if((result.getString("msg_id")+"_reply").equals(row.optString("id"))){found++;assertEquals(result.getString("reply"),row.getString("text"));}
+                }assertEquals(1,found);
+            }
+        }finally{c.disconnect();}
+        return result;
+    }
+    @Test public void completedSpokenSkillPreparationWithoutAudio()throws Exception{
+        String token=bootstrap().getString("token");Context c=context();
+        JSONObject first=spoken(token,"Create a note checklist skill called Shopping.");assertEquals(200,first.getInt("task_status"));
+        JSONObject proposal=first.getJSONObject("proposal");assertEquals("pending",proposal.getString("status"));assertEquals("Shopping",proposal.getJSONObject("settings").getString("title"));
+        JSONObject repeated=spoken(token,"Create a note checklist skill called Shopping");assertFalse(repeated.getBoolean("created"));
+        assertEquals(proposal.getString("digest"),repeated.getJSONObject("proposal").getString("digest"));
+        assertEquals(1,request("GET","/api/skill-proposals",null,token,null,200).getJSONArray("proposals").length());
+        JSONObject listing=spoken(token,"Show my skills.");assertTrue(listing.getString("reply").contains("Shopping (pending)"));
+        JSONObject blocked=spoken(token,"Run my skill Shopping");assertEquals(400,blocked.getInt("task_status"));
+        assertEquals("pending",request("GET","/api/skill-proposals/"+proposal.getString("skill_id")+"/1",null,token,null,200).getString("status"));
+        assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+        JSONObject report=new JSONObject().put("completed_voice_route_without_audio",true).put("pending_only_preparation",true)
+            .put("same_spoken_request_deduplicated",true).put("listing_reports_pending",true).put("voice_run_refused",true)
+            .put("exact_reply_persisted_for_bridge",true).put("no_note_or_approval_effect",true)
+            .put("real_owner_data_accessed",false).put("microphone_used",false).put("speaker_used",false);
+        Files.write(new File(c.getFilesDir(),"skills-spoken-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
+    }
+    private void edits(View root,ArrayList<EditText> out){
+        if(root instanceof EditText)out.add((EditText)root);
+        if(root instanceof ViewGroup)for(int n=0;n<((ViewGroup)root).getChildCount();n++)edits(((ViewGroup)root).getChildAt(n),out);
+    }
+    private CheckBox checkbox(View root){
+        if(root instanceof CheckBox)return (CheckBox)root;
+        if(root instanceof ViewGroup)for(int n=0;n<((ViewGroup)root).getChildCount();n++){CheckBox b=checkbox(((ViewGroup)root).getChildAt(n));if(b!=null)return b;}
+        return null;
+    }
+    @Test public void foregroundCreationPreviewRunAndReceiptResume()throws Exception{
+        String token=bootstrap().getString("token");Context c=context();
+        Activity a=i.startActivitySync(new Intent().setClassName(c,"com.miru.companion.PhoneSkillsActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        AtomicReference<Activity> current=new AtomicReference<>(a);
+        try{
+            ui(()->a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+            click(a,"New checklist skill");await(()->field(a,"templateDialog")!=null && ((AlertDialog)field(a,"templateDialog")).isShowing());
+            AlertDialog template=(AlertDialog)field(a,"templateDialog");
+            ui(()->{
+                ArrayList<EditText> fields=new ArrayList<>();edits(template.getWindow().getDecorView(),fields);assertEquals(3,fields.size());
+                fields.get(0).setText("Synthetic UI packing");fields.get(1).setText("UI items");
+                CheckBox note=checkbox(template.getWindow().getDecorView());assertNotNull(note);assertFalse(note.isChecked());note.performClick();
+                fields.get(2).setText("Synthetic UI note");template.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            });
+            await(()->button(a,"Approve this version")!=null && button(a,"Approve this version").isEnabled());
+            assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            click(a,"Approve this version");confirm(a,true);click(a,"Run with my input");
+            await(()->field(a,"inputDialog")!=null && ((AlertDialog)field(a,"inputDialog")).isShowing());
+            AlertDialog input=(AlertDialog)field(a,"inputDialog");
+            ui(()->{ArrayList<EditText> fields=new ArrayList<>();edits(input.getWindow().getDecorView(),fields);assertEquals(1,fields.size());fields.get(0).setText("Tea\nCharger");input.getButton(AlertDialog.BUTTON_POSITIVE).performClick();});
+            confirm(a,false);assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            assertNull(call(field(a,"runs"),"load",new Class<?>[]{}));
+            ui(()->input.getButton(AlertDialog.BUTTON_POSITIVE).performClick());confirm(a,true);
+            await(()->button(a,"Start another run")!=null && button(a,"Start another run").isEnabled());
+            JSONArray notes=request("GET","/api/notes",null,token,null,200).getJSONArray("notes");assertEquals(1,notes.length());assertEquals("Synthetic UI note",notes.getJSONObject(0).getString("title"));
+            ui(a::finish);i.waitForIdleSync();
+            final Activity resumed=i.startActivitySync(new Intent().setClassName(c,"com.miru.companion.PhoneSkillsActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            current.set(resumed);ui(()->resumed.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+            click(resumed,"Review saved run");click(resumed,"Start another run");confirm(resumed,true);await(()->button(resumed,"New checklist skill")!=null && button(resumed,"New checklist skill").isEnabled());
+            assertEquals(1,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            JSONObject report=new JSONObject(new String(Files.readAllBytes(new File(c.getFilesDir(),"skills-review-report.json").toPath()),StandardCharsets.UTF_8));
+            report.remove("no_skill_execution");report.put("review_did_not_execute_skill",true).put("foreground_template_created_pending",true)
+                .put("foreground_input_cancel_no_effect",true).put("foreground_reviewed_run_saved_note",true)
+                .put("foreground_saved_run_reopened",true).put("foreground_local_forget_keeps_note",true);
+            Files.write(new File(c.getFilesDir(),"skills-review-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
+        }finally{ui(current.get()::finish);}
     }
 }

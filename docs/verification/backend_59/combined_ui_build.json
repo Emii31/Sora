@@ -1,0 +1,9 @@
+{
+  "build_passed": true,
+  "foreground_test_executed": true,
+  "reason": "Owner unlocked phone; both combined synthetic UI methods passed.",
+  "artifacts_sha256": {
+    "skills-combined-review-test.apk": "1a126832d3553e1dd8880cd460e4caf338070a0e253034e9df4d380dbc38254a",
+    "skills-combined-review.apk": "f73cd684b31e0fb4ac0ce039efe6ac0aace9197d7e3e03991a8e4a6b47901909"
+  }
+}

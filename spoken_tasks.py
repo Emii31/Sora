@@ -28,6 +28,9 @@ def handler_for(text):
         return unclear_note_response
     if re.match(r"set my reminder timezone\b", text.strip(), re.I):
         return spoken_timezone_response
+    from spoken_skills import recognizes as skill_request, response as skill_response
+    if skill_request(text):
+        return skill_response
     return None
 
 

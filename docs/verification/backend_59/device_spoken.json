@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "completed_voice_route_without_audio": true,
+  "pending_only_preparation": true,
+  "same_spoken_request_deduplicated": true,
+  "listing_reports_pending": true,
+  "voice_run_refused": true,
+  "exact_reply_persisted_for_bridge": true,
+  "no_note_or_approval_effect": true,
+  "real_owner_data_accessed": false,
+  "microphone_used": false,
+  "speaker_used": false,
+  "disposable_apps_removed": true,
+  "approved_voice_apk_unchanged": true,
+  "approved_app_not_stopped": true,
+  "foreground_ui_tested": false,
+  "wifi_or_peer_used": false,
+  "apk_hashes": {
+    "com.miru.companion": "f73cd684b31e0fb4ac0ce039efe6ac0aace9197d7e3e03991a8e4a6b47901909",
+    "com.miru.companion.test": "98126d5bc90db57b63e7522e3be616b4f1cc288c3c1155ad7086f0ba85f3357c"
+  }
+}
