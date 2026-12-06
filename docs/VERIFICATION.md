@@ -1465,3 +1465,10 @@ Focused suite: 41 passed. The review bundle exposes provenance and safe actions 
 ## 2026-12-07 — Phase 69 verification
 
 Read-only ADB checks passed. Candidate identity and native-library preservation were checked. Guarded promotion rejected the candidate before backup/install due to missing approved foreground-wake assets; no phone mutation occurred.
+## 2026-12-07 — Phase 70 verification
+
+- Focused provider tests: 4/4 passed (`tests/test_phone_local_provider.py`).
+- Android build: `:app:assembleDebug` succeeded offline; package `com.miru.companion.phoneprobe`, versionCode 7/versionName 1.3.0.
+- APK SHA-256: `94958ccda220247d89a17319d5c8d8c4a425fcb7f51d05e7feb6f424b5d5bd1a`.
+- Native/wake asset checks: arm64 voice libraries, Vosk, ONNX Runtime, and `custom-wake` assets are present.
+- Phone installation, qwen.gguf import, and live Chat/Memory verification remain pending; no phone state was changed.

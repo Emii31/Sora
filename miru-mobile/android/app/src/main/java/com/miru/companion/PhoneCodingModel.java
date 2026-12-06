@@ -1,6 +1,7 @@
 package com.miru.companion;
 
 import android.content.Context;
+import android.net.Uri;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.*;
@@ -16,6 +17,32 @@ public final class PhoneCodingModel {
     private static String address, key, alias;
     private PhoneCodingModel() {}
     public static synchronized void initialize(Context c) { context = c.getApplicationContext(); }
+
+    public static synchronized boolean hasModel() {
+        return context != null && new File(context.getFilesDir(), "debug-voice/qwen.gguf").isFile();
+    }
+
+    public static synchronized void importModel(Uri uri) throws Exception {
+        if (context == null || uri == null) throw new IOException("Phone model storage is unavailable");
+        File directory = new File(context.getFilesDir(), "debug-voice");
+        if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create phone model storage");
+        File temporary = new File(directory, "qwen.gguf.partial");
+        File target = new File(directory, "qwen.gguf");
+        long total = 0;
+        try (InputStream input = context.getContentResolver().openInputStream(uri);
+             FileOutputStream output = new FileOutputStream(temporary)) {
+            if (input == null) throw new IOException("Selected model could not be opened");
+            byte[] buffer = new byte[1024 * 1024]; int count;
+            while ((count = input.read(buffer)) != -1) {
+                total += count;
+                if (total > 2_000_000_000L) throw new IOException("Phone model is larger than 2 GB");
+                output.write(buffer, 0, count);
+            }
+            output.getFD().sync();
+        } catch (Exception error) { temporary.delete(); throw error; }
+        if (total < 100_000_000L) { temporary.delete(); throw new IOException("Selected file is not a valid local model"); }
+        if (!temporary.renameTo(target)) { temporary.delete(); throw new IOException("Could not finalize phone model import"); }
+    }
 
     public static synchronized String connection() throws Exception {
         if (context == null) throw new IOException("Coding model is not initialized");

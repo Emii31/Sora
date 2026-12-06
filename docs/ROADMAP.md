@@ -256,3 +256,7 @@ Added a read-only owner-authenticated review contract exposing proposal provenan
 ## Phase 69 — guarded daily promotion blocked (2026-12-07)
 
 Candidate build and identity checks passed, but promotion stopped before backup/install because approved foreground-wake runtime/AAR inputs were unavailable. Restore verified inputs before retrying; do not weaken preservation checks.
+
+## Phase 70 — phone-local Qwen provider (2026-12-07)
+
+Added an Android file-picker import for `qwen.gguf` and a loopback-only provider bridge that binds the running phone-local model to normal Chat and Memory tiers. Host verification and APK compilation passed; phone installation/import/live Chat verification are the next bounded acceptance step.

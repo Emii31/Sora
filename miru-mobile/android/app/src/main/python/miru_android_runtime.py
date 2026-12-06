@@ -327,6 +327,31 @@ def start(files_dir: str, port: int = 5001, client_secret: str = "") -> str:
         return json.dumps(payload, ensure_ascii=True, sort_keys=True)
 
 
+def configure_phone_local_provider(connection_json: str) -> str:
+    """Bind the imported phone-local Qwen endpoint to Chat and Memory."""
+    import json as _json
+    from urllib.parse import urlparse
+    import ai_config
+    try:
+        connection = _json.loads(str(connection_json))
+        host = str(connection["host"]); key = str(connection["api_key"]); model = str(connection["model"])
+    except (KeyError, TypeError, ValueError, _json.JSONDecodeError):
+        raise RuntimeError("Phone-local model connection is invalid")
+    parsed = urlparse(host)
+    if (parsed.scheme != "http" or parsed.hostname != "127.0.0.1" or
+            parsed.port is None or parsed.path.rstrip("/") != "/v1" or
+            not key or not model):
+        raise RuntimeError("Phone-local model must use an authenticated loopback endpoint")
+    result = ai_config.update_shared_config({"host": host, "api_key": key})
+    if not result.get("ok"):
+        raise RuntimeError(result.get("error") or "Could not configure phone-local model")
+    for tier in ("chat", "memory"):
+        tier_result = ai_config.update_tier_config(tier, {"model": model})
+        if not tier_result.get("ok"):
+            raise RuntimeError(tier_result.get("error") or ("Could not configure " + tier))
+    return json.dumps({"ok": True, "host": host, "model": model}, sort_keys=True)
+
+
 def get_state() -> str:
     with _runtime_lock:
         running = bool(_http_thread and _http_thread.is_alive())

@@ -100,6 +100,14 @@ final class MiruPythonRuntime {
         return launchUrl;
     }
 
+    static String configurePhoneLocalModel() throws Exception {
+        String connection = PhoneCodingModel.connection();
+        if (!Python.isStarted()) throw new IllegalStateException("Embedded Python backend is not ready");
+        PyObject module = Python.getInstance().getModule("miru_android_runtime");
+        module.callAttr("configure_phone_local_provider", connection);
+        return connection;
+    }
+
     static void clearClientSession() {
         if (!Python.isStarted()) return;
         try {

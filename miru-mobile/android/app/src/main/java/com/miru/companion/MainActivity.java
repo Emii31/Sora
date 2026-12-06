@@ -3,6 +3,7 @@ package com.miru.companion;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.app.WallpaperInfo;
 import android.app.WallpaperManager;
 import android.content.ComponentName;
@@ -28,6 +29,7 @@ public class MainActivity extends BridgeActivity {
     private static final String TAG_CAPTURE = "MiruScreenCapture";
     private static final int REQUEST_MEDIA_PROJECTION = 9999;
     private static final int REQUEST_NOTIFICATION_PERMISSION = 9998;
+    private static final int REQUEST_PHONE_MODEL = 9997;
 
     // Screen capture pending params (set before startActivityForResult)
     private String pendingServerUrl;
@@ -39,6 +41,7 @@ public class MainActivity extends BridgeActivity {
     // Prevent multiple concurrent MediaProjection permission requests
     private boolean pendingProjectionRequest = false;
     private boolean contactSelectionPending = false;
+    private boolean phoneModelImportPending = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -215,7 +218,36 @@ public class MainActivity extends BridgeActivity {
             }
             return;
         }
+        if (requestCode == REQUEST_PHONE_MODEL) {
+            phoneModelImportPending = false;
+            if (resultCode == Activity.RESULT_OK && data != null && data.getData() != null) {
+                Uri selected = data.getData();
+                new Thread(() -> {
+                    try {
+                        try {
+                            getContentResolver().takePersistableUriPermission(selected, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        } catch (SecurityException ignored) {
+                            // Some document providers grant a one-shot read URI only; the import is still safe.
+                        }
+                        PhoneCodingModel.importModel(selected);
+                        MiruPythonRuntime.configurePhoneLocalModel();
+                        notifyPhoneModelResult(true, "Phone-local Qwen model imported and configured");
+                    } catch (Throwable error) {
+                        notifyPhoneModelResult(false, error.getMessage() == null ? "Phone model import failed" : error.getMessage());
+                    }
+                }, "SoraPhoneModelImport").start();
+            } else notifyPhoneModelResult(false, "Phone model import cancelled");
+            return;
+        }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    private void notifyPhoneModelResult(boolean ok, String message) {
+        runOnUiThread(() -> {
+            WebView view = getBridge().getWebView();
+            if (view != null) view.evaluateJavascript("if(window._onPhoneLocalModelImported)window._onPhoneLocalModelImported(" +
+                    (ok ? "true" : "false") + "," + org.json.JSONObject.quote(message) + ");", null);
+        });
     }
 
     private SharedPreferences getPrefs() {
@@ -458,6 +490,18 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean usesEmbeddedBackend() {
             return true;
+        }
+
+        @JavascriptInterface
+        public boolean hasPhoneLocalModel() { return PhoneCodingModel.hasModel(); }
+
+        @JavascriptInterface
+        public void importPhoneLocalModel() {
+            if (phoneModelImportPending) return;
+            phoneModelImportPending = true;
+            Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("application/octet-stream")
+                    .addCategory(Intent.CATEGORY_OPENABLE).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(picker, REQUEST_PHONE_MODEL);
         }
 
         @JavascriptInterface

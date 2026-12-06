@@ -1172,6 +1172,7 @@ body[data-view="api-setup"] .note {
       </div>
       <div class="message" id="apiSetupMsg" style="margin-top:14px"></div>
       <div class="inline-actions" style="margin-top:16px">
+        <button class="btn secondary" id="phoneLocalModelBtn" type="button" onclick="importPhoneLocalModel()" style="display:none">Use Phone-Local Qwen</button>
         <button class="btn" id="apiSetupSaveBtn" type="button" onclick="saveApiSetupAndEnter()">Save, Test and Enter Sora</button>
       </div>
     </div>
@@ -1278,6 +1279,7 @@ body[data-view="api-setup"] .note {
   var selfBusy = false;
   var apiSetupBusy = false;
   var apiSetupState = null;
+  var phoneLocalModelBtn = document.getElementById('phoneLocalModelBtn');
   var selfCurrentInvitationCode = '';
   var selfRetryJobId = '';
   var selfHealthRetryJobId = '';
@@ -1400,8 +1402,27 @@ body[data-view="api-setup"] .note {
       return;
     }
     setApiSetupMessage('', false);
+    if (phoneLocalModelBtn && isAndroidClient && window.MiruAndroid && MiruAndroid.importPhoneLocalModel) {
+      phoneLocalModelBtn.style.display = '';
+    }
     showView('api-setup');
   }
+
+  window._onPhoneLocalModelImported = async function(ok, message) {
+    setApiSetupMessage(message || (ok ? 'Phone-local model ready.' : 'Phone-local model import failed.'), ok);
+    if (ok) {
+      try { await enterMiruFromApiSetup('phone_local'); }
+      catch (error) { setApiSetupMessage(error.message || 'Could not finish local setup.', false); }
+    }
+  };
+
+  window.importPhoneLocalModel = function() {
+    if (!window.MiruAndroid || !MiruAndroid.importPhoneLocalModel) {
+      setApiSetupMessage('Phone-local model import is available only in the Android app.', false); return;
+    }
+    setApiSetupMessage('Choose qwen.gguf from your phone files…', true);
+    MiruAndroid.importPhoneLocalModel();
+  };
 
   function apiSetupValue(id) {
     var el = document.getElementById(id);

@@ -1622,3 +1622,6 @@ Added a read-only owner-authenticated review endpoint returning imported proposa
 ## 2026-12-07 — Phase 69 guarded promotion blocked
 
 The connected Motorola accepted read-only identity checks. A phoneprobe candidate was rebuilt with all 32 approved native libraries, but the guarded updater stopped before backup/install because foreground-wake manifest/model assets were unavailable. No phone data or APK state changed.
+## 2026-12-07 — Phase 70 phone-local Qwen provider
+
+Added a bounded Android model import path for `qwen.gguf`, configured the existing local OpenAI-compatible phone endpoint for Chat and Memory, and exposed an Android-only API setup action. Added loopback/credential validation and focused host tests. A fresh phoneprobe APK compiled with approved native and wake assets; no phone installation or model import was performed in this host slice.
