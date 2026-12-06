@@ -198,3 +198,8 @@ Owner asks to proceed through phases while asleep. Retain Phase 55 as implemente
 ## Phase 57 source checkpoint (2026-12-06)
 
 Exact-input preview and persistent native run/retry implementation passed 54 JVM, 60 Python and two actual Motorola process cases, including interrupted AtomicFile recovery and edited/deleted-note protection. UI confirmation/combined promotion remain pending an unlocked phone. Next Phase 58 adds supported pending-template creation on the phone, avoiding terminal/API work for the owner; preserve explicit approval/execution and pending acceptance boundaries.
+
+
+## Phase 58 source checkpoint (2026-12-06)
+
+Phone-supported template creation and text-only execution qualified with 58 JVM, 60 Python and actual synthetic Motorola client checks. Native form/UI/combined daily promotion remain pending while keyguard is locked. Next Phase 59 exposes bounded spoken skill listing and pending checklist preparation through completed voice turns, keeping approval/execution in explicit reviewed controls. No code installation or voice-model change.

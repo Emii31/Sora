@@ -22,7 +22,7 @@ public final class PhoneSkillsActivity extends Activity {
     private boolean closed,foreground,backendReady,busy;
     private String lastFailure="";
     private long generation;
-    private AlertDialog confirmation,previewDialog,inputDialog;
+    private AlertDialog confirmation,previewDialog,inputDialog,templateDialog;
     private final SharedPreferences.OnSharedPreferenceChangeListener accountListener=(p,k)->runOnUiThread(()->{
         if(client!=null && !client.active()){content.removeAllViews();finish();}
     });
@@ -72,7 +72,7 @@ public final class PhoneSkillsActivity extends Activity {
         });
     }
     @Override public void onResume(){super.onResume();foreground=true;if(backendReady && !busy)page(0);}
-    @Override public void onPause(){foreground=false;if(confirmation!=null)confirmation.dismiss();if(previewDialog!=null)previewDialog.dismiss();if(inputDialog!=null)inputDialog.dismiss();super.onPause();}
+    @Override public void onPause(){foreground=false;if(confirmation!=null)confirmation.dismiss();if(previewDialog!=null)previewDialog.dismiss();if(inputDialog!=null)inputDialog.dismiss();if(templateDialog!=null)templateDialog.dismiss();super.onPause();}
     @Override public void onStop(){super.onStop();finish();}
     private void page(int offset){work(()->{
         JSONObject result=client.skills(offset);JSONArray rows=result.getJSONArray("proposals");
@@ -86,6 +86,7 @@ public final class PhoneSkillsActivity extends Activity {
     },loaded->{
         JSONObject result=(JSONObject)loaded[0];SkillInvocationStore.Record saved=(SkillInvocationStore.Record)loaded[1];
         clear();label("Supported skills: checklist text and personal checklist notes. Approval does not run a skill or install code.");
+        button("New checklist skill",this::newTemplate);
         if(saved!=null)button("Review saved run",()->savedRun(saved));
         try{JSONArray rows=result.getJSONArray("proposals");
             if(rows.length()==0)label("No skill proposals yet. Skills must be drafted before they can be reviewed here.");
@@ -97,6 +98,25 @@ public final class PhoneSkillsActivity extends Activity {
         }catch(Exception invalid){status.setText("Invalid skill list. Close and reopen.");}
         if(offset>0)button("First page",()->page(0));button("Refresh",()->page(offset));button("Close",this::finish);
     });}
+    private void newTemplate(){
+        if(!active() || !foreground || busy)return;
+        String id="skill-"+java.util.UUID.randomUUID();
+        LinearLayout form=new LinearLayout(this);form.setOrientation(LinearLayout.VERTICAL);form.setPadding(24,0,24,0);
+        EditText name=new EditText(this);name.setHint("Skill name, for example Packing list");form.addView(name);
+        EditText heading=new EditText(this);heading.setHint("Checklist heading (optional)");form.addView(heading);
+        CheckBox note=new CheckBox(this);note.setText("Save a personal note when explicitly run");form.addView(note);
+        EditText title=new EditText(this);title.setHint("Note title (required for note skills)");title.setEnabled(false);form.addView(title);
+        note.setOnCheckedChangeListener((b,checked)->title.setEnabled(checked));
+        templateDialog=new AlertDialog.Builder(this).setTitle("New supported skill").setView(form)
+            .setMessage("Creates a pending proposal. Review and approval are separate; nothing runs now.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Create proposal",null).create();
+        templateDialog.setOnShowListener(d->{Button create=templateDialog.getButton(AlertDialog.BUTTON_POSITIVE);create.setFilterTouchesWhenObscured(true);
+            create.setOnClickListener(v->{if(!active() || !foreground || busy)return;
+                try{SkillTemplate draft=new SkillTemplate(id,name.getText().toString(),heading.getText().toString(),title.getText().toString(),note.isChecked());
+                    work(()->client.submitSkill(draft),saved->{templateDialog.dismiss();detail(saved);},error->name.setError("Creation may have completed. Refresh skills before retrying; this form keeps the same proposal identity."));
+                }catch(IllegalArgumentException invalid){name.setError("Use a name up to 80 characters, a heading up to 80, and a note title up to 120 when enabled.");}
+            });});templateDialog.show();
+    }
     private void detail(SkillReview reviewed){work(()->{
         SkillReview current=client.skill(reviewed);JSONObject control=client.skillControl(current);
         return new Object[]{current,control};
@@ -170,6 +190,7 @@ public final class PhoneSkillsActivity extends Activity {
         closed=true;generation++;if(confirmation!=null)confirmation.dismiss();
         if(previewDialog!=null)previewDialog.dismiss();
         if(inputDialog!=null)inputDialog.dismiss();
+        if(templateDialog!=null)templateDialog.dismiss();
         MiruProfileStore.globals(this).unregisterOnSharedPreferenceChangeListener(accountListener);
         if(client!=null)client.close();worker.shutdownNow();super.onDestroy();
     }

@@ -148,6 +148,15 @@ final class LocalPhoneActionClient {
         if(offset<0)throw new IOException("Invalid skill offset");
         return requestAt("GET","/api/skill-proposals?offset="+offset,null);
     }
+    SkillReview submitSkill(SkillTemplate template) throws Exception {
+        SkillReview d=template.definition;JSONObject settings=new JSONObject().put("heading",d.heading);
+        if("notes.checklist".equals(d.capability))settings.put("title",d.title);
+        JSONObject body=new JSONObject().put("schema_version",1).put("skill_id",d.id).put("name",d.name)
+            .put("description",d.description).put("capability",d.capability).put("settings",settings);
+        SkillReview saved=skillReview(requestAt("POST","/api/skill-proposals",body));
+        if(!template.matches(saved))throw new IOException("Proposal differs; reload skills before retrying");
+        return saved;
+    }
     SkillReview skill(SkillReview reviewed) throws Exception {
         SkillReview value=skillReview(requestAt("GET",reviewed.path(),null));
         if(!reviewed.samePayload(value))throw new IOException("Skill changed; review again");
@@ -263,7 +272,8 @@ final class LocalPhoneActionClient {
         return requestAt(method,"/api/memory-sync/"+route,body,8*1024*1024);
     }
     static boolean acceptsStatus(String method,String path,int status) {
-        return status==200 || (status==201 && "POST".equals(method) && "/api/local-contacts".equals(path));
+        return status==200 || (status==201 && "POST".equals(method)
+            && ("/api/local-contacts".equals(path) || "/api/skill-proposals".equals(path)));
     }
     private JSONObject requestAt(String method, String path, JSONObject body) throws Exception {
         return requestAt(method,path,body,1048576);

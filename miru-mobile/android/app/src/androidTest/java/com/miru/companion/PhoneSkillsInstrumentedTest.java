@@ -235,4 +235,38 @@ public final class PhoneSkillsInstrumentedTest {
             Files.write(new File(c.getFilesDir(),"skills-execution-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
         }finally{call(client,"close",new Class<?>[]{});}
     }
+    @Test public void clientTemplateCreationAndTextRunWithoutForeground()throws Exception{
+        String token=bootstrap().getString("token");Context c=context();Object client=client();
+        try{
+            Class<?> template=type("SkillTemplate"),review=type("SkillReview"),inv=type("SkillInvocation");
+            Constructor<?> ctor=template.getDeclaredConstructor(String.class,String.class,String.class,String.class,boolean.class);ctor.setAccessible(true);
+            Object draft=ctor.newInstance("synthetic-template","  Synthetic packing  ","  Travel  ","Ignored note title",false);
+            Object first=call(client,"submitSkill",new Class<?>[]{template},draft);assertEquals("pending",field(first,"status"));assertEquals(1L,field(first,"version"));
+            Object repeated=call(client,"submitSkill",new Class<?>[]{template},draft);assertEquals(field(first,"digest"),field(repeated,"digest"));assertEquals(1L,field(repeated,"version"));
+            try{invocation(first,"Tea",UUID.randomUUID().toString());fail("Pending run accepted");}catch(InvocationTargetException denied){assertTrue(denied.getCause() instanceof IllegalArgumentException);}
+            Object changed=ctor.newInstance("synthetic-template","Synthetic packing","Updated heading","",false);
+            Object second=call(client,"submitSkill",new Class<?>[]{template},changed);assertEquals(2L,field(second,"version"));assertEquals("pending",field(second,"status"));
+            assertEquals("Travel",request("GET","/api/skill-proposals/synthetic-template/1",null,token,null,200).getJSONObject("settings").getString("heading"));
+            assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            Object approved=call(client,"approveSkill",new Class<?>[]{review},second);
+            Object run=invocation(approved,"Charger\nTea",UUID.randomUUID().toString()),saved=store(client);
+            JSONObject preview=(JSONObject)call(client,"previewSkillInput",new Class<?>[]{inv},run);assertEquals(0,preview.getJSONArray("side_effects").length());
+            call(saved,"prepare",new Class<?>[]{inv},run);
+            JSONObject result=(JSONObject)call(client,"runSkill",new Class<?>[]{inv,String.class,String.class},run,preview.getString("markdown"),preview.getString("input_sha256"));
+            assertEquals("text",result.getString("kind"));assertFalse(result.has("note_id"));assertFalse(result.has("request_id"));
+            call(saved,"complete",new Class<?>[]{inv,JSONObject.class},run,result);
+            assertEquals("text",((JSONObject)field(call(store(client),"load",new Class<?>[]{}),"receipt")).getString("kind"));
+            Object noteDraft=ctor.newInstance("synthetic-note-template","Note template","","Reusable note",true);
+            Object note=call(client,"submitSkill",new Class<?>[]{template},noteDraft);
+            assertEquals("pending",field(note,"status"));assertEquals("notes.checklist",field(note,"capability"));assertEquals("Reusable note",field(note,"title"));
+            assertEquals(0,request("GET","/api/notes",null,token,null,200).getJSONArray("notes").length());
+            c.getSharedPreferences("miru_prefs",0).edit().putString("miru_auth_token","invalidated-template-session").commit();
+            try{call(client,"submitSkill",new Class<?>[]{template},noteDraft);fail("Ended session submitted");}catch(InvocationTargetException denied){assertTrue(denied.getCause() instanceof IOException);}
+            JSONObject report=new JSONObject().put("creation_pending_only",true).put("same_id_repeat_idempotent",true).put("changed_template_new_immutable_version",true)
+                .put("pending_run_refused",true).put("explicit_approval_required",true).put("text_preview_has_no_note_effect",true)
+                .put("text_run_saves_no_note",true).put("text_receipt_persisted",true).put("note_template_pending_without_note",true)
+                .put("account_change_prevents_creation",true).put("real_owner_data_accessed",false).put("microphone_used",false).put("speaker_used",false);
+            Files.write(new File(c.getFilesDir(),"skills-creation-report.json").toPath(),report.toString().getBytes(StandardCharsets.UTF_8));
+        }finally{call(client,"close",new Class<?>[]{});}
+    }
 }

@@ -264,3 +264,8 @@ PhoneSkillsActivity reads existing declarative proposals through LocalPhoneActio
 ## Phase 57 exact-input execution
 
 Owner-only preview-input formats approved/enabled supported input without notes/run writes and returns raw UTF-8 input SHA256 plus declared effect. Native SkillInvocation binds immutable proposal, exact input and canonical UUID. App-private per-profile SkillInvocationStore atomically persists before HTTP execution and retains a bounded receipt; it is not an extra encryption layer. Existing transactional note_skill ledger remains authoritative for retry, edits, deletion and disabled/selected controls. Native UI never automatically retries/resumes; discarding a local link does not undo server work. Screen-free device qualification proves real process/AtomicFile recovery; native confirmation rendering remains pending.
+
+
+## Phase 58 supported phone template creation
+
+SkillTemplate constructs only text.checklist or notes.checklist metadata. PhoneSkillsActivity retains one ID per open creation form and submits through the account-bound client. Backend immutable version/digest and deduplication rules remain authoritative; creation neither approves nor executes. Returned metadata is checked and displayed for separate review. No arbitrary imported code or model-generated settings are accepted. Source/client qualification is separate from pending foreground UI acceptance and daily promotion.
