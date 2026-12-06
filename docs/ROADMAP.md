@@ -248,3 +248,7 @@ Optional Ed25519 verification is layered onto digest-pinned imports using a prec
 ## Phase 67 — phone-reviewable provenance (2026-12-07)
 
 Persist repository/ref/path, digest, URL, and signature status with imported proposals so the phone can show exactly what will be reviewed. Next: explicit phone approval UX.
+
+## Phase 68 — phone review bundle (2026-12-07)
+
+Added a read-only owner-authenticated review contract exposing proposal provenance, control state, and safe next actions. Next: implement the phone review UI and explicit approval controls.

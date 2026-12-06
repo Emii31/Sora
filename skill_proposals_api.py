@@ -62,6 +62,14 @@ def list_all():
     return jsonify(skill_proposals.list_proposals(storage.get_data_dir(), int(offset)))
 
 
+@skill_proposals_bp.get("/review")
+def review_all():
+    offset = request.args.get("offset", "0")
+    if not offset.isascii() or not offset.isdecimal() or len(offset) > 9:
+        abort(400, description="Use a nonnegative numeric offset.")
+    return jsonify(skill_proposals.review_page(storage.get_data_dir(), int(offset)))
+
+
 def _version_number(version):
     if not version.isascii() or not version.isdecimal() or len(version) > 19:
         abort(404)

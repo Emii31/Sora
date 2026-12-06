@@ -163,6 +163,25 @@ def list_proposals(account_dir, offset):
         }
 
 
+def review_page(account_dir, offset):
+    """Return a phone-ready review bundle without changing any state."""
+    page = list_proposals(account_dir, offset)
+    for proposal in page["proposals"]:
+        control = read_skill_control(account_dir, proposal["skill_id"])
+        actions = ["inspect"]
+        if proposal["status"] == "pending":
+            actions.append("approve")
+        if proposal["status"] == "approved":
+            actions.extend(["disable", "run"])
+        proposal["review"] = {
+            "actions": actions,
+            "control": control,
+            "requires_digest": True,
+            "execution_performed": False,
+        }
+    return page
+
+
 def read_proposal(account_dir, skill_id, version):
     with _database(account_dir) as conn:
         row = _find_version(conn, skill_id, version)
