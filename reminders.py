@@ -164,6 +164,45 @@ class ReminderStore:
                 FROM reminders WHERE state IN ('scheduled','leased')""").fetchone()[0]
         return {"wake_at": value}
 
+    def spoken_list(self):
+        """Bounded upcoming/overdue schedules, excluding finished history."""
+        with self.db() as conn:
+            rows = conn.execute("""SELECT * FROM reminders WHERE state IN ('scheduled','leased')
+                ORDER BY due_at,id LIMIT 6""").fetchall()
+            return {"reminders": [public(row) for row in rows[:5]], "has_more": len(rows) > 5}
+
+    def _find_title(self, conn, title):
+        if not isinstance(title, str) or not 1 <= len(title.strip()) <= 240 or not title.isprintable():
+            raise ReminderError("Use a reminder title with 1 to 240 printable characters")
+        title = title.strip()
+        # Either utterance may acquire terminal ASR punctuation. Refuse all collisions.
+        canonical = title.rstrip('.!? ')
+        if not canonical:
+            raise ReminderError("Use words in the reminder title; review punctuation-only titles in Reminders")
+        rows = conn.execute("SELECT * FROM reminders WHERE rtrim(title, '.!? ') COLLATE NOCASE = ? LIMIT 2",
+                            (canonical,)).fetchall()
+        if not rows:
+            raise ReminderError("No reminder matches that exact title. Nothing was changed.", 404)
+        if len(rows) != 1:
+            raise ReminderError("More than one reminder matches. Use Reminders to choose the exact one; nothing was changed.", 409)
+        return rows[0]
+
+    def read_title(self, title):
+        with self.db() as conn:
+            return public(self._find_title(conn, title))
+
+    def cancel_title(self, title):
+        # Selection and state change share BEGIN IMMEDIATE: no lookup/update race.
+        with self.db() as conn:
+            row = self._find_title(conn, title)
+            if row['state'] == 'cancelled':
+                return public(row)
+            self._editable(conn, row['id'], row['revision'])
+            self._cancel(conn, row['id'])
+            result = public(self._find(conn, row['id']))
+        _notify_native_schedule_changed()
+        return result
+
     def _editable(self, conn, identity, revision):
         revision_value(revision)
         row = self._find(conn, identity)

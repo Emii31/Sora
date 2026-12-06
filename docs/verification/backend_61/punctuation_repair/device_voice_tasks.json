@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "real_android_embedded_routes": true,
+  "exact_bridge_reply_ids": true,
+  "note_saved_and_read": true,
+  "task_validation_error_preserved": true,
+  "natural_reminder_saved": true,
+  "spoken_note_phrases": true,
+  "spoken_timezone_and_relative_reminder": true,
+  "ambiguous_note_dictation_not_executed": true,
+  "note_field_punctuation_supported": true,
+  "spoken_reminder_list_read_cancel": true,
+  "duplicate_reminder_cancellation_refused": true,
+  "repeated_title_cancel_idempotent": true,
+  "saved_title_asr_punctuation_supported": true,
+  "separate_loopback_port": 15047,
+  "microphone_or_voice_model_used": false,
+  "real_owner_data_accessed": false,
+  "test_packages_removed": true,
+  "approved_voice_apk_unchanged": true,
+  "approved_app_not_stopped": true,
+  "wifi_or_peer_used": false,
+  "apk_hashes": {
+    "com.miru.companion": "b832a26c4d492971648440ce68ad52e0af1033ad7d731d109d956947e079d828",
+    "com.miru.companion.test": "03c9bcc4ffc186a4ed26939a09ea78a60d773470408e54a7c5ee49aab9721d1f"
+  }
+}

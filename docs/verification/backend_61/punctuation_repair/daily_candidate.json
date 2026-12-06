@@ -1,0 +1,9 @@
+{
+  "default_strict_validation_passed": true,
+  "unchanged_native_libraries": 32,
+  "candidate_sha256": "ce992ab209a5bcb4e89e0ab05ae24730bbf8535fc9ed612376ab188820db4fcb",
+  "previous_sha256": "a6ae1f3f60b7d5a7e38cd66d1c235938690440765a9592f2d1f57cfbc3d9cb77",
+  "model_and_wake_assets_preserved": true,
+  "replacement_exception_used": false,
+  "installed": false
+}

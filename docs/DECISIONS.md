@@ -291,3 +291,8 @@ Keep exact input and UUID in one app-private atomic record per local profile bef
 ## 2026-12-06 — Voice prepares skills; explicit review retains execution authority
 
 Allow supported checklist proposal preparation and listing through completed voice turns without model inference or code installation. Canonical metadata retries reuse the same proposal. Keep approval and execution in explicit reviewed controls, preserve earlier note/phone/reminder dispatch priority and do not claim general autonomous skill learning. Prepare a combined UI qualification and daily candidate while the phone is locked; never bypass keyguard or promote unqualified controls.
+
+
+## 2026-12-06 — Explicit spoken reminder title authority
+
+An explicit cancel-by-title voice command may cancel only one exact uniquely matched account-local reminder inside a single immediate transaction. Do not fuzzy-match speech or silently select a duplicate, including finished-history duplicates; owner uses existing Reminders controls for ambiguity. Consider terminal ASR punctuation as an alternative only when it does not create a second match. Preserve delivered/lease/revision behavior, native paused state and separate typed chat behavior. Owner accepted two actual post-update conversation turns as clear and prompt; this is not a measured all-day latency guarantee.

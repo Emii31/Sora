@@ -218,3 +218,8 @@ Baseline 392b394: 108 Python tests and 58 JVM tests passed; actual Motorola synt
 ## Phase 60 deployed checkpoint (2026-12-06)
 
 Combined Skills controls and bounded spoken preparation are installed in daily APK 72a2a4e0 after fresh checksum-verified backup and preserved account/history/core memory. All 32 native libraries/model/wake assets remain identical. Next important boundary is owner real voice/latency acceptance (skill listing plus ordinary conversation), not further synthetic-only claims. Keep microphone off until owner action, final design/desktop/sync deferred.
+
+
+## Phase 61 deployed checkpoint (2026-12-06)
+
+Spoken reminder list/read-title/cancel-title shipped in ce992ab2 after 105 Python tests, strengthened physical embedded-route qualification and guarded fresh-backup deployment. Terminal speech punctuation is compared without rewriting titles; duplicate matches are refused and cancellation/lease protections preserved. Actual owner roundtrip pending. After that acceptance, assess the unmet explicit-request phone camera/vision capability; do not return to voice auditions or final visual design.

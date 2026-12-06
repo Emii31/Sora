@@ -274,3 +274,8 @@ SkillTemplate constructs only text.checklist or notes.checklist metadata. PhoneS
 ## Phase 59 completed-voice skill preparation
 
 spoken_tasks dispatches existing note/phone/reminder handlers before spoken_skills. The latter accepts bounded explicit listing and supported text/note checklist creation, with canonical account-scoped metadata deduplication. It only prepares pending proposals and persists the ordinary completed-task reply for the unchanged voice bridge. Approval/control/run remain separate native-reviewed actions; unsupported or compound execution requests are rejected. Real embedded-backend HTTP checks use synthetic text, not microphone input or voice playback.
+
+
+## Phase 61 spoken reminder management
+
+Completed voice dispatch adds explicit upcoming-list/read-title/cancel-title handling after existing note/phone handlers. ReminderStore keeps title selection and cancellation in its existing BEGIN IMMEDIATE transaction, searches all history with bounded results and refuses duplicate/punctuation-ambiguous matches. Cancelled unique rows replay unchanged; delivered rows remain protected and active leases are invalidated by existing cancellation. No schema/HTTP revision API/consumer activation changes. Spoken lists contain up to five active schedules with an upfront overflow notice.

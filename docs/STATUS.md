@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 60 guarded daily Skills update installed and independently verified; owner live conversation/voice acceptance pending.
-- **Results**: Daily APK 72a2a4e0 installed after verified fresh private backup; account/history/core memory preserved, all 32 native libraries and all model/wake assets unchanged. Phase 59: 108 Python, 58 JVM, real synthetic completed-turn and combined foreground UI checks passed. Temporary apps removed. Background voice/microphone off; reminders remain paused.
+- **Phase**: Phase 61 spoken reminder review/cancellation deployed and verified; actual owner voice save/read/cancel acceptance pending. Phase 60 skill-list and ordinary conversation accepted as clear/prompt.
+- **Results**: Final daily APK ce992ab2 installed after a fresh verified private backup. Account/history/core memory and reminder preferences preserved; all 32 native libraries and all model/wake assets unchanged. 105 selected Python tests and real isolated Motorola voice-task routes passed, including saved-title punctuation and duplicate/idempotent cancellation. Temporary apps removed; no qualification audio/owner data. Background voice and microphone off; reminders remain paused.
 - **Limitations**: Owner chooses 15 or 60 minutes; no persistent enablement/automatic renewal. A short extended-mode check does not prove a full hour, all-day battery or Sora-only energy. Reports describe the last controlled stop, may be stale after abrupt process death and require freshness checks. Reminders stay paused; singing is unimplemented. One-time owner-approved cleanup removed seven older verified archive payloads (12.67 GB), preserving the newest three planned verified snapshots, newly verified update backups, every receipt and two unrelated incomplete-attempt archives. Backup capacity is now available; no automatic future deletion is authorized.
-- **Next action**: Obtain the requested owner Hold-to-talk skill-list and ordinary-conversation acceptance. Address observed recognition/reply gaps before expanding features; final visual design stays deferred.
+- **Next action**: Await owner results for the requested spoken reminder save/read/cancel roundtrip. Fix an observed failure before expanding; after acceptance assess the remaining explicit-request camera/vision requirement against phone-local capability. Final visual design, desktop and sync remain deferred.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

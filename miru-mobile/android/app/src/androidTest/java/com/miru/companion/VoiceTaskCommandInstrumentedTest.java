@@ -71,11 +71,27 @@ public class VoiceTaskCommandInstrumentedTest {
         assertEquals(400,voice("7.Out title shopping saying buy guarantee",token).getInt("task_status"));
         assertEquals(before,request("/api/notes",null,token,null).getJSONArray("notes").length());
         assertEquals(200,voice("Read my note, title shopping",token).getInt("task_status"));
+        JSONObject duplicate=voice("Cancel my reminder titled drink tea",token);
+        assertEquals(409,duplicate.getInt("task_status"));
+        JSONArray schedules=request("/api/reminders",null,token,null).getJSONArray("reminders");
+        for(int n=0;n<schedules.length();n++)assertEquals("scheduled",schedules.getJSONObject(n).getString("state"));
+        assertEquals(200,voice("Remind me tomorrow at 10 AM to synthetic packing.",token).getInt("task_status"));
+        JSONObject listed=voice("Show my reminders",token);
+        assertTrue(listed.getString("reply").contains("pending reminders"));
+        assertEquals(3,listed.getJSONArray("reminders").length());
+        assertTrue(listed.getJSONArray("reminders").toString().contains("synthetic packing"));
+        JSONObject byTitle=voice("Read my reminder titled synthetic packing",token);assertEquals(200,byTitle.getInt("task_status"));
+        JSONObject cancelled=voice("Cancel my reminder titled synthetic packing",token);
+        assertEquals(200,cancelled.getInt("task_status"));assertEquals("cancelled",cancelled.getJSONObject("reminder").getString("state"));
+        JSONObject repeat=voice("Cancel my reminder titled synthetic packing",token);
+        assertEquals(cancelled.getJSONObject("reminder").getLong("revision"),repeat.getJSONObject("reminder").getLong("revision"));
         JSONObject report=new JSONObject().put("real_android_embedded_routes",true).put("exact_bridge_reply_ids",true)
             .put("note_saved_and_read",true).put("task_validation_error_preserved",true).put("natural_reminder_saved",true)
             .put("spoken_note_phrases",true).put("spoken_timezone_and_relative_reminder",true)
             .put("ambiguous_note_dictation_not_executed",true)
             .put("note_field_punctuation_supported",true)
+            .put("spoken_reminder_list_read_cancel",true).put("duplicate_reminder_cancellation_refused",true)
+            .put("repeated_title_cancel_idempotent",true).put("saved_title_asr_punctuation_supported",true)
             .put("separate_loopback_port",15047).put("microphone_or_voice_model_used",false).put("real_owner_data_accessed",false);
         try(FileOutputStream out=new FileOutputStream(new File(c.getFilesDir(),"voice-task-report.json"))){out.write(report.toString().getBytes(StandardCharsets.UTF_8));}
     }
