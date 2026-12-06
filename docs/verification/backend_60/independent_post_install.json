@@ -1,0 +1,11 @@
+{
+  "installed_sha256": "72a2a4e0ac66817d205a585613c84ef8e3ba45479984b86887167543bac3e0e5",
+  "profile_and_authentication_preserved": true,
+  "reminder_preferences_bytes_unchanged": true,
+  "reminders_remain_paused": true,
+  "background_voice_off": true,
+  "microphone_appop_not_running": true,
+  "new_verified_private_backup_present": true,
+  "owner_live_acceptance_pending": true,
+  "microphone_started_by_assistant": false
+}

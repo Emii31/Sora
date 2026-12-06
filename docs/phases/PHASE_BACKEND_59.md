@@ -1,6 +1,6 @@
 # Phase 59 — Spoken pending skill preparation
 
-Status: in progress. Baseline 392b394d2e05f723f5fa83ab1ac144115716ead3. Continue explicit sequential authorization while owner sleeps.
+Status: verified source/backend and combined foreground UI; owner live speech acceptance tracked separately. Baseline 392b394d2e05f723f5fa83ab1ac144115716ead3. Continue explicit sequential authorization while owner sleeps.
 
 Add bounded completed-voice commands for listing skills and creating pending text/note checklist proposals. Exact canonical retries deduplicate metadata. No voice approval, selection, disable or execution; explicit native controls retain authority. Reuse completed-task acknowledgement/history and local-owner guard, no model inference, recording or speaker testing. Qualify synthetic completed-turn HTTP on the actual embedded phone backend without UI; retain all unlocked-UI/live-voice acceptance and final promotion gaps.
 

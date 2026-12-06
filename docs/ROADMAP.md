@@ -213,3 +213,8 @@ Bounded spoken skill listing and pending checklist preparation passed 108 Python
 ## 2026-12-06 — Phase 59 verified checkpoint
 
 Baseline 392b394: 108 Python tests and 58 JVM tests passed; actual Motorola synthetic completed-voice HTTP preparation/list/refusal/deduplication/history checks passed without audio. Owner then unlocked the phone; combined foreground review/create/preview/cancel/run/receipt-reopen test exited 0. Temporary apps removed and daily app unchanged. Standard app/test compiled, and the daily candidate built offline (4m31s) and passed default strict validation with 32 unchanged native libraries and all model/wake assets preserved, no replacement exception. No owner-data/microphone/speaker use during qualification. Secret scan clean; no deletions. Evidence: docs/verification/backend_59/. Live voice acceptance stays pending. Next Phase 60 guarded daily promotion with fresh private backup.
+
+
+## Phase 60 deployed checkpoint (2026-12-06)
+
+Combined Skills controls and bounded spoken preparation are installed in daily APK 72a2a4e0 after fresh checksum-verified backup and preserved account/history/core memory. All 32 native libraries/model/wake assets remain identical. Next important boundary is owner real voice/latency acceptance (skill listing plus ordinary conversation), not further synthetic-only claims. Keep microphone off until owner action, final design/desktop/sync deferred.

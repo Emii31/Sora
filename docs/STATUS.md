@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 59 spoken pending-skill preparation source/backend verified on Motorola; combined foreground Skills UI now verified; guarded daily promotion is next. Phase 55 installed voice acceptance remains pending.
-- **Results**: Phase 59: 58 JVM tests, 108 Python tests and synthetic completed-voice HTTP creation/list/refusal/history checks passed without recording or playback. Phases 56–57 review, exact-input execution, persistent UUID/restart/edit/deletion protection previously verified without foreground UI. Temporary apps removed; no microphone/speaker/real-owner data; combined review/create/cancel/run/receipt UI passed; daily APK stays 0f16f3c5 until guarded promotion.
+- **Phase**: Phase 60 guarded daily Skills update installed and independently verified; owner live conversation/voice acceptance pending.
+- **Results**: Daily APK 72a2a4e0 installed after verified fresh private backup; account/history/core memory preserved, all 32 native libraries and all model/wake assets unchanged. Phase 59: 108 Python, 58 JVM, real synthetic completed-turn and combined foreground UI checks passed. Temporary apps removed. Background voice/microphone off; reminders remain paused.
 - **Limitations**: Owner chooses 15 or 60 minutes; no persistent enablement/automatic renewal. A short extended-mode check does not prove a full hour, all-day battery or Sora-only energy. Reports describe the last controlled stop, may be stale after abrupt process death and require freshness checks. Reminders stay paused; singing is unimplemented. One-time owner-approved cleanup removed seven older verified archive payloads (12.67 GB), preserving the newest three planned verified snapshots, newly verified update backups, every receipt and two unrelated incomplete-attempt archives. Backup capacity is now available; no automatic future deletion is authorized.
-- **Next action**: Phase 60 guarded daily promotion using the qualified 72a2a4e0 candidate and fresh verified backup. Keep microphone off and live speech acceptance pending.
+- **Next action**: Obtain the requested owner Hold-to-talk skill-list and ordinary-conversation acceptance. Address observed recognition/reply gaps before expanding features; final visual design stays deferred.
 
 ## 2026-12-04 — Phase 53 foreground hands-free integration in progress
 

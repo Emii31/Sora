@@ -1391,3 +1391,15 @@ Phase 58 checkpoint 392b394 was pushed and live origin/main matched. Connect onl
 ## 2026-12-06 — Phase 59 verified checkpoint
 
 Baseline 392b394: 108 Python tests and 58 JVM tests passed; actual Motorola synthetic completed-voice HTTP preparation/list/refusal/deduplication/history checks passed without audio. Owner then unlocked the phone; combined foreground review/create/preview/cancel/run/receipt-reopen test exited 0. Temporary apps removed and daily app unchanged. Standard app/test compiled, and the daily candidate built offline (4m31s) and passed default strict validation with 32 unchanged native libraries and all model/wake assets preserved, no replacement exception. No owner-data/microphone/speaker use during qualification. Secret scan clean; no deletions. Evidence: docs/verification/backend_59/. Live voice acceptance stays pending. Next Phase 60 guarded daily promotion with fresh private backup.
+
+
+## 2026-12-06 — Phase 60 started
+
+Phase 59 source/backend/combined UI checkpoint 50a4212 published and origin matched. Proceed with the qualified frozen daily APK and strict guarded private-backup updater. No voice-model changes or automatic listening.
+
+
+## 2026-12-06 — Phase 60 guarded deployment verified
+
+Promoted qualified daily APK 72a2a4e0ac66817d205a585613c84ef8e3ba45479984b86887167543bac3e0e5 over installed 0f16f3c5 using scripts/promote_phone_debug_update.py with the frozen Phase 59 candidate, Phase 55 previous APK, SDK 36 aapt/apksigner and owner-only private-backup parent; exit 0. Full fresh backup checksum and immediate post-install private-data equality passed. All 32 native libraries and voice/ASR/wake/model assets unchanged; same identity/signer, no uninstall/data clear. History/core-memory snapshots match and local voice bridge ready. Independent read-only check confirms installed digest, profile/authentication equality, byte-identical reminder preferences, reminders disabled, no running background voice service or microphone app-op. The first independent assertion incorrectly required a literal enabled=false preference; inspection proved bytes identical and enabled absent on both sides, whose PhoneReminderAlarms default is false. Corrected the audit to reflect that existing default, without changing any app preference.
+
+Evidence: docs/verification/backend_60/{daily_update.json,independent_post_install.json}. Private backup, audit helper and raw logs remain outside Git under the private backup parent/recovery/backend_60. Phase 59 combined foreground UI passed before deployment; actual user speech, latency and voice acceptance remain pending the two requested owner turns. No unattended microphone activation or backup deletion.
