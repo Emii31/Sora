@@ -1598,3 +1598,7 @@ The last verified Phase 61 daily APK was restored as `com.miru.companion.phonepr
 ## 2026-12-07 — Phase 63 explicit self-improvement bridge
 
 Added explicit owner admission for self-improvement. Deliberate requests route bounded learned capabilities to the tested coding/test/repair/version/rollback engine; ordinary inability replies do not trigger generation. Core/device/native/GitHub-install requests return `needs_staged_build` and never silently activate. Added owner-only API and spoken-command integration. Host verification: 58 focused tests passed. Trusted GitHub skill import and signed core-source changes remain future work.
+
+## 2026-12-07 — Phase 64 trusted GitHub manifest import
+
+Added a narrow owner-only import route for one validated JSON skill manifest from raw GitHub. The response is bounded to 32 KiB, validated against the existing declarative proposal schema, and saved as pending only. No downloaded content is executed, approved, installed, or used for native/core changes. Focused verification: 57 passed; network fetches mocked.

@@ -232,3 +232,7 @@ Owner explicitly prioritizes real coding/self-improvement. Implemented a substan
 ## Phase 63 — explicit self-improvement (2026-12-07)
 
 Host-verified bridge from deliberate owner requests to the Phase 62 coding engine. Bounded learned modules can be generated, tested, repaired, versioned, activated, and rolled back. Core/device/native/GitHub-install requests stop at staged review. Next: trusted GitHub skill acquisition and signed core-change workflow.
+
+## Phase 64 — trusted GitHub manifest import (2026-12-07)
+
+Added a read-only, owner-authenticated importer for bounded declarative JSON manifests from raw GitHub. Imported content becomes a pending proposal only; no cloning, execution, package installation, approval, or native/core mutation occurs. Next: signed/trusted-source policy and explicit review flow.

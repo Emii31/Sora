@@ -1,0 +1,74 @@
+"""Read-only import of a declarative skill manifest from GitHub.
+
+The importer never clones repositories, executes downloaded content, installs
+packages, or approves a skill. It converts one small JSON manifest into the
+existing pending proposal store for explicit owner review.
+"""
+import json
+import re
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+import skill_agent
+import skill_proposals
+
+_REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+_REF = re.compile(r"^[A-Za-z0-9._/-]{1,120}$")
+_PATH = re.compile(r"^(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\.json$")
+_MAX_BYTES = 32 * 1024
+_TIMEOUT = 8.0
+
+
+class GitHubImportError(ValueError):
+    pass
+
+
+def _validate_locator(repository, ref, path):
+    if not isinstance(repository, str) or not _REPOSITORY.fullmatch(repository):
+        raise GitHubImportError("Use a GitHub repository in owner/name form.")
+    if not isinstance(ref, str) or not _REF.fullmatch(ref) or ".." in ref:
+        raise GitHubImportError("Use a concrete GitHub branch or tag name.")
+    if not isinstance(path, str) or not _PATH.fullmatch(path) or ".." in path:
+        raise GitHubImportError("Use a JSON skill manifest path without traversal.")
+    return repository, ref, path
+
+
+def manifest_url(repository, ref, path):
+    repository, ref, path = _validate_locator(repository, ref, path)
+    return f"https://raw.githubusercontent.com/{repository}/{ref}/{path}"
+
+
+def _read_manifest(url):
+    request = Request(url, headers={"Accept": "application/json", "User-Agent": "Sora-skill-import/1"})
+    try:
+        with urlopen(request, timeout=_TIMEOUT) as response:
+            content = response.read(_MAX_BYTES + 1)
+    except (HTTPError, URLError, TimeoutError, OSError):
+        raise GitHubImportError("GitHub skill manifest could not be fetched.") from None
+    if len(content) > _MAX_BYTES:
+        raise GitHubImportError("GitHub skill manifest is too large.")
+    try:
+        return json.loads(content.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        raise GitHubImportError("GitHub skill manifest must be valid UTF-8 JSON.") from None
+
+
+def import_manifest(repository, ref, path):
+    """Fetch one declarative manifest and save it as a pending proposal."""
+    url = manifest_url(repository, ref, path)
+    body = _read_manifest(url)
+    if not isinstance(body, dict) or set(body) != {"schema_version", "skill_id", "name", "description", "capability", "settings"}:
+        raise GitHubImportError("Manifest must contain exactly the supported proposal fields.")
+    try:
+        proposal, created = skill_proposals.submit_proposal(skill_agent.owner_directory(), body)
+    except (ValueError, TypeError) as error:
+        raise GitHubImportError(f"Manifest rejected: {error}") from None
+    return {
+        "imported": True,
+        "created": created,
+        "proposal": proposal,
+        "source": {"repository": repository, "ref": ref, "path": path, "url": url},
+        "approval_changed": False,
+        "execution_performed": False,
+        "reply": "Imported a pending skill proposal. Review its exact digest before approving; nothing was executed.",
+    }
