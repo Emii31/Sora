@@ -1472,3 +1472,8 @@ Read-only ADB checks passed. Candidate identity and native-library preservation 
 - APK SHA-256: `94958ccda220247d89a17319d5c8d8c4a425fcb7f51d05e7feb6f424b5d5bd1a`.
 - Native/wake asset checks: arm64 voice libraries, Vosk, ONNX Runtime, and `custom-wake` assets are present.
 - Phone installation, qwen.gguf import, and live Chat/Memory verification remain pending; no phone state was changed.
+## 2026-12-07 — Phase 71 verification status
+
+- Diagnosis: phone model file present; local model process absent after restart; saved endpoint stale.
+- Fix: Android runtime startup now restores the local Qwen process and Chat/Memory binding when `qwen.gguf` exists.
+- Phone installation and cold-restart reply verification remain pending.

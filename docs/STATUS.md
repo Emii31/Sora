@@ -10,6 +10,10 @@
 
 Implemented a phone-only local provider path. The Android app can import a bounded `qwen.gguf` file through the system picker, start the existing local OpenAI-compatible coding endpoint, and bind its authenticated loopback connection to Chat and Memory without requiring remote API keys. Host tests passed and a fresh phoneprobe APK compiled with the approved native/wake assets. Physical installation, model import, and live phone conversation remain pending.
 
+## Phase 71 — Restore phone-local Qwen on startup (2026-12-07)
+
+The phone had `qwen.gguf` and saved provider settings, but the local model process was not running after an app/process restart. Android startup now detects the imported model, restarts its authenticated loopback server, and reapplies the Chat/Memory provider binding before Sora continues. Android build verification is pending; phone verification must confirm a real reply after a cold app restart.
+
 ## Phase 69 — Guarded daily promotion blocked (2026-12-07)
 
 The Motorola was detected and a correctly identified phoneprobe candidate was built. The updater rejected it before backup/install because approved foreground-wake model assets were missing. No phone state changed.

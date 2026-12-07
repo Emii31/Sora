@@ -53,6 +53,15 @@ final class MiruPythonRuntime {
                     "start", appContext.getFilesDir().getAbsolutePath(), BuildConfig.SORA_EMBEDDED_PORT, clientSecret);
                 org.json.JSONObject state = new org.json.JSONObject(result.toString());
                 launchUrl = state.optString("launch_url", "http://127.0.0.1:"+BuildConfig.SORA_EMBEDDED_PORT+"/login?android=1");
+                if (PhoneCodingModel.hasModel()) {
+                    try {
+                        String connection = PhoneCodingModel.connection();
+                        module.callAttr("configure_phone_local_provider", connection);
+                        Log.i(TAG, "Phone-local Qwen provider restored");
+                    } catch (Throwable modelError) {
+                        Log.e(TAG, "Phone-local Qwen provider could not start", modelError);
+                    }
+                }
                 lastError = "";
                 ready = true;
                 Log.i(TAG, "Embedded backend ready at " + state.optString("base_url"));

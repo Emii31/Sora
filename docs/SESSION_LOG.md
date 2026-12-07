@@ -1625,3 +1625,6 @@ The connected Motorola accepted read-only identity checks. A phoneprobe candidat
 ## 2026-12-07 — Phase 70 phone-local Qwen provider
 
 Added a bounded Android model import path for `qwen.gguf`, configured the existing local OpenAI-compatible phone endpoint for Chat and Memory, and exposed an Android-only API setup action. Added loopback/credential validation and focused host tests. A fresh phoneprobe APK compiled with approved native and wake assets; no phone installation or model import was performed in this host slice.
+## 2026-12-07 — Phase 71 startup restoration diagnosis
+
+Read-only phone checks found `qwen.gguf` present and the saved Chat/Memory config pointing at a stale random loopback port, while no local model process was running. Added Android startup restoration to restart the local Qwen server and rebind the provider after process restart. Voice-pack ZIP remains a separate, verified bundle requirement.
