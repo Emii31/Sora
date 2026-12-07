@@ -17,7 +17,7 @@ Updated after each completed phase. This is the project-level handoff checklist;
 - [ ] Phone review UI for imported proposals and provenance.
 - [ ] Explicit approve/disable/rollback controls in the phone UI.
 - [ ] Promote the verified coding engine into a fresh daily APK after backup.
-- [ ] Import and activate the phone-local Qwen model for normal Chat/Memory (host implementation complete; phone verification pending).
+- [ ] Verify phone-local Qwen Chat/Memory replies after restart (model is already on the phone; repaired APK is built but not installed).
 - [ ] Automatically restore the phone-local Qwen server after app/process restart (implemented; rebuilt phoneprobe APK ready; phone verification pending).
 - [ ] End-to-end phone self-improvement acceptance through voice and UI.
 - [ ] Trusted approved-skill execution beyond current checklist capabilities.
