@@ -14,4 +14,8 @@ The Voice Test activity intentionally requires a separate verified ZIP containin
 
 ## Pending acceptance
 
-Build/install the updated APK, cold-start Sora, and verify one real Chat reply. Voice testing remains blocked until the complete verified voice pack is available.
+The updated phoneprobe APK builds successfully as `com.miru.companion.phoneprobe` version 1.3.0, SHA-256 `e483c85ff970c31788553d78a10585d8117ea33f563b385a65b6d795640ffafc`. It includes all 32 approved arm64 native libraries, pinned Vosk/JNA/ONNX runtime dependencies, the foreground wake model, and Hey Sora ONNX assets.
+
+Recovered the complete 10-file voice pack from the verified phone backup. Each file matched the app’s packaged size/SHA-256 manifest. The ZIP was copied to `/sdcard/Download/Sora Voice Models.zip`, SHA-256 `f7ffe07442644e31f0e36ec8c5df9ead8d419ea3861b7c415736e42e46062d7f`.
+
+Still pending: import that ZIP in Sora Voice Test, run the guarded APK update, cold-start Sora, and verify a real Chat reply. No APK update or voice-pack installation has been applied yet.

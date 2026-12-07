@@ -1,10 +1,10 @@
 # STATUS
 
 - **Active scope**: Standalone Motorola phone only.
-- **Phase**: Phase 70 phone-local Qwen provider implemented and host-verified; phone model import and live Chat/Memory verification are pending.
+- **Phase**: Phase 71 startup repair built; guarded phone installation and live Chat/voice acceptance are pending.
 - **Results**: 96 selected host tests passed and the complete Android app/test build passed. The real phone qualification passed model-generated code, automatic repair, retained regressions, failed-upgrade protection, rollback, natural coding request/deduplication, isolated JS timeout recovery, and process-restart persistence. Disposable packages/model were removed; no microphone, speaker, or owner data was changed. The last verified Phase 61 daily APK was restored after the ROM change (SHA256 ce992ab2); the new coding engine has not been promoted into it.
 - **Limitations**: Owner chooses 15 or 60 minutes; no persistent enablement/automatic renewal. A short extended-mode check does not prove a full hour, all-day battery or Sora-only energy. Reports describe the last controlled stop, may be stale after abrupt process death and require freshness checks. Reminders stay paused; singing is unimplemented. One-time owner-approved cleanup removed seven older verified archive payloads (12.67 GB), preserving the newest three planned verified snapshots, newly verified update backups, every receipt and two unrelated incomplete-attempt archives. Backup capacity is now available; no automatic future deletion is authorized.
-- **Next action**: Install the Phase 70 phoneprobe APK only after owner review, import `qwen.gguf` through the Android API setup screen, then verify phone-local Chat/Memory. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
+- **Next action**: In Sora Voice Test, import the verified ZIP from Downloads; then run the guarded APK update and verify a real Chat reply after restart. Do not silently self-edit from ordinary inability replies; final design/camera stay deferred.
 
 ## Phase 70 — Phone-local Qwen provider (2026-12-07)
 
@@ -12,7 +12,7 @@ Implemented a phone-only local provider path. The Android app can import a bound
 
 ## Phase 71 — Restore phone-local Qwen on startup (2026-12-07)
 
-The phone had `qwen.gguf` and saved provider settings, but the local model process was not running after an app/process restart. Android startup now detects the imported model, restarts its authenticated loopback server, and reapplies the Chat/Memory provider binding before Sora continues. Android build verification is pending; phone verification must confirm a real reply after a cold app restart.
+The phone had `qwen.gguf` and saved provider settings, but the local model process was not running after an app/process restart. Android startup now detects the imported model, restarts its authenticated loopback server, and reapplies the Chat/Memory provider binding before Sora continues. Updated phoneprobe APK built successfully (SHA-256 `e483c85ff970c31788553d78a10585d8117ea33f563b385a65b6d795640ffafc`) with pinned Vosk/JNA/ONNX dependencies, 32 native libraries, foreground wake model, and Hey Sora ONNX assets. A complete voice ZIP was restored from the verified phone backup, checked against the app manifest, and copied to `/sdcard/Download/Sora Voice Models.zip` (SHA-256 `f7ffe07442644e31f0e36ec8c5df9ead8d419ea3861b7c415736e42e46062d7f`). APK update, in-app ZIP import, and real Chat reply remain pending.
 
 ## Phase 69 — Guarded daily promotion blocked (2026-12-07)
 

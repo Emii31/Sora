@@ -1628,3 +1628,6 @@ Added a bounded Android model import path for `qwen.gguf`, configured the existi
 ## 2026-12-07 — Phase 71 startup restoration diagnosis
 
 Read-only phone checks found `qwen.gguf` present and the saved Chat/Memory config pointing at a stale random loopback port, while no local model process was running. Added Android startup restoration to restart the local Qwen server and rebind the provider after process restart. Voice-pack ZIP remains a separate, verified bundle requirement.
+## 2026-12-07 — Phase 71 APK and voice pack prepared
+
+Rebuilt the Phase 71 phoneprobe APK with the verified pinned Vosk/JNA/ONNX dependencies, all 32 arm64 libraries, foreground wake model, and Hey Sora assets. Recovered the full voice pack from the verified phone backup, checked all ten files against the packaged size/SHA-256 manifest, and copied it to `/sdcard/Download/Sora Voice Models.zip`. The phone app still requires the owner to import the ZIP in Voice Test before guarded APK promotion; no install or private app-data mutation has occurred.

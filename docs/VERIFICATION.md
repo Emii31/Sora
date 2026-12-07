@@ -1477,3 +1477,9 @@ Read-only ADB checks passed. Candidate identity and native-library preservation 
 - Diagnosis: phone model file present; local model process absent after restart; saved endpoint stale.
 - Fix: Android runtime startup now restores the local Qwen process and Chat/Memory binding when `qwen.gguf` exists.
 - Phone installation and cold-restart reply verification remain pending.
+## 2026-12-07 — Phase 71 build and voice pack
+
+- Phoneprobe build: succeeded as `com.miru.companion.phoneprobe` v1.3.0; SHA-256 `e483c85ff970c31788553d78a10585d8117ea33f563b385a65b6d795640ffafc`.
+- APK inventory: 32 native libraries, Vosk, ONNX Runtime, foreground Vosk model, and `custom-wake/models/hey_sora.onnx` present.
+- Voice pack: all ten entries extracted from the verified backup and checked against the app manifest; ZIP SHA-256 `f7ffe07442644e31f0e36ec8c5df9ead8d419ea3861b7c415736e42e46062d7f`; copied to phone Downloads.
+- Device acceptance: archive import and guarded APK installation pending; no app update was installed in this turn.
